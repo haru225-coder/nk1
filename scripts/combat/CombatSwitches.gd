@@ -30,7 +30,8 @@ const DEFAULTS := {
 	# 第四期 · 白刃取舍
 	"melee_decision": true,    # 白刃三决断：舷边 / 舷腰 / 桅下各停一拍选「压上」或「收势」，可切回自动 —— w53-p4-melee
 	"pursue_window": true,     # 敌船遁走留一段可追的窗口（脱离航速略挫、离场线拖后）—— w53-p4-melee
-	"siege_schedule": true,    # 第五期守城行事表：城防账写元军进度（围城那天前锋到囊山・使者到城下、援兵断绝、城破）与今日离城破几日，五扇门写耗几日 —— w53-p5-siege
+	"siege_schedule": true,    # 第五期守城行事表：城防账旁一方小笺写元军进度（围城那天前锋到囊山・使者到城下、援兵断绝、城破）与今日离城破几日，五扇门写耗几日 —— w53-p5-siege
+	"siege_relief": true,      # 第五期守城外援：涵江押粮 / 押陈瓒船股换乡兵 / 拆船料修墙（那条船掉一档帆）/ 入围那月出海劫粮道（只在兵粮墙士气上开口子，仍最多三阵）—— w53-p5-siege
 }
 
 static var _over: Dictionary = {}
