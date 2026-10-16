@@ -216,6 +216,9 @@ const SCRIPTS := [
 	"res://tools/qa_w53_p5_blockade_probe.gd",  # lane w53-p5-blockade 拦港（20b）与闯封锁专项探针（三向不发封着的港 / 「港已封」/ 剧情港放行对账 / 四成遇敌、卖粮价与收量封顶、没收折回 / 两开关关态）
 	"res://scripts/combat/SiegeMelee.gd",  # lane w53-p5-siege 陆战骰子（囊山设伏 / 劫粮道共用，从 Main._siege_nangshan 原样搬出）
 	"res://tools/qa_w53_p5_siege_probe.gd",  # lane w53-p5-siege 守城专项探针（陆战骰子搬家前后一致、行事表、外援、三阵上限与守住概率、外援存档）
+	"res://scripts/combat/YashanBattle.gd",  # lane w53-p6-yashan 崖山突围战的场次配置与冲出判词（港湾海况 / 火船 / 两式结局那一句）
+	"res://tools/qa_w53_p6_yashan_probe.gd",  # lane w53-p6-yashan 崖山突围专项探针（卡上第三扇门 / 港湾海况 / 火船 / 点火 / 两式结局 / 两枚旗）
+	"res://tools/qa_w53_p6_yashan_winrate.gd",  # lane w53-p6-yashan 崖山突围冲出率与帧时工具（--crew 两三档 / --off / --fps）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
