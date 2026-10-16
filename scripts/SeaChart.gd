@@ -1894,6 +1894,10 @@ func _on_battle_result(outcome: String, data: Dictionary) -> void:
 				if not fail_msg.ends_with("。"):
 					fail_msg += "。"
 			_log(_ink(UiTheme.CINNABAR, fail_msg + prize))
+	# lane w53-p6-escort：护航上阵的下场（沉 / 被夺 / 退出战阵 / 受损 / 跳帮夺船）——WorldMap 收战时已照实记回 Fleet，这里只写一句札记
+	var escort_note := _EscortWing.settle_note(data)
+	if escort_note != "":
+		_log(_ink(UiTheme.INK, escort_note))
 	if run_fight and _run_port != "":
 		_run_settle(outcome, data)
 	GameManager.pending_battle = {}
@@ -2340,3 +2344,5 @@ func _return_to_port() -> void:
 # ══ 以下为本地 main 的新增函数，合并时因所在区块让位云端而被丢，按「本地纯新增保留」原样补回（2026-09-25） ══
 
 
+## lane w53-p6-escort：护航上阵的战后札记句（EscortWing.settle_note）
+const _EscortWing := preload("res://scripts/combat/EscortWing.gd")
