@@ -143,6 +143,7 @@ EXEMPT = [
     ("qa_w53_p6_yashan_probe.gd", "lane-w53-p6-yashan", "战斗方案六期崖山突围战专项探针（崖山卡第三扇门「上船同去」开关开 / 关两态、这一场海况取港湾那一档（雾 / 窄水 / 风向风力）与数据档逐项对账、火船摆下（独立 FireShip_ 前缀不进士气簿 / 敌全灭 / 追兵、同屏不超 8 艘、开关关一艘不留）、碰上就点火的旗舰篷帆引火与撞伤并记「碰过了」不重复点、冲出 / 没冲出两式判词与结局那一句、收战写两枚旗且寻常海战不写；一段钉一条、回退即红），headless 可跑，随本 lane 落地验过留档"),
     ("qa_w54_voyage_heading_wind_probe.gd", "lane-w54-voyage", "晨潮三向顺风按全程的风排探针（十四港 × 十二月 × 初十 / 三十每一手 = 按去向牌上那个风的数排出的轮转窗口、广州七月不发全程顶头逆风的占城、真开海图三张牌风行无逆风），修原先按出港第一段方位排，回退即红，headless 约十秒"),
     ("qa_w54_voyage_shoal_probe.gd", "lane-w54-voyage", "傍岸擦浅滩船体伤每艘各吃一份探针（三船队各减 SHOAL_HULL、旗舰见底只扣到 0、札记写实扣之和、单船同改前、甲档减伤、真走傍岸逐日抽事抽到浅滩那一日），修原先乘船数整份压给旗舰，回退即红，headless 秒级"),
+    ("qa_w54_voyage_sink_home_probe.gd", "lane-w54-voyage", "沉船捞回这一程起锚港探针（闯兴化撞上哨船点「掉头回航」起讫对调后，回程风涛沉 / 海寇一仗沉都捞回泉州、换场后 Main 港页落在泉州；寻常一程与拦港当场沉对照），修折回途中沉船被捞进围城，回退即红，headless 秒级"),
     ("qa_yard_transition_probe.gd", "f842d3e lane-fo", "船屋修购船过场上闸探针，已挂 shot_gate 压帧，不属于截图册 finish_shots 系"),
     ("save_stale_refs_probe.gd", "c0fcb77 lane-w25-j3", "旧卷引用已删名目读档提示探针（audit_stale_refs 五类勾稽），when 判据未定"),
     ("ship_dashi_probe.gd", "802e54d feat(ships)", "船近景四支之二，已接 shot_gate 压帧，截图档待挂"),
