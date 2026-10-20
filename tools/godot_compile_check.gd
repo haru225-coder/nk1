@@ -237,6 +237,8 @@ const SCRIPTS := [
 	"res://tools/qa_w54_tavern_ashore_probe.gd",  # lane w54-tavern 人在海上下不了船专项探针（史实辞船船在海上等靠岸、真走 SeaChart._arrive 靠岸下船、泊港照旧）
 	"res://tools/qa_w54_hud_orders_state_probe.gd",  # lane w54-hud 海战号令面板签面状态栏整句放得下（劝降三样短写，整句裁字回退即红）
 	"res://tools/qa_w54_copy_probe.gd",  # lane w54-copy 文案一致性专项探针（门牌悬停提示与门牌同字等，一段钉一条）
+	"res://scripts/audio/SfxCues.gd",  # lane w54-audio 音效挂点表（各处发声都走它：挂点 → 声样 / 音量，只用 SfxSynth 现成八样）
+	"res://tools/qa_w54_audio_cues_probe.gd",  # lane w54-audio 音效挂点表专项探针（表、原先七处、无头不出声、真走海战挂点）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；

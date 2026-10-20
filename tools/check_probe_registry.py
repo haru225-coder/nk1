@@ -141,6 +141,7 @@ EXEMPT = [
     ("qa_w53_p6_landing_probe.gd", "lane-w53-p6-landing", "战斗方案六期小规模登陆战专项探针（入口四样齐才挂那一行、下船人数封顶与战力式子对守城那一路逐位相等、骰子借 SiegeMelee.clash 同种子逐位相等、五档船型固定种子 1..200 的胜率界、胜败两路的账、收队回船不动、开关关态逐字回旧、真起 SeaChart 收战扣住 source 走判据、期望收益对照 simulate_run 开局跑商两条界、真走 SeaChart 落账（胜 / 舱快满 / 败 / 收队）与札记一句，回退即红），headless 秒级，随本 lane 落地验过留档"),
     ("qa_w53_p6_perf_probe.gd", "lane-w53-p6-escort", "战斗方案六期性能探针（同屏八艘开打量 600 帧以上的平均帧时与 p95，escort_battle 开 / 关各一份，崖山突围一档有 YashanBattle 才跑、没有就跳过；另报同屏船数、粒子总数），帧时要 DISPLAY=:2 带窗口才作数、headless 只判跑通，随本 lane 落地验过留档"),
     ("qa_w53_p6_yashan_probe.gd", "lane-w53-p6-yashan", "战斗方案六期崖山突围战专项探针（崖山卡第三扇门「上船同去」开关开 / 关两态、这一场海况取港湾那一档（雾 / 窄水 / 风向风力）与数据档逐项对账、火船摆下（独立 FireShip_ 前缀不进士气簿 / 敌全灭 / 追兵、同屏不超 8 艘、开关关一艘不留）、碰上就点火的旗舰篷帆引火与撞伤并记「碰过了」不重复点、冲出 / 没冲出两式判词与结局那一句、收战写两枚旗且寻常海战不写；一段钉一条、回退即红），headless 可跑，随本 lane 落地验过留档"),
+    ("qa_w54_audio_cues_probe.gd", "lane-w54-audio", "w54 音效挂点表专项探针（表只用 SfxSynth 现成八样、dB 在 0 以下、原先七处搬进表一字不差、无头不建播放器不报错只记发声账、真起海战走入战 / 齐射 / 命中 / 接舷 / 收战各挂点；一段钉一条、回退即红），headless 秒级，随本 lane 落地验过留档"),
     ("qa_w54_copy_probe.gd", "lane-w54-copy", "w54 文案一致性专项探针（门牌悬停提示的地名与门牌同字等，静态一侧是 check_w53_copy 的钉；一段钉一条、回退即红），headless 秒级，随本 lane 落地验过留档"),
     ("qa_w54_econ_sea_sell_probe.gd", "lane-w54-econ", "海上相逢收货只挑 tradable 的舱货专项探针（只装账物 400 回不开价收、账物与货混装回回收货、只装账物与空舱同种子逐回一字不差，回退即红），headless 秒级，动 Voyage 海上买卖或 goods.json tradable 时加跑"),
     ("qa_w54_hud_orders_state_probe.gd", "lane-w54-hud", "海战号令面板签面状态栏整句放得下专项探针（劝降三样缺几样、三样齐、冷却等各档写法字宽 ≤ 栏宽 122，整句「未钩住、帆索未残、阵脚未乱」裁字回退即红），headless 秒级，随本 lane 落地验过留档"),
