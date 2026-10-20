@@ -502,7 +502,7 @@ func _process_firing(delta: float, angle_diff: float, dist: float) -> void:
 	# 敌将定打不打、打哪舷：正横、那舷装好了、射程够（顺风远逆风近）、矢石还有、没降、没在白刃
 	var side: int = captain.fire_side(angle_diff, dist)
 	if side == 0: return
-	if is_escort and _friend_in_line(side, dist): return  # lane w53-p6-escort：射线上有自己人不放（这一舷留着装好的）
+	if _hold_fire(side, dist): return  # lane w53-p6-escort：射线上有自己人不放（这一舷留着装好的）；lane w54-combatai：敌船也看僚船，见文件尾 _hold_fire
 	fire_timer = VOLLEY_GAP
 	captain.on_fired(side)
 	# Fire broadside
@@ -938,7 +938,7 @@ func _escort_hold_station(orders: Dictionary) -> void:
 	orders["grapple"] = false
 
 
-## 这一舷的射线上（本船 → 正横，到靶再过 ESCORT_FIRE_PAST）有没有自己人：有就不放（敌船不看，照旧）
+## 这一舷的射线上（本船 → 正横，到靶再过 ESCORT_FIRE_PAST）有没有自己人：有就不放（护航用；敌船另看 _consort_in_fire）
 func _friend_in_line(fire_side: int, dist: float) -> bool:
 	var dir := Vector2.RIGHT.rotated(rotation) if fire_side > 0 else Vector2.LEFT.rotated(rotation)
 	for f in friends:
@@ -1075,3 +1075,65 @@ func _node_float(n: Object, prop: String, fallback: float) -> float:
 	if v is float or v is int:
 		return float(v)
 	return fallback
+
+
+# ══ 敌船放舷看射线上的僚船（lane w54-combatai）══════════════════════
+# 原先只有护航放舷前看射线（_friend_in_line），敌船隔着僚船照放。旧弹（Ballistics.legacy_shot）一路低飞、先碰到哪条船算哪条，
+# 打不中靶的那几发照直飞到最远射程才落水——两三艘围着旗舰打时挨打的常是僚船：旗舰一炮不放的快船二八个种子里，
+# 两场一艘快船被僚船打沉、两场各挨掉二到五成；闯封锁（海鹘一 + 快船二）里一场两艘先后被僚船打沉。
+# 护航那道闸（靶后 ESCORT_FIRE_PAST 以内、横向让开 ESCORT_CLEAR_PX）对敌船不够：取证漏网的弹三种来路——
+# 僚船在靶前离射线百来 px（没算散布与船身横向的一半）、僚船在靶后远处（打偏的弹一路飞过去）、弹在路上那一秒僚船自己开进射线。
+# 敌船这道闸照弹的实情看：射线前方直到最远射程，横向让开 = 僚船船身在横向的一半 + 弹的余量 + 散布张开的那一份；
+# 僚船此刻的位置、和按它对地速度推到弹飞到它那儿时的位置，两处有一处落进去就不放（这一舷留着装好的）。
+
+const _Ballistics := preload("res://scripts/combat/Ballistics.gd")
+## 弹的余量（px）：舷边几发错开出膛（±10）、平射扫线外扩（Ballistics 3）再留一点
+const CONSORT_FIRE_MARGIN := 20.0
+
+
+## 这一舷先不放（留着装好的）：护航照旧看旗舰与别的护航（_friend_in_line，friends 由 EscortWing 逐帧写）；
+## 敌船看同场还浮着的僚船（_consort_in_fire）
+func _hold_fire(side: int, dist: float) -> bool:
+	if is_escort:
+		return _friend_in_line(side, dist)
+	return _consort_in_fire(side)
+
+
+## 敌船这一舷的射线（本船 → 正横、到旧弹最远射程）上有没有僚船：横向让开 = 僚船船体椭圆在横向的半宽 + CONSORT_FIRE_MARGIN
+## + 散布张角（敌将 spread，士气低了手抖）× 沿线距离；僚船此刻的位置与弹飞到时（沿线距离 ÷ 弹速）的推算位置各看一遍
+func _consort_in_fire(side: int) -> bool:
+	var dir := Vector2.RIGHT.rotated(rotation) if side > 0 else Vector2.LEFT.rotated(rotation)
+	var w: Dictionary = _Ballistics.weapon(_Ballistics.LEGACY_WEAPON)
+	var reach := float(w.get("max_range", 820.0)) * 1.05  # 落点有 ±2% 上下的射程误差，留一份
+	var speed := maxf(1.0, float(w.get("speed", 640.0)))
+	var fan := tan(clampf(float(captain.spread()), 0.0, 0.6)) if captain != null else 0.15
+	for n in _consorts_live():
+		var c := n as PirateShip
+		var ab: Vector2 = _Ballistics.hull_footprint(c)
+		var axis := Vector2.UP.rotated(c.rotation)
+		var sin_t := absf(axis.cross(dir))
+		var half := sqrt(pow(ab.x * sin_t, 2.0) + pow(ab.y * axis.dot(dir), 2.0))
+		var now := c.position - position
+		var later := now + c.velocity * maxf(0.0, now.dot(dir)) / speed
+		for rel in [now, later]:
+			var along: float = (rel as Vector2).dot(dir)
+			if along <= -half or along > reach + half:
+				continue
+			if absf((rel as Vector2).cross(dir)) < half + CONSORT_FIRE_MARGIN + fan * maxf(along, 0.0):
+				return true
+	return false
+
+
+## 同场还浮着的僚船（同父、在 GROUP 里、船体未见底、没排队回收；降了的也算——它还停在海上，挨得着）。
+## 火船挂在 FireShips 下（父不同）、炮弹本也打不着它，不算
+func _consorts_live() -> Array:
+	var out: Array = []
+	var host := get_parent()
+	if host == null or not is_inside_tree():
+		return out
+	for n in get_tree().get_nodes_in_group(GROUP):
+		if n == self or n.get_parent() != host or n.is_queued_for_deletion():
+			continue
+		if (n as PirateShip).hull_hp > 0.0:
+			out.append(n)
+	return out
