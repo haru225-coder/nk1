@@ -11,6 +11,9 @@ extends SceneTree
 ##   三、海战观察件：真起一场（WorldMap.tscn + pending_battle），开场按序排风与潮 → 号令 → 炮位与装填 → 敌情 → 职事，
 ##       有护航时将令排第一、崖山那一场崖山排第二；其后贴舷、拍板层、敌船动摇、我方士气、敌将接舷企图、敌船起火、
 ##       我船起火、装填侧重离开均装、敌将脱离各排对应那张；poll 不碰全局随机流；小笺摆在画布右缘、敌情列之下、小地图之上。
+##       露面那一段的场面由探针钉死、不靠开场随机：敌船开场士气 50–75 随机落，55 以下一开场就「动摇」（两艘里至少一艘约三成半），
+##       逼近多快也随帧时——开场候着那两秒半里观察件自己就会先排上劝降 / 接舷。所以那一段先停自动看场、把开场以来排上的露面小笺
+##       清出队，再把敌船挪远、士气与敌将打法钉成稳 / 接近，之后每格「改一样 → poll → 看那一张」，中间不过帧。
 ##   四、岸上挂点：海图收战（真走 _on_battle_result）排赏钱与人心、两散排大风两散、旗舰沉护航在排接任旗舰、
 ##       小卡几行排战后取舍与登岸剿寨、点封着的港排封港、闯封锁那一面排闯封锁；港页守城排守城与元军行事、外援一节排守城外援、
 ##       牙行战时短注排战时物价。
@@ -40,6 +43,8 @@ const KEY_NOTE := {
 	"siege_relief": "siege_relief", "landing_raid": "landing", "escort_battle": "escort", "escort_orders": "escort",
 	"yashan_breakout": "yashan", "yashan_fire_ship": "yashan",
 }
+## 海战里「头一回露面」那几张（不是开场排的）：露面那一段起手先把它们清出队
+const EVENT_IDS := ["boarding", "melee_decision", "parley", "morale", "cut_grapple", "flood_fire", "wet_felt", "fire_load", "pursue"]
 ## 清点表里各键在正文里点到的字样（一张讲两样的，两样都得写到）
 const KEY_WORD := {
 	"archer_scaling": "每五人", "after_action": "赏钱", "waa_prize": "押", "waa_rescue": "落水", "waa_captives": "俘虏",
@@ -137,6 +142,18 @@ func _seen(host: Node) -> Array:
 ## 只看开场那几张（敌船开场士气随机落在 50–75，55 以下一开场就是动摇，劝降那张会跟着排上——开场排序不比它）
 func _seen_start(host: Node) -> Array:
 	return _seen(host).filter(func(i): return W.START_ORDER.has(i))
+
+
+## host 小笺层里还排着的、在 ids 里的那几张清出队（没出过的本就没记已读，清了不动旗标）
+func _drop_pending(host: Node, ids: Array) -> void:
+	var lay = N.layer_of(host)
+	if lay == null:
+		return
+	var keep := PackedStringArray()
+	for id in lay.get("_queue"):
+		if not ids.has(str(id)):
+			keep.append(str(id))
+	lay.set("_queue", keep)
 
 
 func _host() -> Node:
@@ -342,11 +359,25 @@ func _sec_battle() -> void:
 		return
 	var e0: Node2D = foes[0]
 	var e1: Node2D = foes[1]
+	# 钉死这一段的场面（见头注三）：停自动看场 → 开场以来排上的露面小笺清出队 → 两艘敌船挪到一屏开外、士气簿与敌将打法钉成
+	# 稳 / 接近、本船士气钉稳。士气挂件逐帧重写船节点上的 meta，钉了就不过帧：下面直到收场都是同步的「改一样 → poll」
+	watch.set_process(false)
+	_drop_pending(wm, EVENT_IDS)
+	for k in foes.size():
+		var foe: Node2D = foes[k]
+		foe.global_position = ship.global_position + Vector2(900.0 if k % 2 == 0 else -900.0, 0.0)
+		foe.set_meta(W.MORALE_META, {"state": "steady"})
+		var fc = foe.get("captain")
+		if fc != null:
+			fc.set("state", &"approach")
+	ship.set_meta(W.MORALE_META, {"state": "steady"})
+	_check(_seen(wm).filter(func(id): return EVENT_IDS.has(id)).is_empty(), "钉场面前清出开场排上的露面小笺（剩 %s）" % [_seen(wm)])
 	var rng_a := _rng_after(func() -> void: watch.call("poll"))
 	var rng_b := _rng_after(func() -> void: pass)
 	_check(rng_a == rng_b, "poll 不碰全局随机流（同种子下一发相同）")
 	watch.call("poll")
-	_check(not _seen(wm).has("boarding") and not _seen(wm).has("parley"), "敌船在远处、阵脚稳：接舷 / 劝降不排")
+	_check(not _seen(wm).has("boarding") and not _seen(wm).has("parley"),
+		"敌船在一屏开外、阵脚稳：接舷 / 劝降不排（%s）" % [_seen(wm)])
 	e0.global_position = ship.global_position + Vector2(180, 0)
 	watch.call("poll")
 	_check(_seen(wm).has("boarding"), "敌船贴到舷边 1.5 倍够距内：排「接舷」")
