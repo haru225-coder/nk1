@@ -911,7 +911,7 @@ func _sea_buy_lot(from_id: String) -> Dictionary:
 func _pick_rumor() -> Dictionary:
 	var sea: Array = []
 	for p in GameManager.unlocked_ports():
-		if int(p.get("depth", 0)) <= 0:
+		if int(p.get("depth", 0)) <= 0 or not Economy.is_market_open(str(p.get("id", ""))) or not Economy.is_port_reachable(str(p.get("id", ""))):  # 围城牙行闭门、封港的港卖不了货，不传它的行情（lane w54-seaevents）
 			continue
 		sea.append(p)
 	if sea.is_empty():
