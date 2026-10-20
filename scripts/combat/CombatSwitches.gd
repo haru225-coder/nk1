@@ -41,6 +41,7 @@ const DEFAULTS := {
 	# 第六期 · 大场面（可选，各 lane 各挂各的键）
 	"yashan_breakout": true,   # 崖山突围：崖山卡多一扇门「上船同去」，打一场雾里有火船的港湾战（关 = 崖山卡逐字回旧，没有这扇门）—— w53-p6-yashan
 	"yashan_fire_ship": true,  # 崖山港湾战里的火船：顺风放来、碰上就点火（关 = 只有元军船阵，没有火船）—— w53-p6-yashan
+	"hull_view_lod": true,     # w54 收尾 · 船身视口省着画：三维船身只在航向转过「船首在屏上挪半个像素」那个角、船图又在画里时才重画（关 = 每帧满幅重画，逐字回旧）—— w54-perf
 }
 
 static var _over: Dictionary = {}
