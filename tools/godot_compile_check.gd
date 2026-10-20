@@ -255,6 +255,7 @@ const SCRIPTS := [
 	"res://tools/qa_w54_siege_dupe_probe.gd",  # lane w54-siege 募兵 / 修墙余量不过小档不出两枚同数钮专项探针
 	"res://tools/qa_w54_port_counter_probe.gd",  # lane w54-port 牙行今日柜上三样同一日不换手探针（逐席买 1 / 连点同一处 / 卖光第一席 / 出门再进；明日再看、隔日、另起一局才现发）
 	"res://tools/qa_w54_seaevents_ledger_probe.gd",  # lane w54-seaevents 海上遇事札记与实扣对得上探针（买路财拿不出钱：舱空不说搬走、零头货照实写；逃走没甩脱写船体实扣）
+	"res://tools/qa_w54_seaevents_war_once_probe.gd",  # lane w54-seaevents 战时遭遇了结过的同一程不再来探针（征船已征 / 交船 / 抗征罚过不再征）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
