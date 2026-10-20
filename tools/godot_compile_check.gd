@@ -247,6 +247,7 @@ const SCRIPTS := [
 	"res://tools/qa_w54_audio_chart_probe.gd",  # lane w54-audio 海图与港口补挂的声专项探针（启程 / 风涛 / 浅滩 / 靠港钟 / 海上沉没）
 	"res://tools/qa_w54_audio_siege_probe.gd",  # lane w54-audio 守城补挂的声专项探针（城门 / 囊山与劫粮道胜负 / 拆船料 / 城破）
 	"res://tools/qa_w54_audio_landing_probe.gd",  # lane w54-audio 登岸剿寨补挂的声专项探针（得手 / 失手鼓加磬）
+	"res://tools/qa_w54_audio_cutscene_probe.gd",  # lane w54-audio 过场补挂的声专项探针（朱印落纸 / 章节卡开卷）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
