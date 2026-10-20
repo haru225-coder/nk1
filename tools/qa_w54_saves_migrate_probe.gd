@@ -25,7 +25,6 @@ var cal: Node
 var eco: Node
 var fleet: Node
 var crew: Node
-var gm: Node
 var cases := 0
 var fails := 0
 var _tally: ScriptErrTally
@@ -56,8 +55,7 @@ func _run() -> void:
 	eco = root.get_node_or_null("Economy")
 	fleet = root.get_node_or_null("Fleet")
 	crew = root.get_node_or_null("Crew")
-	gm = root.get_node_or_null("GameManager")
-	if sl == null or gs == null or cal == null or eco == null or fleet == null or crew == null or gm == null:
+	if sl == null or gs == null or cal == null or eco == null or fleet == null or crew == null:
 		push_error("autoload missing")
 		quit(1)
 		return
@@ -151,14 +149,9 @@ func _want(old: Dictionary) -> Dictionary:
 	st["discoveries_found"] = ["beacon_ruin"]
 	st["discoveries_reported"] = ["whale_route", "coral_shoal"]
 	if not st.has("met_ids"):
-		# v2→v3 回填：曾雇（按 crew_history 先后）、此刻在船（按 hired 键序），再守城见过林华（旗 lin_hua_reminded）
-		var met: Array = []
-		for cid in ["pu_alie", "wu_zhen", "chen_laodao", "wu_zhen", "chen_laodao"]:
-			var who := str(gm.character_for_crew(cid).get("id", ""))
-			if who != "" and not (who in met):
-				met.append(who)
-		met.append("lin_hua")
-		st["met_ids"] = met
+		# v2→v3 回填：曾雇（按 crew_history 先后）、此刻在船（按 hired 键序）去重，再守城见过林华（旗 lin_hua_reminded）。
+		# 三人在人物设定集里 sources.crew_id 就是本人 id（data/characters.json），期望照写死——不拿迁移自己用的那道取数口去算期望
+		st["met_ids"] = ["pu_alie", "wu_zhen", "chen_laodao", "lin_hua"]
 	for k in ["ended_head"]:
 		if not st.has(k):
 			st[k] = ""
