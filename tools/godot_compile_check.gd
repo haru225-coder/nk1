@@ -233,6 +233,8 @@ const SCRIPTS := [
 	"res://tools/qa_w54_port_counter_probe.gd",  # lane w54-port 牙行今日柜上三样同一日不换手探针（逐席买 1 / 连点同一处 / 卖光第一席 / 出门再进；明日再看、隔日、另起一局才现发）
 	"res://tools/qa_w54_port_rumor_probe.gd",  # lane w54-port 牙行货单别港传闻不荐牙行闭门港探针（封港 / 被围取下一家开着的、都闭着写原提示）
 	"res://tools/qa_w54_port_ship_pick_probe.gd",  # lane w54-port 牙行「装至」选船接委办 / 交货 / 毁约后不跳回旗舰探针
+	"res://scripts/core/PortLife.gd",  # lane w54-port 岸上见闻表（港所在一带 × 季风、战况 → 一句码头光景；开关 port_life）
+	"res://tools/qa_w54_port_life_probe.gd",  # lane w54-port 岸上见闻专项探针（三季 / 十四港 / 战况 / 候日不叠 / 守城终局不添 / 开关关逐字回旧）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
