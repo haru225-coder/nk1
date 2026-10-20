@@ -224,6 +224,9 @@ const SCRIPTS := [
 	"res://scripts/combat/YashanBattle.gd",  # lane w53-p6-yashan 崖山突围战的场次配置与冲出判词（港湾海况 / 火船 / 两式结局那一句）
 	"res://tools/qa_w53_p6_yashan_probe.gd",  # lane w53-p6-yashan 崖山突围专项探针（卡上第三扇门 / 港湾海况 / 火船 / 点火 / 两式结局 / 两枚旗）
 	"res://tools/qa_w53_p6_yashan_winrate.gd",  # lane w53-p6-yashan 崖山突围冲出率与帧时工具（--crew 两三档 / --off / --fps）
+	"res://tools/qa_w54_econ_sea_sell_probe.gd",  # lane w54-econ 海上相逢收货只挑可卖的舱货（不收 tradable=false 的账物、不收在身委办要交的件数）
+	"res://tools/qa_w54_econ_permit_probe.gd",  # lane w54-econ 货引按出港时的舱货抽解（请领后再装的货出港补、补不起不放行、旧档货引照放、permit_base 存档、市舶司页货引卡）
+	"res://tools/qa_w54_econ_peak_probe.gd",  # lane w54-econ 章节本钱按现银减欠款记（船屋赊来的钱顶不高资金峰值、还钱不退、无欠款照旧）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
