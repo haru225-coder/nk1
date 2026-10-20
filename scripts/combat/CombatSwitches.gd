@@ -44,6 +44,7 @@ const DEFAULTS := {
 	# w54 · 收尾与打磨
 	"combat_notes": true,      # 讲解小笺：一到六期的新概念头一回露面时页边出一张旁注（data/combat_notes.json，各条另认自己那样玩法的键），看过记进存档旗标 combat_note_<id> 不再出（关 = 一张不出、旗标不写）—— w54-polish
 	"hull_view_lod": true,     # w54 收尾 · 船身视口省着画：三维船身只在航向转过「船首在屏上挪半个像素」那个角、船图又在画里时才重画（关 = 每帧满幅重画，逐字回旧）—— w54-perf
+	"sea_event_variants": true, # w54 收尾 · 海上遇事变体：风涛按季节写风（冬北风、五六月南风带雨、七至九月飓母、三四月风向不定，风势重补一句）、无风带夏写烈日春写大雾、不明船影与海上相逢没谈成买卖各添两种起笔、迷航添一句阴天守针盘；只换字，扣数、行程与骰序一字不动（关 = 逐字回旧）—— w54-seaevents
 }
 
 static var _over: Dictionary = {}
