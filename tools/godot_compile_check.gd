@@ -225,6 +225,7 @@ const SCRIPTS := [
 	"res://tools/qa_w53_p6_yashan_probe.gd",  # lane w53-p6-yashan 崖山突围专项探针（卡上第三扇门 / 港湾海况 / 火船 / 点火 / 两式结局 / 两枚旗）
 	"res://tools/qa_w53_p6_yashan_winrate.gd",  # lane w53-p6-yashan 崖山突围冲出率与帧时工具（--crew 两三档 / --off / --fps）
 	"res://tools/qa_w54_saves_systems_probe.gd",  # lane w54-saves 逐系统存档往返探针（十六个系统真玩法摆状态，存→读→逐字段相等，读回后同种子续跑与不读档逐条相同）
+	"res://tools/qa_w54_saves_migrate_probe.gd",  # lane w54-saves 旧版本档迁到本版逐项对探针（v1 / v2 / v3 满档逐键对、回写头与结构版同升）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
