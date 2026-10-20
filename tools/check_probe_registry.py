@@ -144,6 +144,7 @@ EXEMPT = [
     ("qa_w54_hud_intel_fit_probe.gd", "lane-w54-hud", "海战右上敌情卡长写法放得下专项探针（伤沉在即・想退・失火进水的行与选中小卡逐行字宽 ≤ 栏宽、整张卡不被撑宽不出画布、两钮在画内，1280×720 与 21:9 各一遍；行尾「进水」被裁、卡撑到 326 宽右沿冲出 60 px 回退即红），headless 秒级，随本 lane 落地验过留档"),
     ("qa_w54_hud_intel_tide_probe.gd", "lane-w54-hud", "海战敌情卡跟着顶匾高矮挪专项探针（钱 123456、舱里六样货开打，顶匾右格折三行长到 114 高；敌情卡上沿在顶匾下沿之下、货抛光跟着上来、再进货跟着下去，1280×720 与 21:9 各一遍；敌情卡钉在 y 90 压进匾里 32 px 回退即红），headless 秒级，随本 lane 落地验过留档"),
     ("qa_w54_hud_orders_state_probe.gd", "lane-w54-hud", "海战号令面板签面状态栏整句放得下专项探针（劝降三样缺几样、三样齐、冷却等各档写法字宽 ≤ 栏宽 122，整句「未钩住、帆索未残、阵脚未乱」裁字回退即红），headless 秒级，随本 lane 落地验过留档"),
+    ("qa_w54_hud_tide_cargo_probe.gd", "lane-w54-hud", "海战顶匾右格「金钱　货舱」一行放得下专项探针（空舱 / 一样货照旧逐样写、六样货与钱八位收成「6 样 165 件」一行全单进悬停、货抛光回「空」，顶匾恒 72 高、货名与件数不折开，1280×720 与 21:9 各一遍；逐样写折成三四行顶匾长到 114 回退即红），headless 秒级，随本 lane 落地验过留档"),
     ("qa_yard_transition_probe.gd", "f842d3e lane-fo", "船屋修购船过场上闸探针，已挂 shot_gate 压帧，不属于截图册 finish_shots 系"),
     ("save_stale_refs_probe.gd", "c0fcb77 lane-w25-j3", "旧卷引用已删名目读档提示探针（audit_stale_refs 五类勾稽），when 判据未定"),
     ("ship_dashi_probe.gd", "802e54d feat(ships)", "船近景四支之二，已接 shot_gate 压帧，截图档待挂"),
