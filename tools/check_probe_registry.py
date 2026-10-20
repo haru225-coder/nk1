@@ -143,7 +143,7 @@ EXEMPT = [
     ("qa_w53_p6_yashan_probe.gd", "lane-w53-p6-yashan", "战斗方案六期崖山突围战专项探针（崖山卡第三扇门「上船同去」开关开 / 关两态、这一场海况取港湾那一档（雾 / 窄水 / 风向风力）与数据档逐项对账、火船摆下（独立 FireShip_ 前缀不进士气簿 / 敌全灭 / 追兵、同屏不超 8 艘、开关关一艘不留）、碰上就点火的旗舰篷帆引火与撞伤并记「碰过了」不重复点、冲出 / 没冲出两式判词与结局那一句、收战写两枚旗且寻常海战不写；一段钉一条、回退即红），headless 可跑，随本 lane 落地验过留档"),
     ("qa_w54_econ_peak_probe.gd", "lane-w54-econ", "章节本钱按现银减欠款记专项探针（真挣两千在船屋借满三千峰值不动且不晋升、当场还清峰值不动、无欠款照旧晋升、欠着款挣钱按净值涨、花钱结息不动峰值，回退即红），headless 秒级，动 GameState.add_money / 赊贷 / 章节本钱时加跑"),
     ("qa_w54_econ_permit_probe.gd", "lane-w54-econ", "货引按出港时的舱货抽解专项探针（空舱请领再装货出港补足、装好货再请领不补且札记逐字照旧、卖掉不退、补不起不放行货引舱货都在、旧档的货引照旧放行、permit_base 存档与坏值、市舶司页货引卡、真按出港补不起留港，回退即红），headless 秒级，动货引 / 抽解 / 出港验放时加跑"),
-    ("qa_w54_econ_sea_sell_probe.gd", "lane-w54-econ", "海上相逢收货只挑 tradable 的舱货专项探针（只装账物 400 回不开价收、账物与货混装回回收货、只装账物与空舱同种子逐回一字不差，回退即红），headless 秒级，动 Voyage 海上买卖或 goods.json tradable 时加跑"),
+    ("qa_w54_econ_sea_sell_probe.gd", "lane-w54-econ", "海上相逢收货只挑 tradable 的舱货、不收在身委办要交的那几件专项探针（只装账物 400 回不开价收、账物与货混装回回收货、只装账物与空舱同种子逐回一字不差、委办货不开价且多出几件至多收几件，回退即红），headless 秒级，动 Voyage 海上买卖、goods.json tradable 或委办留货时加跑"),
     ("qa_yard_transition_probe.gd", "f842d3e lane-fo", "船屋修购船过场上闸探针，已挂 shot_gate 压帧，不属于截图册 finish_shots 系"),
     ("save_stale_refs_probe.gd", "c0fcb77 lane-w25-j3", "旧卷引用已删名目读档提示探针（audit_stale_refs 五类勾稽），when 判据未定"),
     ("ship_dashi_probe.gd", "802e54d feat(ships)", "船近景四支之二，已接 shot_gate 压帧，截图档待挂"),
