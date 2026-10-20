@@ -142,6 +142,7 @@ EXEMPT = [
     ("qa_w53_p6_perf_probe.gd", "lane-w53-p6-escort", "战斗方案六期性能探针（同屏八艘开打量 600 帧以上的平均帧时与 p95，escort_battle 开 / 关各一份，崖山突围一档有 YashanBattle 才跑、没有就跳过；另报同屏船数、粒子总数），帧时要 DISPLAY=:2 带窗口才作数、headless 只判跑通，随本 lane 落地验过留档"),
     ("qa_w53_p6_yashan_probe.gd", "lane-w53-p6-yashan", "战斗方案六期崖山突围战专项探针（崖山卡第三扇门「上船同去」开关开 / 关两态、这一场海况取港湾那一档（雾 / 窄水 / 风向风力）与数据档逐项对账、火船摆下（独立 FireShip_ 前缀不进士气簿 / 敌全灭 / 追兵、同屏不超 8 艘、开关关一艘不留）、碰上就点火的旗舰篷帆引火与撞伤并记「碰过了」不重复点、冲出 / 没冲出两式判词与结局那一句、收战写两枚旗且寻常海战不写；一段钉一条、回退即红），headless 可跑，随本 lane 落地验过留档"),
     ("qa_w54_saves_migrate_probe.gd", "lane-w54-saves", "旧版本档迁到本版逐项对探针（v1 / v2 / v3 三种仓里真有过的旧结构各摆一卷满档、外加无头 v1：读进来逐键对、迁移该变的按口径变、当时没有的键落缺省；回写的头 version 与 save_schema 同到本版、原件 .vN 逐字节保真、迁好再读不改写、读后再记再读不变），动存档结构 / 迁移链时加跑，headless 秒级；本进程 SCRIPT ERROR 即红"),
+    ("qa_w54_saves_shape_probe.gd", "lane-w54-saves", "存档体检漏网的坏形状探针（读档报成功、随后照常玩即 SCRIPT ERROR 的那几型逐例钉住：类型取值坏的退副抄、本就清洗的照读清洗后那一份，读进来逛港页九设施、买卖修船、过 35 日、再记再读 0 错），动 SaveLoad 体检 / 读档清洗时加跑，headless 约半分钟"),
     ("qa_w54_saves_systems_probe.gd", "lane-w54-saves", "逐系统存档往返探针（十六个系统各用真玩法摆状态：读后五分区逐键含键序同存前、该系统读数同、同种子续跑终态与月初通告同；末节福州港页与九处设施页、兴化守城页存前读后逐行同），动任一系统的存档字段或读档流程时加跑，headless 约一分钟；本进程 SCRIPT ERROR 即红"),
     ("qa_yard_transition_probe.gd", "f842d3e lane-fo", "船屋修购船过场上闸探针，已挂 shot_gate 压帧，不属于截图册 finish_shots 系"),
     ("save_stale_refs_probe.gd", "c0fcb77 lane-w25-j3", "旧卷引用已删名目读档提示探针（audit_stale_refs 五类勾稽），when 判据未定"),
