@@ -142,6 +142,7 @@ EXEMPT = [
     ("qa_w53_p6_perf_probe.gd", "lane-w53-p6-escort", "战斗方案六期性能探针（同屏八艘开打量 600 帧以上的平均帧时与 p95，escort_battle 开 / 关各一份，崖山突围一档有 YashanBattle 才跑、没有就跳过；另报同屏船数、粒子总数），帧时要 DISPLAY=:2 带窗口才作数、headless 只判跑通，随本 lane 落地验过留档"),
     ("qa_w53_p6_yashan_probe.gd", "lane-w53-p6-yashan", "战斗方案六期崖山突围战专项探针（崖山卡第三扇门「上船同去」开关开 / 关两态、这一场海况取港湾那一档（雾 / 窄水 / 风向风力）与数据档逐项对账、火船摆下（独立 FireShip_ 前缀不进士气簿 / 敌全灭 / 追兵、同屏不超 8 艘、开关关一艘不留）、碰上就点火的旗舰篷帆引火与撞伤并记「碰过了」不重复点、冲出 / 没冲出两式判词与结局那一句、收战写两枚旗且寻常海战不写；一段钉一条、回退即红），headless 可跑，随本 lane 落地验过留档"),
     ("qa_w54_tavern_ashore_probe.gd", "lane-w54-tavern", "酒馆与同伴专项探针：人在海上下不了船（史实辞船月初船在海上时人仍在船把舵、不发【辞船】不扣当月俸；欠饷满三月海上只撂下话、人还在船；真走 SeaChart._arrive 靠岸才下船、通告跟在抵港句后，泊港照旧月初走；一段钉一条、回退即红），headless 秒级，随本 lane 落地验过留档"),
+    ("qa_w54_tavern_hiring_probe.gd", "lane-w54-tavern", "酒馆募人题签专项探针（澎湖 / 萨摩 / 占城本无候雇之人，雇着人也不写「已雇之职不再列名。」；泉州五职雇齐、博多通事位已满两处照写，不列名人数对名册；一段钉一条、回退即红），headless 秒级，随本 lane 落地验过留档"),
     ("qa_yard_transition_probe.gd", "f842d3e lane-fo", "船屋修购船过场上闸探针，已挂 shot_gate 压帧，不属于截图册 finish_shots 系"),
     ("save_stale_refs_probe.gd", "c0fcb77 lane-w25-j3", "旧卷引用已删名目读档提示探针（audit_stale_refs 五类勾稽），when 判据未定"),
     ("ship_dashi_probe.gd", "802e54d feat(ships)", "船近景四支之二，已接 shot_gate 压帧，截图档待挂"),
