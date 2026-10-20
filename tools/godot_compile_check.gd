@@ -258,6 +258,7 @@ const SCRIPTS := [
 	"res://tools/qa_w54_seaevents_war_once_probe.gd",  # lane w54-seaevents 战时遭遇了结过的同一程不再来探针（征船已征 / 交船 / 抗征罚过不再征；哨船受检过不再拦）
 	"res://tools/qa_w54_seaevents_war_where_probe.gd",  # lane w54-seaevents 战时遭遇看船所在海域探针（博多外不征船、不撞元军哨船，傍过已降元的温州明州撞得上）
 	"res://tools/qa_w54_seaevents_rumor_probe.gd",  # lane w54-seaevents 海上相逢只传卖得了货的港探针（围城闭门、封港的港不传行情）
+	"res://tools/qa_w54_seaevents_shore_probe.gd",  # lane w54-seaevents 同一处岸影一程只露一回面探针（不理会之后同一程不再重露）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
