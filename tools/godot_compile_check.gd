@@ -224,6 +224,9 @@ const SCRIPTS := [
 	"res://scripts/combat/YashanBattle.gd",  # lane w53-p6-yashan 崖山突围战的场次配置与冲出判词（港湾海况 / 火船 / 两式结局那一句）
 	"res://tools/qa_w53_p6_yashan_probe.gd",  # lane w53-p6-yashan 崖山突围专项探针（卡上第三扇门 / 港湾海况 / 火船 / 点火 / 两式结局 / 两枚旗）
 	"res://tools/qa_w53_p6_yashan_winrate.gd",  # lane w53-p6-yashan 崖山突围冲出率与帧时工具（--crew 两三档 / --off / --fps）
+	"res://scripts/ui/CombatNotes.gd",  # lane w54-polish 讲解小笺（一到六期新概念头一回露面出一张旁注，已读记旗标；开关 combat_notes）
+	"res://scripts/combat/CombatNoteWatch.gd",  # lane w54-polish 海战里盯「头一回露面」的观察件（WorldMap 挂用，只读不掷骰）
+	"res://tools/qa_w54_polish_notes_probe.gd",  # lane w54-polish 讲解小笺专项探针（表与文案 / 已读与开关 / 海战观察件 / 岸上挂点）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
