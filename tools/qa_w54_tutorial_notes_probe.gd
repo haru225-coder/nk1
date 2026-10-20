@@ -173,14 +173,31 @@ func _waiters(host: Node) -> Array:
 	return out
 
 
-## 等到 host 小笺层正出着 id（墙钟上界 sec）
-func _until_current(host: Node, id: String, sec := 3.0) -> bool:
+## 等到 host 小笺层正出着 id（墙钟上界 sec，至少 4 秒：机器忙时帧慢，只防真不出时死等）
+func _until_current(host: Node, id: String, sec := 4.0) -> bool:
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < int(sec * 1000.0):
+	while Time.get_ticks_msec() - t0 < int(maxf(sec, 4.0) * 1000.0):
 		if is_instance_valid(host) and _current(host) == id:
 			return true
 		await process_frame
 	return false
+
+
+## 一层不画东西的「换页题签」：TutorialNotes.quiet 认 nk1_ui_transition 组，挂着时候场小件一张都不交——「没轮到就…」各格
+## 先挂它再动手，不靠抢在 SETTLE_S 之前的帧数（机器忙时几帧就过了 0.6 秒）
+func _veil() -> Node:
+	var v := Node.new()
+	v.name = "ProbeVeil"
+	v.add_to_group("nk1_ui_transition")
+	root.add_child(v)
+	return v
+
+
+func _unveil(v: Node) -> void:
+	if v != null and is_instance_valid(v):
+		v.remove_from_group("nk1_ui_transition")
+		v.queue_free()
+	await process_frame
 
 
 func _new_main(scene := "quanzhou") -> Node:
@@ -305,17 +322,14 @@ func _sec_who() -> void:
 
 func _sec_shore() -> void:
 	_opening([T.FLAG_ON])
+	var veil := _veil()  # 换页题签盖着进港页：等它揭开
 	var main := await _new_main()
 	_check(bool((main.get("port_mode") as CanvasItem).visible) and str(main.get("_shore_mode")) == "port", "进了寻常港页")
 	_check(_waiters(main) == ["port"] and _seen(main).is_empty(), "进港页先挂候场，不当帧出（%s / %s）" % [_waiters(main), _seen(main)])
-	# 换页题签盖着：等它揭开
-	var veil := Node.new()
-	veil.add_to_group("nk1_ui_transition")
-	main.add_child(veil)
 	await _wait(T.SETTLE_S + 0.5)
 	_check(_seen(main).is_empty() and not _read("port"), "换页题签还盖着：不出、不记已读")
-	veil.queue_free()
-	var shown := await _until_current(main, "port", 1.5)
+	await _unveil(veil)
+	var shown := await _until_current(main, "port")
 	_check(shown and _read("port"), "题签揭开就出「靠港」、记已读 %s" % N.flag_of("port"))
 	var lay = N.layer_of(main)
 	var slip: Control = lay.call("slip") if lay != null else null
@@ -337,40 +351,45 @@ func _sec_shore() -> void:
 	lay = N.layer_of(main)
 	if lay != null:
 		lay.call("dismiss")
-	_check(await _until_current(main, "permit", 2.5) and _read("permit"), "点掉「靠港」，接着出「货引」")
+	_check(await _until_current(main, "permit") and _read("permit"), "点掉「靠港」，接着出「货引」")
 	await _drop(main)
 
 	# 没轮到就离了港页：撤下、不记已读；进牙行出「牙行」
 	_opening([T.FLAG_ON])
+	veil = _veil()
 	main = await _new_main()
-	await _frames(2)
 	main.call("load_scene", "quanzhou_market")
-	await _wait(T.SETTLE_S + 0.5)
+	await _wait(T.SETTLE_S + 0.3)
+	await _unveil(veil)
+	_check(await _until_current(main, "market") and _read("market"), "进牙行出「牙行」、记已读")
 	_check(not _read("port") and not _seen(main).has("port") and not _waiters(main).has("port"),
 		"没轮到就进了牙行：「靠港」撤下、不记已读（%s）" % [_seen(main)])
-	_check(await _until_current(main, "market", 1.0) and _read("market"), "进牙行出「牙行」、记已读")
 	main.call("load_scene", "quanzhou")
 	await _wait(T.SETTLE_S + 0.5)
 	_check(_seen(main).has("port"), "回到港页，「靠港」照出（%s）" % [_seen(main)])
 	await _drop(main)
 
 	_opening([T.FLAG_ON])
+	veil = _veil()
 	main = await _new_main("quanzhou_market")
-	await _frames(2)
 	main.call("load_scene", "quanzhou")
-	await _wait(T.SETTLE_S + 0.5)
+	await _wait(T.SETTLE_S + 0.3)
+	await _unveil(veil)
+	await _until_current(main, "port")
 	_check(not _read("market") and not _seen(main).has("market"), "没轮到就出了牙行：「牙行」撤下、不记已读（%s）" % [_seen(main)])
 	await _drop(main)
 
 	# 头一回进市舶司出「货引」；没轮到就出门的撤下；看过了，蒲家记上一笔后的港页不再出
 	_opening([T.FLAG_ON, N.flag_of("port")])
+	veil = _veil()
 	main = await _new_main("quanzhou_yamen")
-	await _frames(2)
 	main.call("load_scene", "quanzhou")
-	await _wait(T.SETTLE_S + 0.5)
+	await _wait(T.SETTLE_S + 0.3)
+	await _unveil(veil)
+	await _wait(T.SETTLE_S + 0.3)
 	_check(not _read("permit") and not _seen(main).has("permit"), "没轮到就出了市舶司：「货引」撤下、不记已读（%s）" % [_seen(main)])
 	main.call("load_scene", "quanzhou_yamen")
-	_check(await _until_current(main, "permit", T.SETTLE_S + 1.0) and _read("permit"), "进市舶司出「货引」、记已读")
+	_check(await _until_current(main, "permit") and _read("permit"), "进市舶司出「货引」、记已读")
 	_gs.set("pu_attention", 20)
 	main.call("load_scene", "quanzhou")
 	await _wait(T.SETTLE_S + 0.3)
@@ -384,7 +403,12 @@ func _sec_shore() -> void:
 		_gs.set("visited_ports", row[0])
 		T.save_override = row[1]
 		main = await _new_main()
-		var shows := await _until_current(main, "logbook", T.SETTLE_S + 1.0)
+		var shows := false
+		if row[2]:
+			shows = await _until_current(main, "logbook")
+		else:
+			await _wait(T.SETTLE_S + 0.6)
+			shows = _current(main) == "logbook" or _seen(main).has("logbook")
 		var tag := "到过 %d 港、本机%s存档" % [(row[0] as Array).size(), "有" if row[1] else "没有"]
 		if row[2]:
 			_check(shows and _read("logbook"), "%s：出「航海日志」、记已读" % tag)
@@ -414,11 +438,11 @@ func _sec_chart() -> void:
 	if chart == null:
 		await _drop(main)
 		return
-	_check(await _until_current(chart, "chart", 2.0) and _read("chart"), "开海图出「看风」、记已读")
+	_check(await _until_current(chart, "chart") and _read("chart"), "开海图出「看风」、记已读")
 	chart.call("_debug_force_pirate")
 	await _frames(2)
 	_check(_current(chart) != "chart" or _closing(chart), "海上遇盗先让路：「看风」收起")
-	_check(await _until_current(chart, "pirate", 2.5) and _read("pirate"), "接着出「遇盗」、记已读")
+	_check(await _until_current(chart, "pirate") and _read("pirate"), "接着出「遇盗」、记已读")
 	chart.call("_on_flee_pirates")
 	await _wait(0.4)
 	_check(_current(chart) != "pirate" or _closing(chart), "选了「扬帆逃走」、面板收起：「遇盗」当场收起")
@@ -432,12 +456,14 @@ func _sec_chart() -> void:
 		_check(false, "第二回换上海图")
 		await _drop(main)
 		return
-	await _frames(2)
+	var veil := _veil()
 	chart.call("_debug_force_pirate")
 	await _frames(2)
 	_check(_waiters(chart).has("pirate"), "遇盗：挂上「遇盗」候场")
 	chart.call("_on_fight_pirates")
-	await _wait(T.SETTLE_S + 0.6)
+	await _wait(T.SETTLE_S + 0.3)
+	await _unveil(veil)
+	await _wait(T.SETTLE_S + 0.3)
 	_check(not _read("pirate") and not _seen(chart).has("pirate") and not _waiters(chart).has("pirate"),
 		"没轮到就「迎战」：「遇盗」撤下、不记已读，海图那一层不留它（%s）" % [_seen(chart)])
 	for c in chart.get_children():
@@ -448,6 +474,7 @@ func _sec_chart() -> void:
 	# 没轮到就发了舶：「看风」撤下
 	_opening([T.FLAG_ON, N.flag_of("port")])
 	main = await _new_main()
+	veil = _veil()
 	chart = await _sail_from(main)
 	if chart == null:
 		_check(false, "第三回换上海图")
@@ -461,7 +488,9 @@ func _sec_chart() -> void:
 			far = str(pid)
 	chart.call("_select_heading", far)
 	chart.call("_on_sail_pressed")
-	await _wait(T.SETTLE_S + 0.5)
+	await _wait(T.SETTLE_S + 0.3)
+	await _unveil(veil)
+	await _wait(0.3)
 	_check(is_instance_valid(chart) and bool(chart.get("sailing")), "发了舶、还在海上（往 %s）" % far)
 	if is_instance_valid(chart):
 		_check(not _read("chart") and not _seen(chart).has("chart") and not _waiters(chart).has("chart"),
