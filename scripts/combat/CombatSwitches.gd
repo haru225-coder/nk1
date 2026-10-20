@@ -44,7 +44,7 @@ const DEFAULTS := {
 	# w54 · 收尾与打磨
 	"combat_notes": true,      # 讲解小笺：一到六期的新概念头一回露面时页边出一张旁注（data/combat_notes.json，各条另认自己那样玩法的键），看过记进存档旗标 combat_note_<id> 不再出（关 = 一张不出、旗标不写）—— w54-polish
 	"hull_view_lod": true,     # w54 收尾 · 船身视口省着画：三维船身只在航向转过「船首在屏上挪半个像素」那个角、船图又在画里时才重画（关 = 每帧满幅重画，逐字回旧）—— w54-perf
-	"tutorial_notes": true,    # w54 收尾 · 新手上手小笺：开局头一回进港页、进牙行、开海图、海上遇盗、被蒲家记上一笔后的港页，页边各出一张旁注讲这一页怎么用（data/tutorial_notes.json，借讲解小笺那一层出；只给本机没有存档时新开的一局，定下记旗 tutorial_on / tutorial_off；看过记旗 tutorial_note_<id>；关 = 一张不出、旗标不写；总开关 combat_notes 关时也不出）—— w54-tutorial
+	"tutorial_notes": true,    # w54 收尾 · 新手上手小笺：开局头一回进港页、进牙行、开海图、海上遇盗、进市舶司或被蒲家记上一笔后的港页，页边各出一张旁注讲这一页怎么用（data/tutorial_notes.json，借讲解小笺那一层出；只给本机没有存档时新开的一局，定下记旗 tutorial_on / tutorial_off；看过记旗 tutorial_note_<id>；关 = 一张不出、旗标不写；总开关 combat_notes 关时也不出）—— w54-tutorial
 }
 
 static var _over: Dictionary = {}
