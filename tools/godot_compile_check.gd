@@ -226,6 +226,7 @@ const SCRIPTS := [
 	"res://tools/qa_w53_p6_yashan_winrate.gd",  # lane w53-p6-yashan 崖山突围冲出率与帧时工具（--crew 两三档 / --off / --fps）
 	"res://tools/qa_w54_hud_orders_state_probe.gd",  # lane w54-hud 海战号令面板签面状态栏整句放得下（劝降三样短写，整句裁字回退即红）
 	"res://tools/qa_w54_hud_intel_fit_probe.gd",  # lane w54-hud 海战敌情卡长写法放得下（行尾水火短注折行、小卡不撑宽出画，回退即红）
+	"res://tools/qa_w54_hud_intel_tide_probe.gd",  # lane w54-hud 海战敌情卡跟着顶匾高矮挪（舱货折行顶匾长高时不压匾，回退即红）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
