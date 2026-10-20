@@ -244,6 +244,7 @@ const SCRIPTS := [
 	"res://tools/qa_w54_audio_voices_probe.gd",  # lane w54-audio 同一帧连要几声声部上限照样作数专项探针（放行即占声部、按声长让出）
 	"res://tools/qa_w54_audio_bell_probe.gd",  # lane w54-audio 墨幕套墨幕不叠两声磬专项探针（收声组：同组新声收旧声）
 	"res://tools/qa_w54_audio_sea_probe.gd",  # lane w54-audio 海战补挂的声专项探针（十行挂点真走、开关 sfx_cues 关态、补挂行各自节流）
+	"res://tools/qa_w54_audio_chart_probe.gd",  # lane w54-audio 海图与港口补挂的声专项探针（启程 / 风涛 / 浅滩 / 靠港钟 / 海上沉没）
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
