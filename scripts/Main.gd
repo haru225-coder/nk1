@@ -3732,7 +3732,7 @@ func _on_resign_1275() -> void:
 		GameState.hometown_tendency += 4
 		GameManager.advance_days(11)
 		_show_notice_dialog("不回头", "海上十一日",
-			"船在明州换了一次，在温州又换了一次。海上十一天，你大部分时候在看水色。
+			"船在庆元换了一次，在温州又换了一次。海上十一天，你大部分时候在看水色。
 二十年前阿那教过你怎么看，你以为早忘了。
 没忘。")
 	)
