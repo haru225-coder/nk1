@@ -1,0 +1,7 @@
+This Stability AI Model is licensed under the Stability AI Community License,
+Copyright (c) Stability AI Ltd. All Rights Reserved.
+
+Powered by Stability AI — https://stability.ai
+
+Source: https://huggingface.co/stabilityai/stable-audio-open-1.0
+License: see LICENSE.md in this dataset (Stability AI Community License Agreement).

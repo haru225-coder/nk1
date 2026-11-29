@@ -118,7 +118,7 @@ static func play_cue(parent: Node, cue: StringName, cue_db := 0.0, opts := {}) -
 		return _refuse(cue, hook, db, "muted")
 	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
 		return _refuse(cue, hook, db, "no_tree")
-	var stream := stream_for(cue)
+	var stream: AudioStream = opts["stream"] if opts.get("stream") is AudioStream else stream_for(cue)  # opts.stream：SfxBank 实录声样
 	if stream == null:
 		return _refuse(cue, hook, db, "no_stream")
 	var now := _now()

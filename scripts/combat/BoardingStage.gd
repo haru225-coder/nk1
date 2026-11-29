@@ -24,6 +24,7 @@ signal cue_shown(key: String, title: String)
 const Kit := preload("res://scripts/cutscene/cs_kit.gd")
 const CombatFx := preload("res://scripts/combat/CombatFx.gd")
 const MeleeResolve := preload("res://scripts/combat/MeleeResolve.gd")
+const _SFX := preload("res://scripts/audio/SfxCues.gd")  # lane sfx-rec：跳帮短兵相接
 
 const LAYER_INDEX := 55
 const GROUP := "nk1_boarding_stage"
@@ -334,7 +335,7 @@ func _show_cue(c: Dictionary) -> void:
 				_draw_ropes(_ref(_rope_from), _ref(_rope_to), LEGACY_HOOKS, LEGACY_HOOKS)
 			_tighten_ropes()
 		"leap":
-			CombatFx.hitstop(self, 0.05, 0.3)
+			CombatFx.hitstop(self, 0.05, 0.3); _SFX.play(self, &"melee_clash")  # lane sfx-rec：刀枪相交（只有实录声样，真机才响）
 		"outcome":
 			var o := str(c.get("outcome", ""))
 			if o == MeleeResolve.OUTCOME_CAPTURE or o == MeleeResolve.OUTCOME_SURRENDER:

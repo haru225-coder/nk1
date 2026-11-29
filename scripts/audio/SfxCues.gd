@@ -14,6 +14,7 @@ extends RefCounted
 
 const _AUDIO := preload("res://scripts/audio/AudioHooks.gd")
 const _Switches := preload("res://scripts/combat/CombatSwitches.gd")
+const _BANK := preload("res://scripts/audio/SfxBank.gd")  # 真机实录声样（lane sfx-rec；headless 不起作用）
 
 ## 补挂那些行的总开关（CombatSwitches 表末那一键）
 const SWITCH := "sfx_cues"
@@ -109,9 +110,15 @@ static var _hook_ms: Dictionary = {}
 
 
 ## 放一个挂点的声（表里没有这个挂点就不响）。host 是发声那一处的节点，AudioHooks 拿它找场景树根。
+static func prepare_bank(host: Node = null) -> void:
+	_BANK.prepare(host)
+
+
 static func play(host: Node, hook: StringName) -> void:
+	_BANK.prepare(host)
 	var row: Dictionary = HOOKS.get(hook, {})
 	if row.is_empty():
+		_BANK.take(host, hook)  # 表外的新挂点（界面、交易、陆战）只有实录声样，真机才响
 		return
 	var added := bool(row.get("added", false))
 	if added:
@@ -124,6 +131,8 @@ static func play(host: Node, hook: StringName) -> void:
 			_AUDIO.skip(hook, "gap")
 			return
 		_hook_ms[hook] = now
+	if _BANK.take(host, hook, row):  # 真机有实录声样就放它，合成的几层不再叠
+		return
 	var layers: Array = row.get("layers", [])
 	for i in layers.size():
 		var layer: Array = layers[i]

@@ -305,7 +305,7 @@ func _ready() -> void:
 	($HBoxContainer/CenterArea as Control).gui_input.connect(_on_stage_click)
 	investigation_mode.gui_input.connect(_on_stage_click)
 	update_status_panel()
-	call_deferred("start_game")
+	call_deferred("start_game"); _SFX.prepare_bank(self)  # lane sfx-rec：真机装按钮声与环境底声
 
 
 func _mount_veil() -> void:
@@ -2220,7 +2220,7 @@ func _on_buy(port_id: String, good_id: String, amount: int, ship_index: int) -> 
 	if not GameState.spend_money(cost):
 		return
 	Fleet.add_cargo(good_id, actual, float(cost) / float(actual), ship_index)
-	Economy.apply_buy_impact(port_id, good_id, actual); _offer_season_note(good_id)  # 节令旁注挂在成交后（lane tut2；同一行，不挪 main_splits 行号）
+	Economy.apply_buy_impact(port_id, good_id, actual); _offer_season_note(good_id); _SFX.play(self, &"trade_buy")  # 节令旁注挂在成交后（lane tut2；同一行，不挪 main_splits 行号）
 
 	var note := ""
 	if actual < amount:
@@ -2256,7 +2256,7 @@ func _on_sell(port_id: String, good_id: String, amount: int, ship_index: int) ->
 	if not Fleet.remove_cargo(good_id, actual, ship_index):
 		return
 	GameState.add_money(revenue)
-	Economy.apply_sell_impact(port_id, good_id, actual); _offer_season_note(good_id)  # 节令旁注挂在成交后（lane tut2；同一行，不挪 main_splits 行号）
+	Economy.apply_sell_impact(port_id, good_id, actual); _offer_season_note(good_id); _SFX.play(self, &"trade_sell")  # 节令旁注挂在成交后（lane tut2；同一行，不挪 main_splits 行号）
 
 	var profit := revenue - int(round(cost_basis))
 	var profit_str := "赚 %d" % profit if profit >= 0 else "亏 %d" % (-profit)
