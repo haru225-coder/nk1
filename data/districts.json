@@ -12,7 +12,7 @@
           "id": "qz_houzhu_salt",
           "type": "buy",
           "label": "收海盐",
-          "text": "后渚盐包刚卸下，还没过牙行的秤。按出洋前的价收。",
+          "text": "后渚盐包刚卸下，袋口还沾着沙，牙行的秤还没过来。先按船边的价收。",
           "good": "sea_salt",
           "qty": 8,
           "price_mul": 0.92,
@@ -238,7 +238,7 @@
           "id": "qz_fanfang_interpreter",
           "type": "hire",
           "label": "雇通事",
-          "text": "蕃坊的通事肯随你走石巷。他在时，象牙的行情问得清，牙行的簿子也松。",
+          "text": "蕃坊石巷的通事认货印。雇上他，问得出哪一批象牙刚验过市舶，哪一本牙行簿还敞着。",
           "who": "蕃坊通事",
           "cost": 120,
           "wage": 22,
@@ -259,7 +259,7 @@
           "id": "qz_fanfang_ivory",
           "type": "buy",
           "label": "收象牙",
-          "text": "通事在身边时，这批象牙少要一成。",
+          "text": "牙人把这对象牙从匣里取出，通事对过货单上的齿纹，按石巷熟价出。",
           "good": "ivory",
           "qty": 2,
           "price_mul": 0.95,
@@ -295,7 +295,7 @@
           "id": "qz_fanfang_ivory2",
           "type": "buy",
           "label": "按引荐价收象牙",
-          "text": "牙人照通事引荐的价出象牙。通事若在，还能再让一成。",
+          "text": "引荐过后，牙人把柜里那对象牙先给你看。通事若在，按货单再核一遭价。",
           "good": "ivory",
           "qty": 2,
           "price_mul": 0.9,
@@ -535,32 +535,32 @@
       "hotspots": [
         {
           "id": "qz_shunji_rite",
-          "x": 0.26,
+          "x": 0.22,
           "y": 0.64,
           "kind": "person"
         },
         {
           "id": "qz_shunji_fallen",
           "x": 0.16,
-          "y": 0.50,
+          "y": 0.46,
           "kind": "place"
         },
         {
           "id": "qz_shunji_stall",
-          "x": 0.35,
-          "y": 0.60,
+          "x": 0.36,
+          "y": 0.50,
           "kind": "place"
         },
         {
           "id": "npc_zhubo_deliver",
-          "x": 0.16,
+          "x": 0.10,
           "y": 0.70,
           "kind": "place"
         },
         {
           "id": "qz_shunji_stele",
-          "x": 0.15,
-          "y": 0.80,
+          "x": 0.28,
+          "y": 0.84,
           "kind": "place"
         }
       ],
@@ -5565,7 +5565,7 @@
           "id": "gz_bang_gate",
           "type": "look",
           "label": "贡院门",
-          "text": "门洞左侧墙脚缺了一块砖，门槛上沾着几处未干的深色水渍，凳脚踩上去吧台晃。"
+          "text": "门洞左侧墙脚缺了一块砖，门槛上沾着几处未干的深色水渍，凳脚踩上去吧嗒晃。"
         },
         {
           "id": "gz_bang_eave",
@@ -9016,7 +9016,7 @@
           "id": "wz_citrus_gift",
           "type": "favour",
           "label": "送温柑",
-          "text": "你挑了一筐温柑送给牙人。他笑着收了。",
+          "text": "你挑了一筐温柑送给牙人。他掂了掂分量，点头收下。",
           "cost": 15,
           "once_per": "month",
           "effects": {
