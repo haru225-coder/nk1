@@ -145,6 +145,8 @@ ASSET_POOL = {
     "cs_champa_fanfang_night.jpg",
     "cs_champa_pu_envoy.jpg",
     "cs_chengli_market.jpg",
+    "cs_citywall_sunset.jpg",
+    "cs_gangshou_xinghua_sailor.jpg",
     "cs_guangzhou_guangta.jpg",
     "cs_guild_hall.jpg",
     "cs_inn_champa.jpg",
@@ -184,9 +186,12 @@ ASSET_POOL = {
     "cs_tavern_hakata.jpg",
     "cs_tavern_penghu.jpg",
     "cs_tavern_quanzhou.jpg",
+    "cs_weigui_fuzhou_nunnery.jpg",
+    "cs_weigui_news_at_sea.jpg",
     "cs_world_map_gold.jpg",
     "cs_yard_inside.jpg",
     "cs_yashan_burn.jpg",
+    "cs_yashan_dawn_watercolor.jpg",
 }
 
 # 故意保留竖幅的图：过场里用竖摇（cam cy 变化）看全身，不是漏裁

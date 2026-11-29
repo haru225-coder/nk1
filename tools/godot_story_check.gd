@@ -3259,7 +3259,7 @@ func _v0928_siege_check(main: Node) -> void:
 	wprobe.free()
 	var harbor_bg := "res://assets/" + str((main.get_script() as Script).get_script_constant_map().get("PORT_BG", {}).get("xinghua_harbor", "?"))
 	_check(had_flag and str(wview_harbor["bg"]) == harbor_bg and str(wview_else["bg"]) == str(wshot0.get("bg", ""))
-			and str(wview_else["bg"]).ends_with("bg_sea_route.jpg") and wview_harbor["cam_from"] != wview_else["cam_from"],
+			and str(wview_else["bg"]).ends_with("cs_weigui_news_at_sea.jpg") and wview_harbor["cam_from"] != wview_else["cam_from"],
 		"未归过场第 1 镜底图按海口换（海口 %s／别处 %s；港页图 %s）" % [wview_harbor["bg"], wview_else["bg"], harbor_bg])
 	_check(had_flag and w_harbor.find("从城里传出来") >= 0 and w_harbor.find("在别处") < 0 and w_else.find("在别处听到") >= 0 and w_else.find("从城里") < 0,
 		"未归过场第 1 镜按海口换句（海口「%s」／别处「%s」）" % [w_harbor, w_else])

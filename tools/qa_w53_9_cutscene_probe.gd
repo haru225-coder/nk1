@@ -137,8 +137,8 @@ func _probe_bg_alt() -> void:
 	_check(p2._shots.size() >= 1, "ending_weigui 至少 1 镜", "ending_weigui 目不识镜")
 	if p2._shots.size() >= 1:
 		var view0: Dictionary = p2._shot_view(p2._shots[0] as Dictionary)
-		_check(str(view0.get("bg", "")) == "res://assets/bg_sea_route.jpg",
-			"未归无存旗：shot0 底图 bg_sea_route",
+		_check(str(view0.get("bg", "")) == "res://assets/cutscene/cs_weigui_news_at_sea.jpg",
+			"未归无存旗：shot0 底图 cs_weigui_news_at_sea",
 			"未归无存旗：shot0 底图意外为 %s（开拍即变）" % view0.get("bg"))
 		var gs: Node = root.get_node_or_null("/root/GameState")
 		if gs != null:
