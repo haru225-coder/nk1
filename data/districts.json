@@ -1156,50 +1156,50 @@
       "hotspots": [
         {
           "id": "qz_kiln_slope",
-          "x": 0.32,
-          "y": 0.22,
+          "x": 0.3,
+          "y": 0.25,
           "kind": "place"
         },
         {
           "id": "qz_kiln_licence",
-          "x": 0.2,
-          "y": 0.44,
+          "x": 0.3,
+          "y": 0.55,
           "kind": "person"
         },
         {
           "id": "qz_kiln_mouth",
-          "x": 0.4,
-          "y": 0.44,
+          "x": 0.22,
+          "y": 0.57,
           "kind": "place"
         },
         {
           "id": "qz_kiln_rumor",
-          "x": 0.52,
-          "y": 0.66,
+          "x": 0.43,
+          "y": 0.65,
           "kind": "person"
         },
         {
           "id": "qz_kiln_small",
-          "x": 0.14,
-          "y": 0.64,
+          "x": 0.05,
+          "y": 0.66,
           "kind": "goods"
         },
         {
           "id": "qz_kiln_bulk",
-          "x": 0.22,
+          "x": 0.24,
           "y": 0.78,
           "kind": "goods"
         },
         {
           "id": "qz_kiln_wasters",
-          "x": 0.42,
-          "y": 0.9,
+          "x": 0.58,
+          "y": 0.88,
           "kind": "goods"
         },
         {
           "id": "qz_kiln_cart",
-          "x": 0.16,
-          "y": 0.88,
+          "x": 0.6,
+          "y": 0.68,
           "kind": "place"
         }
       ],
@@ -2741,50 +2741,50 @@
       "hotspots": [
         {
           "id": "xh_lychee_trees",
-          "x": 0.16,
-          "y": 0.22,
+          "x": 0.14,
+          "y": 0.15,
           "kind": "place"
         },
         {
           "id": "xh_lychee_price",
-          "x": 0.16,
-          "y": 0.56,
+          "x": 0.21,
+          "y": 0.65,
           "kind": "person"
         },
         {
           "id": "xh_lychee_stall",
-          "x": 0.36,
-          "y": 0.6,
+          "x": 0.3,
+          "y": 0.68,
           "kind": "place"
         },
         {
           "id": "xh_lychee_pick",
           "x": 0.52,
-          "y": 0.62,
+          "y": 0.67,
           "kind": "person"
         },
         {
           "id": "xh_lychee_gift",
-          "x": 0.42,
-          "y": 0.8,
+          "x": 0.13,
+          "y": 0.74,
           "kind": "goods"
         },
         {
           "id": "xh_lychee_fallen",
-          "x": 0.3,
-          "y": 0.88,
+          "x": 0.22,
+          "y": 0.91,
           "kind": "goods"
         },
         {
           "id": "xh_lychee_eave",
-          "x": 0.32,
-          "y": 0.38,
+          "x": 0.3,
+          "y": 0.4,
           "kind": "place"
         },
         {
           "id": "xh_lychee_path",
           "x": 0.62,
-          "y": 0.78,
+          "y": 0.83,
           "kind": "place"
         }
       ],
@@ -3646,50 +3646,50 @@
       "hotspots": [
         {
           "id": "xh_wine_share",
-          "x": 0.28,
-          "y": 0.3,
+          "x": 0.1,
+          "y": 0.36,
           "kind": "place"
         },
         {
           "id": "xh_wine_hang",
-          "x": 0.14,
-          "y": 0.28,
+          "x": 0.38,
+          "y": 0.2,
           "kind": "place"
         },
         {
           "id": "xh_wine_credit",
-          "x": 0.42,
-          "y": 0.5,
+          "x": 0.3,
+          "y": 0.47,
           "kind": "person"
         },
         {
           "id": "xh_wine_rumor",
-          "x": 0.52,
-          "y": 0.54,
+          "x": 0.54,
+          "y": 0.58,
           "kind": "person"
         },
         {
           "id": "xh_wine_treat",
-          "x": 0.22,
-          "y": 0.62,
+          "x": 0.3,
+          "y": 0.7,
           "kind": "person"
         },
         {
           "id": "xh_wine_jars",
-          "x": 0.1,
+          "x": 0.07,
           "y": 0.58,
           "kind": "goods"
         },
         {
           "id": "xh_wine_gift",
-          "x": 0.16,
-          "y": 0.88,
+          "x": 0.55,
+          "y": 0.84,
           "kind": "goods"
         },
         {
           "id": "xh_wine_court",
-          "x": 0.62,
-          "y": 0.72,
+          "x": 0.64,
+          "y": 0.76,
           "kind": "place"
         }
       ],
@@ -4077,50 +4077,50 @@
       "hotspots": [
         {
           "id": "xh_gate_flag",
-          "x": 0.32,
-          "y": 0.34,
+          "x": 0.4,
+          "y": 0.15,
           "kind": "place"
         },
         {
           "id": "xh_gate_arch",
-          "x": 0.4,
-          "y": 0.4,
+          "x": 0.31,
+          "y": 0.5,
           "kind": "place"
         },
         {
           "id": "xh_gate_rumor",
-          "x": 0.2,
-          "y": 0.52,
+          "x": 0.22,
+          "y": 0.66,
           "kind": "person"
         },
         {
           "id": "xh_gate_shop",
-          "x": 0.12,
-          "y": 0.62,
+          "x": 0.06,
+          "y": 0.74,
           "kind": "place"
         },
         {
           "id": "xh_gate_rumor2",
-          "x": 0.48,
-          "y": 0.54,
+          "x": 0.31,
+          "y": 0.66,
           "kind": "person"
         },
         {
           "id": "xh_gate_pass",
-          "x": 0.54,
-          "y": 0.58,
+          "x": 0.46,
+          "y": 0.68,
           "kind": "person"
         },
         {
           "id": "xh_gate_note",
-          "x": 0.36,
-          "y": 0.82,
+          "x": 0.22,
+          "y": 0.85,
           "kind": "person"
         },
         {
           "id": "xh_gate_cart",
-          "x": 0.62,
-          "y": 0.64,
+          "x": 0.57,
+          "y": 0.68,
           "kind": "place"
         }
       ],
@@ -4806,49 +4806,49 @@
       "hotspots": [
         {
           "id": "gz_liurong_banyan",
-          "x": 0.12,
-          "y": 0.52,
+          "x": 0.07,
+          "y": 0.55,
           "kind": "place"
         },
         {
           "id": "gz_liurong_pagoda",
-          "x": 0.38,
-          "y": 0.32,
+          "x": 0.32,
+          "y": 0.35,
           "kind": "place"
         },
         {
           "id": "gz_liurong_bell",
-          "x": 0.38,
-          "y": 0.68,
+          "x": 0.4,
+          "y": 0.48,
           "kind": "place"
         },
         {
           "id": "gz_liurong_incense",
-          "x": 0.32,
-          "y": 0.78,
+          "x": 0.37,
+          "y": 0.74,
           "kind": "person"
         },
         {
           "id": "gz_liurong_hall",
-          "x": 0.54,
-          "y": 0.7,
+          "x": 0.5,
+          "y": 0.62,
           "kind": "place"
         },
         {
           "id": "gz_liurong_med",
-          "x": 0.42,
-          "y": 0.82,
+          "x": 0.29,
+          "y": 0.66,
           "kind": "goods"
         },
         {
           "id": "gz_liurong_ullambana",
-          "x": 0.22,
-          "y": 0.86,
+          "x": 0.16,
+          "y": 0.8,
           "kind": "goods"
         },
         {
           "id": "gz_liurong_court",
-          "x": 0.62,
+          "x": 0.56,
           "y": 0.86,
           "kind": "place"
         }
@@ -5271,50 +5271,50 @@
       "hotspots": [
         {
           "id": "gz_xue_hall",
-          "x": 0.2,
-          "y": 0.16,
+          "x": 0.21,
+          "y": 0.45,
           "kind": "place"
         },
         {
           "id": "gz_xue_shop",
           "x": 0.08,
-          "y": 0.38,
+          "y": 0.42,
           "kind": "place"
         },
         {
           "id": "gz_xue_listen",
           "x": 0.42,
-          "y": 0.54,
+          "y": 0.67,
           "kind": "person"
         },
         {
           "id": "gz_xue_print",
-          "x": 0.36,
-          "y": 0.66,
+          "x": 0.06,
+          "y": 0.58,
           "kind": "goods"
         },
         {
           "id": "gz_xue_tea",
-          "x": 0.56,
-          "y": 0.64,
+          "x": 0.53,
+          "y": 0.52,
           "kind": "person"
         },
         {
           "id": "gz_xue_scroll",
-          "x": 0.18,
-          "y": 0.74,
+          "x": 0.42,
+          "y": 0.85,
           "kind": "goods"
         },
         {
           "id": "gz_xue_pond",
-          "x": 0.62,
-          "y": 0.46,
+          "x": 0.64,
+          "y": 0.66,
           "kind": "place"
         },
         {
           "id": "gz_xue_buyprint",
-          "x": 0.3,
-          "y": 0.82,
+          "x": 0.09,
+          "y": 0.8,
           "kind": "goods"
         }
       ],
@@ -5412,50 +5412,50 @@
       "hotspots": [
         {
           "id": "gz_bang_gate",
-          "x": 0.18,
-          "y": 0.26,
+          "x": 0.06,
+          "y": 0.42,
           "kind": "place"
         },
         {
           "id": "gz_bang_eave",
-          "x": 0.48,
-          "y": 0.16,
+          "x": 0.4,
+          "y": 0.13,
           "kind": "place"
         },
         {
           "id": "gz_bang_papers",
-          "x": 0.34,
-          "y": 0.38,
+          "x": 0.36,
+          "y": 0.34,
           "kind": "place"
         },
         {
           "id": "gz_bang_look",
-          "x": 0.44,
-          "y": 0.54,
+          "x": 0.47,
+          "y": 0.6,
           "kind": "person"
         },
         {
           "id": "gz_bang_stele",
-          "x": 0.1,
-          "y": 0.58,
+          "x": 0.16,
+          "y": 0.72,
           "kind": "place"
         },
         {
           "id": "gz_bang_aid",
-          "x": 0.6,
-          "y": 0.55,
+          "x": 0.64,
+          "y": 0.76,
           "kind": "person"
         },
         {
           "id": "gz_bang_tea",
-          "x": 0.32,
-          "y": 0.7,
+          "x": 0.28,
+          "y": 0.77,
           "kind": "place"
         },
         {
           "id": "gz_bang_yard",
-          "x": 0.5,
-          "y": 0.86,
+          "x": 0.52,
+          "y": 0.91,
           "kind": "place"
         }
       ],
@@ -7028,43 +7028,43 @@
       "hotspots": [
         {
           "id": "hk_dazaifu_gift",
-          "x": 0.48,
-          "y": 0.62,
+          "x": 0.41,
+          "y": 0.66,
           "kind": "person"
         },
         {
           "id": "hk_dazaifu_pass",
-          "x": 0.40,
-          "y": 0.68,
+          "x": 0.37,
+          "y": 0.76,
           "kind": "goods"
         },
         {
           "id": "hk_dazaifu_rumor2",
-          "x": 0.54,
-          "y": 0.60,
+          "x": 0.47,
+          "y": 0.58,
           "kind": "person"
         },
         {
           "id": "hk_dazaifu_watch",
-          "x": 0.32,
-          "y": 0.80,
+          "x": 0.3,
+          "y": 0.82,
           "kind": "place"
         },
         {
           "id": "npc_cairong_settle",
-          "x": 0.56,
-          "y": 0.74,
+          "x": 0.64,
+          "y": 0.7,
           "kind": "person"
         },
         {
           "id": "hk_dazaifu_stele",
-          "x": 0.60,
-          "y": 0.46,
+          "x": 0.54,
+          "y": 0.45,
           "kind": "place"
         },
         {
           "id": "hk_dazaifu_guard",
-          "x": 0.28,
+          "x": 0.23,
           "y": 0.58,
           "kind": "person"
         }
