@@ -37,7 +37,7 @@
 
 ## 3. 热区表
 
-坐标以 `data/districts.json` 本区 `hotspots` 为准，不在本稿抄写，也不改已有落点。`wz_bang_stele2` 已左移到 (0.66, 0.62)，在右侧短讯层（约 x≥0.71）之外，也不压人脸和其他处标。
+坐标以 `data/districts.json` 本区 `hotspots` 为准，不在本稿抄写，也不改已有落点。`wz_bang_stele2` 已左移到 (0.64, 0.62)，在右侧短讯层（约 x≥0.73）之外，也不压人脸和其他处标。
 
 | id | 画面上像什么 | 坐标 (x,y) | kind | 短讯形态 | 数据 |
 |---|---|---|---|---|---|
@@ -45,7 +45,7 @@
 | `wz_bang_stele` | 门边那通碑。 | 以 districts.json 为准 | place | 确认「读碑」。免费，每月一次。 | `favour`，学者 1。「字是旧的。」与墙根旧碑是两处。 |
 | `wz_bang_aid` | 门下靠外说话的人。 | 以 districts.json 为准 | person | 同看榜年／月，两路：「助纸墨」「旁观」。 | `choice`。flag `wz_bang_aid` 无处消费。 |
 | `wz_bang_tea` | 路中茶担。 | 以 districts.json 为准 | goods | 确认「施茶　15钱」。每月一次，另有 30 日冷却。 | `favour`，人情 1、人脉 1。「碗递回茶担。」这是本区辨识。 |
-| `wz_bang_stele2` | 墙根旧碑。 | 以 districts.json 为准 | place | 旁白一句。 | `look`。座子陷泥半寸，额上「州学」只剩右边一半。不要要求底图写出可认的「州学」，坐标已左移到 (0.66, 0.62)。 |
+| `wz_bang_stele2` | 墙根旧碑。 | 以 districts.json 为准 | place | 旁白一句。 | `look`。座子陷泥半寸，额上「州学」只剩右边一半。不要要求底图写出可认的「州学」，坐标已左移到 (0.64, 0.62)。 |
 
 ## 4. 各热区细致交互
 
@@ -100,4 +100,4 @@
 
 ## 7. 实现备注
 
-本稿只补场景稿，不改 json，不改图，不新增观察。`wz_bang_stele2` 已由 (0.72, 0.62) 左移到 (0.66, 0.62)。`wz_bang_aid` 会记下 flag，数据里无处消费，不要改这个 flag。读碑与墙根旧碑必须是两点。进场禁自动短讯。`label` 两到六字。kind 只许 `person` / `ship` / `goods` / `place`。
+本稿只补场景稿，不改 json，不改图，不新增观察。`wz_bang_stele2` 已由 (0.72, 0.62) 左移到 (0.64, 0.62)。`wz_bang_aid` 会记下 flag，数据里无处消费，不要改这个 flag。读碑与墙根旧碑必须是两点。进场禁自动短讯。`label` 两到六字。kind 只许 `person` / `ship` / `goods` / `place`。
