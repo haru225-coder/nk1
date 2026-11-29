@@ -732,6 +732,80 @@
             "network": 1,
             "note": "重阳登过九日山。"
           }
+        },
+        {
+          "id": "qz_jiuri_pine",
+          "type": "look",
+          "label": "古松",
+          "text": "松根拱出土面，压住半块石板，树皮上有一道旧烧的黑疤。"
+        },
+        {
+          "id": "qz_jiuri_pavilion",
+          "type": "look",
+          "label": "山亭",
+          "text": "亭檐掉了两片瓦，露出底下的椽子，檐角系着一条褪了色的布带。"
+        },
+        {
+          "id": "qz_jiuri_stakes",
+          "type": "look",
+          "label": "岸桩",
+          "text": "岸边的木桩只剩半截，桩头被水泡成灰白，缠着一圈烂绳。"
+        },
+        {
+          "id": "qz_jiuri_reader",
+          "type": "look",
+          "label": "读册人",
+          "text": "那人捧着册子站在石前，另一只手按着册角，风把纸吹得一翻一翻。"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "qz_jiuri_summer",
+          "x": 0.41,
+          "y": 0.67,
+          "kind": "person"
+        },
+        {
+          "id": "qz_jiuri_winter",
+          "x": 0.55,
+          "y": 0.60,
+          "kind": "ship"
+        },
+        {
+          "id": "qz_jiuri_stele",
+          "x": 0.10,
+          "y": 0.52,
+          "kind": "place"
+        },
+        {
+          "id": "qz_jiuri_chongyang",
+          "x": 0.32,
+          "y": 0.82,
+          "kind": "place"
+        },
+        {
+          "id": "qz_jiuri_pine",
+          "x": 0.22,
+          "y": 0.20,
+          "kind": "place"
+        },
+        {
+          "id": "qz_jiuri_pavilion",
+          "x": 0.29,
+          "y": 0.42,
+          "kind": "place"
+        },
+        {
+          "id": "qz_jiuri_stakes",
+          "x": 0.58,
+          "y": 0.75,
+          "kind": "place"
+        },
+        {
+          "id": "qz_jiuri_reader",
+          "x": 0.22,
+          "y": 0.68,
+          "kind": "person"
         }
       ]
     },
@@ -939,6 +1013,68 @@
             "fame": 2,
             "flag": "qz_anping_stele"
           }
+        },
+        {
+          "id": "qz_anping_far",
+          "type": "look",
+          "label": "桥远处",
+          "text": "石梁一块接一块伸进江里，近处的缝里塞着碎石，越往远越窄，看不到头。"
+        },
+        {
+          "id": "qz_anping_rope",
+          "type": "look",
+          "label": "麻绳",
+          "text": "一捆麻绳盘在梁边，绳头泡过水，硬得像木头。"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "qz_anping_hide",
+          "x": 0.10,
+          "y": 0.60,
+          "kind": "goods"
+        },
+        {
+          "id": "qz_anping_mason",
+          "x": 0.32,
+          "y": 0.57,
+          "kind": "person"
+        },
+        {
+          "id": "qz_anping_repair",
+          "x": 0.35,
+          "y": 0.70,
+          "kind": "place"
+        },
+        {
+          "id": "qz_anping_coral",
+          "x": 0.27,
+          "y": 0.41,
+          "kind": "goods"
+        },
+        {
+          "id": "qz_anping_tide",
+          "x": 0.50,
+          "y": 0.64,
+          "kind": "place"
+        },
+        {
+          "id": "qz_anping_stele",
+          "x": 0.09,
+          "y": 0.37,
+          "kind": "place"
+        },
+        {
+          "id": "qz_anping_far",
+          "x": 0.64,
+          "y": 0.43,
+          "kind": "place"
+        },
+        {
+          "id": "qz_anping_rope",
+          "x": 0.27,
+          "y": 0.82,
+          "kind": "place"
         }
       ]
     },
@@ -1569,7 +1705,7 @@
         {
           "id": "qz_bang_aid",
           "x": 0.52,
-          "y": 0.64,
+          "y": 0.68,
           "kind": "person"
         },
         {
@@ -1709,7 +1845,7 @@
           "id": "qz_bang_stele2",
           "type": "look",
           "label": "另一通碑",
-          "text": "另一通石碑与抚碑错开半尺，中间落着半尺的灰；碑顶开了一道斜口，碑身下半还没干，指腹划过会起石粉。"
+          "text": "另一通石碑立在抚碑旁，两碑之间落着一层灰；碑顶开了道斜口，碑身下半还潮着，指腹划过会起石粉。"
         },
         {
           "id": "qz_bang_wallfoot",
@@ -1727,7 +1863,7 @@
           "id": "qz_bang_empty",
           "type": "look",
           "label": "空墙根",
-          "text": "非放榜日的这段墙皮剥出两道浅口，根上扫过的灰土堆在角上，踩上去洒得贴脚。"
+          "text": "这段墙皮剥出两道浅口，墙根扫过的灰土堆在角上，没放榜的日子里没人来踩。"
         }
       ]
     },
@@ -1836,7 +1972,7 @@
           "id": "qz_qingjing_lintel",
           "type": "look",
           "label": "门额",
-          "text": "门额空白处只剩几道凿痕，深浅参差。角头还留着刮石时溅出来的碎屑。"
+          "text": "门额上凿着一排弯弯曲曲的番文，最右一笔的尾钩崩了一小块，碎屑落在额下的石缝里。"
         },
         {
           "id": "qz_qingjing_steps",
@@ -1848,7 +1984,7 @@
           "id": "qz_qingjing_well",
           "type": "look",
           "label": "井栏",
-          "text": "井栏一截石柱翘起漆皮，露出的石面上带着水渍。凿痕边缘沾着浮灰。"
+          "text": "井栏的石口被吊绳勒出几道深槽，井沿的水渍还没干。"
         },
         {
           "id": "qz_qingjing_court",
@@ -5233,19 +5369,19 @@
           "id": "gz_shibo_paste",
           "type": "look",
           "label": "印泥",
-          "text": "印泥舀了一半弃在碟边，手指蹭过不会闷，湿痕摊开，与匣沿平行。"
+          "text": "红印泥舀走一半，碟边留着指肚蹭出的湿痕，痕迹和匣沿并成一线。"
         },
         {
           "id": "gz_shibo_chests",
           "type": "look",
           "label": "香药箱",
-          "text": "香药箱叠在廊下，三层向一边斜，套绳松开，最底板吸潮变形，压着一块落沙板。"
+          "text": "香药箱叠在廊下，三层往一边斜，套绳松了，最底下那块板吸了潮，鼓起一条边。"
         },
         {
           "id": "gz_shibo_huizi",
           "type": "look",
           "label": "会子角",
-          "text": "会子一角露在抽屉挡板后，四面光面没字，刀口新，角头磕出毛，抽屉里扫落一层木屑。"
+          "text": "抽屉挡板后露出一角会子纸，刀口是新裁的，角头磕出毛边，抽屉底落了一层木屑。"
         },
         {
           "id": "gz_shibo_hall",
@@ -5257,7 +5393,7 @@
           "id": "gz_shibo_queue",
           "type": "look",
           "label": "廊空处",
-          "text": "廊柱根一圈拇印嵌进石头，两只板凳搁在墙边，凳面开一道缝，缝里落了纸屑。"
+          "text": "廊柱根的石面被人靠着蹭出一圈灰，两只板凳搁在墙边，凳面开一道缝，缝里落了纸屑。"
         }
       ]
     },
@@ -7696,7 +7832,7 @@
           "id": "hk_naya_door",
           "type": "look",
           "label": "木门",
-          "text": "门框右下角缺了一角，凑近能看见断面里盘出的裂纹。门板低处陷着潮痕，把手旁叠着几运用手指拽过的浅印。"
+          "text": "门框右下角缺了一角，断面里能看见裂纹。门板低处有一圈潮痕，把手旁有几道手指拽出的浅印。"
         },
         {
           "id": "hk_naya_rice",
@@ -7708,7 +7844,7 @@
           "id": "hk_naya_boxes",
           "type": "look",
           "label": "瓷箱",
-          "text": "瓷箱三件斜叠在墙边，一件一件搭错，与角落拉开半个箱身，影子里分不出哪件在上面。随一件的盒沿把骨B？"
+          "text": "墙边的木板上搁着一只翻开盖的木箱，里头白瓷叠得不齐，最上一件的口沿磕出一个缺口。"
         }
       ]
     },
@@ -8546,6 +8682,80 @@
             "fame": 1,
             "merchant_credit": 1
           }
+        },
+        {
+          "id": "wz_shibo_box",
+          "type": "look",
+          "label": "凭匣",
+          "text": "案上一只黑漆匣没扣盖，匣里空着，盖子斜靠在匣口。"
+        },
+        {
+          "id": "wz_shibo_lacquer",
+          "type": "look",
+          "label": "漆箱",
+          "text": "案角码着几只漆箱，最上那只磕掉一角，露出木胎。"
+        },
+        {
+          "id": "wz_shibo_board",
+          "type": "look",
+          "label": "空木牌",
+          "text": "墙上钉着一块空木牌，牌面刷过一遍白，钉孔里还嵌着旧钉的锈。"
+        },
+        {
+          "id": "wz_shibo_post",
+          "type": "look",
+          "label": "廊柱",
+          "text": "廊柱下半截有一圈溅上去的泥线，上头的漆没有掉，柱脚垫着一块碎砖。"
+        },
+        {
+          "id": "wz_shibo_clerk",
+          "type": "look",
+          "label": "验漆",
+          "text": "书吏用指甲在漆面上刮了一下，又对着光看，才把它推到左边那堆。"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "wz_shibo_gift",
+          "x": 0.41,
+          "y": 0.76,
+          "kind": "goods"
+        },
+        {
+          "id": "wz_shibo_lic",
+          "x": 0.28,
+          "y": 0.81,
+          "kind": "goods"
+        },
+        {
+          "id": "wz_shibo_box",
+          "x": 0.47,
+          "y": 0.68,
+          "kind": "goods"
+        },
+        {
+          "id": "wz_shibo_lacquer",
+          "x": 0.09,
+          "y": 0.82,
+          "kind": "goods"
+        },
+        {
+          "id": "wz_shibo_board",
+          "x": 0.23,
+          "y": 0.31,
+          "kind": "place"
+        },
+        {
+          "id": "wz_shibo_post",
+          "x": 0.52,
+          "y": 0.30,
+          "kind": "place"
+        },
+        {
+          "id": "wz_shibo_clerk",
+          "x": 0.36,
+          "y": 0.62,
+          "kind": "person"
         }
       ]
     },
@@ -9243,19 +9453,19 @@
           "id": "wz_academy_scrolls",
           "type": "look",
           "label": "廊下卷",
-          "text": "这卷一直没展开，摞在席角；卷头微翘，旁边一道摁出的褶子斜着，边角还有个缺口，渗过一条潮痕，纸还是湿的。"
+          "text": "席角摞着一卷没展开的纸，卷头翘着，边上有道斜褶，一角缺了口，潮痕还没干。"
         },
         {
           "id": "wz_academy_scrap",
           "type": "look",
           "label": "弃纸角",
-          "text": "抄坏的纸角丢在一边，与周行那头隔着一段空；折痕掰得紧紧的，缺口朝上翘着，角上压着一块没干的墨，拇指按出的印子很浅。"
+          "text": "抄坏的纸角丢在地上，折痕掰得很紧，缺口朝上翘着，角上压着一滴没干的墨，旁边有个浅浅的拇指印。"
         },
         {
           "id": "wz_academy_pillar",
           "type": "look",
           "label": "廊柱",
-          "text": "廊柱立在阶口边，柱脚和台阶之间那条缝没抹平，宽狭还参差；中段擦着半截手痕，深浅不一。"
+          "text": "廊柱立在阶口边，柱脚和台阶之间的缝没抹平，一头宽一头窄，柱身中段有半截手蹭过的痕。"
         }
       ]
     },
@@ -9547,19 +9757,19 @@
           "id": "wz_tea_stove",
           "type": "look",
           "label": "茶灶",
-          "text": "灶沿挂着一条茶汤干过的白翘，抹布搭在铰链上，水迹还没干透。纸灯歪扣在灯钩上，灯影落得偏，灯油剩得浅。。"
+          "text": "灶沿挂着一道茶汤干过的白痕，抹布搭在灶门的铁环上，水迹没干透。纸灯歪扣在灯钩上，灯油剩得很浅。"
         },
         {
           "id": "wz_tea_cups",
           "type": "look",
           "label": "闲盏",
-          "text": "闲盏散落在茶盘边，两只口沿磕出小口子，底下报纸贴着盏底没拉开。。"
+          "text": "闲盏散在茶盘边，两只口沿磕出小口，一只盏底还粘着半片茶叶。"
         },
         {
           "id": "wz_tea_seat",
           "type": "look",
           "label": "空座",
-          "text": "条凳坐面自中间裂开一道窄缝，缝边翘起，凳面上留着抹过却没擦乾的光一块。。"
+          "text": "条凳坐面从中间裂开一道窄缝，缝边翘起，凳面有一块抹过却没擦干的水光。"
         }
       ]
     },
@@ -9594,6 +9804,92 @@
           "monthly_effects": {
             "sea_tendency": 1
           }
+        },
+        {
+          "id": "wz_ferry_rope",
+          "type": "look",
+          "label": "缆绳",
+          "text": "缆绳从船头拉到跳板边，绳上结着一圈江泥，近木桩的一段磨毛了。"
+        },
+        {
+          "id": "wz_ferry_chest",
+          "type": "look",
+          "label": "木箱",
+          "text": "待渡的木箱盖着一块湿麻布，箱角的铁包头锈出一圈红。"
+        },
+        {
+          "id": "wz_ferry_bundle",
+          "type": "look",
+          "label": "草包",
+          "text": "两只草包靠在桩边，捆绳打了死结，包底渗出一小摊水。"
+        },
+        {
+          "id": "wz_ferry_post",
+          "type": "look",
+          "label": "渡桩",
+          "text": "渡桩上拴过的绳痕一圈叠一圈，最上一道是新勒的，木皮翻了起来。"
+        },
+        {
+          "id": "wz_ferry_mist",
+          "type": "look",
+          "label": "江雾",
+          "text": "江雾压在水面上，对岸的屿只剩两个塔尖，雾里有桨拍水的声音。"
+        },
+        {
+          "id": "wz_ferry_wait",
+          "type": "look",
+          "label": "候渡人",
+          "text": "候渡的几个人都朝江心站着，包袱抱在胸前，没人说话。"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "wz_ferry_ride",
+          "x": 0.55,
+          "y": 0.53,
+          "kind": "ship"
+        },
+        {
+          "id": "wz_ferry_boatman",
+          "x": 0.35,
+          "y": 0.60,
+          "kind": "person"
+        },
+        {
+          "id": "wz_ferry_rope",
+          "x": 0.42,
+          "y": 0.69,
+          "kind": "place"
+        },
+        {
+          "id": "wz_ferry_chest",
+          "x": 0.21,
+          "y": 0.76,
+          "kind": "goods"
+        },
+        {
+          "id": "wz_ferry_bundle",
+          "x": 0.07,
+          "y": 0.80,
+          "kind": "goods"
+        },
+        {
+          "id": "wz_ferry_post",
+          "x": 0.56,
+          "y": 0.78,
+          "kind": "place"
+        },
+        {
+          "id": "wz_ferry_mist",
+          "x": 0.62,
+          "y": 0.40,
+          "kind": "place"
+        },
+        {
+          "id": "wz_ferry_wait",
+          "x": 0.19,
+          "y": 0.62,
+          "kind": "person"
         }
       ]
     },
