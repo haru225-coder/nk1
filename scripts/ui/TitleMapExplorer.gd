@@ -1,4 +1,5 @@
 extends Control
+const _SFX := preload("res://scripts/audio/SfxCues.gd")  # lane sfx-rec：展开原引时一声展卷
 ## 公开接口：
 ## setup(title_mode, title, subtitle, start_button, background)
 ## 接收 TitlePage 已有的题名、副标题、开卷按钮和底图；不复制或重接开卷按钮，
@@ -325,7 +326,7 @@ func _select(index: int) -> void:
 	_detail_title.text = str(spot["title"])
 	_quote.clear()
 	_quote.append_text(str(spot["quote"]))
-	_detail.show()
+	_detail.show(); _SFX.play(self, &"ui_scroll")  # lane sfx-rec：展开原引
 	_update_all_spots()
 	_update_status()
 	_layout()

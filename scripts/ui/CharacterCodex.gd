@@ -9,6 +9,7 @@ extends Control
 signal closed
 
 const Art := preload("res://scripts/ui/CharacterArt.gd")
+const _SFX := preload("res://scripts/audio/SfxCues.gd")  # lane sfx-rec：翻开人物条
 const _CharRosterScr := preload("res://scripts/chars/CharRoster.gd")
 const _CharPortraitScr := preload("res://scripts/chars/CharPortraitPanel.gd")
 const Voice := preload("res://scripts/audio/VoiceLines.gd")
@@ -542,7 +543,7 @@ func show_detail(id: String, push := true) -> void:
 	if _order.is_empty():
 		for m in _members(last_filter):
 			_order.append(str(m.get("id", "")))
-	_current = id
+	_current = id; _SFX.play(self, &"ui_scroll")  # lane sfx-rec：翻开人物条
 	_clear_header_right()
 	_header_right.add_child(_small_button("返回名册", show_grid, 108))
 	var prev := _small_button("上一位", _step.bind(-1), 88)

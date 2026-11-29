@@ -334,14 +334,18 @@ func _show_cue(c: Dictionary) -> void:
 			if _ropes.is_empty():
 				_draw_ropes(_ref(_rope_from), _ref(_rope_to), LEGACY_HOOKS, LEGACY_HOOKS)
 			_tighten_ropes()
+		"volley":
+			_SFX.play(self, &"melee_bow")  # lane sfx-rec：矢石弓弦
 		"leap":
-			CombatFx.hitstop(self, 0.05, 0.3); _SFX.play(self, &"melee_clash")  # lane sfx-rec：刀枪相交（只有实录声样，真机才响）
+			CombatFx.hitstop(self, 0.05, 0.3); _SFX.play(self, &"melee_foot")  # lane sfx-rec：跳帮脚步
+		"round":
+			_SFX.play(self, &"melee_clash")  # lane sfx-rec：白刃刀盾
 		"outcome":
 			var o := str(c.get("outcome", ""))
 			if o == MeleeResolve.OUTCOME_CAPTURE or o == MeleeResolve.OUTCOME_SURRENDER:
-				CombatFx.hitstop(self, 0.08, 0.2)
+				CombatFx.hitstop(self, 0.08, 0.2); _SFX.play(self, &"melee_shout")  # lane sfx-rec：得手呐喊
 			else:
-				_fade_ropes(T_FADE)
+				_fade_ropes(T_FADE); _SFX.play(self, &"melee_shield")  # lane sfx-rec：未得手，盾上挨了一记
 	cue_shown.emit(key, _title.text)
 
 

@@ -4,7 +4,7 @@
 
 ## 1. 程序合成
 
-- `ui_click.ogg`、`ui_click_2.ogg`：本机用模态木击合成，随本仓源代码同用 MIT License（见仓库根目录 `LICENSE`）。
+- `ui_click`、`ui_hover`、`ui_cancel`（木击）、`ui_no_money`（闷铜钱）、`melee_shout`（无词呐喊）：本机程序合成，随本仓源代码同用 MIT License（见仓库根目录 `LICENSE`）。
 
 ## 2. Stable Audio Open 1.0 生成
 

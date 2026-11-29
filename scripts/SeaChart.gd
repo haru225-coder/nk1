@@ -1366,7 +1366,7 @@ func _bearing_phrase(deg: float) -> String:
 # ══════════════════════════════════════════════════════
 
 func _log(text: String) -> void:
-	LogFold.push_line(self, UiTheme.plain_log(text), 0)
+	LogFold.push_line(self, UiTheme.plain_log(text), 0); if text.contains("钱不够"): _SFX.play(self, &"ui_no_money")  # lane sfx-rec：钱不够提示
 	_render_log()
 	_latest_note = _plain_note(text)
 	_refresh_strip()

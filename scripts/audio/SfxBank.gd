@@ -23,7 +23,11 @@ const SAMPLES := {
 	&"dist_water": {"files": ["res://assets/audio/dist_water_1.ogg", "res://assets/audio/dist_water_2.ogg"], "db": -14.0, "gap_ms": 800},
 	&"landing_lose": {"files": ["res://assets/audio/landing_lose_1.ogg", "res://assets/audio/landing_lose_2.ogg"], "db": -5.0, "gap_ms": 1500},
 	&"landing_win": {"files": ["res://assets/audio/landing_win.ogg"], "db": -5.0, "gap_ms": 1500},
+	&"melee_bow": {"files": ["res://assets/audio/melee_bow_1.ogg", "res://assets/audio/melee_bow_2.ogg"], "db": -8.0, "gap_ms": 180, "jitter": 0.04},
 	&"melee_clash": {"files": ["res://assets/audio/melee_clash_1.ogg", "res://assets/audio/melee_clash_2.ogg"], "db": -6.0, "gap_ms": 180, "jitter": 0.05},
+	&"melee_foot": {"files": ["res://assets/audio/melee_foot_1.ogg", "res://assets/audio/melee_foot_2.ogg"], "db": -10.0, "gap_ms": 180, "jitter": 0.05},
+	&"melee_shield": {"files": ["res://assets/audio/melee_shield_1.ogg", "res://assets/audio/melee_shield_2.ogg"], "db": -6.0, "gap_ms": 180, "jitter": 0.04},
+	&"melee_shout": {"files": ["res://assets/audio/melee_shout_1.ogg", "res://assets/audio/melee_shout_2.ogg"], "db": -7.0, "gap_ms": 400, "jitter": 0.04},
 	&"sea_blast": {"files": ["res://assets/audio/sea_blast_1.ogg", "res://assets/audio/sea_blast_2.ogg"], "db": -1.0, "gap_ms": 400},
 	&"sea_board": {"files": ["res://assets/audio/sea_board_1.ogg", "res://assets/audio/sea_board_2.ogg"], "db": -4.0, "gap_ms": 0},
 	&"sea_escort_board": {"files": ["res://assets/audio/sea_escort_board_1.ogg", "res://assets/audio/sea_escort_board_2.ogg"], "db": -10.0, "gap_ms": 400},
@@ -50,7 +54,10 @@ const SAMPLES := {
 	&"trade_buy": {"files": ["res://assets/audio/trade_buy_1.ogg", "res://assets/audio/trade_buy_2.ogg"], "db": -8.0, "gap_ms": 200, "jitter": 0.03},
 	&"trade_sell": {"files": ["res://assets/audio/trade_sell_1.ogg", "res://assets/audio/trade_sell_2.ogg"], "db": -8.0, "gap_ms": 200, "jitter": 0.03},
 	&"transition": {"files": ["res://assets/audio/transition_1.ogg", "res://assets/audio/transition_2.ogg"], "db": -5.0, "gap_ms": 0},
+	&"ui_cancel": {"files": ["res://assets/audio/ui_cancel_1.ogg", "res://assets/audio/ui_cancel_2.ogg"], "db": -11.0, "gap_ms": 200, "jitter": 0.03},
 	&"ui_click": {"files": ["res://assets/audio/ui_click_1.ogg", "res://assets/audio/ui_click_2.ogg"], "db": -10.0, "gap_ms": 40, "jitter": 0.04},
+	&"ui_hover": {"files": ["res://assets/audio/ui_hover_1.ogg", "res://assets/audio/ui_hover_2.ogg"], "db": -16.0, "gap_ms": 70, "jitter": 0.05},
+	&"ui_no_money": {"files": ["res://assets/audio/ui_no_money_1.ogg", "res://assets/audio/ui_no_money_2.ogg"], "db": -9.0, "gap_ms": 250},
 	&"ui_page": {"files": ["res://assets/audio/ui_page_1.ogg", "res://assets/audio/ui_page_2.ogg"], "db": -12.0, "gap_ms": 200},
 	&"ui_scroll": {"files": ["res://assets/audio/ui_scroll_1.ogg", "res://assets/audio/ui_scroll_2.ogg"], "db": -12.0, "gap_ms": 400},
 }
@@ -60,6 +67,10 @@ const BEDS := {
 	"amb_title": "res://assets/audio/amb_title.ogg",
 	"amb_port": "res://assets/audio/amb_port.ogg",
 	"amb_siege": "res://assets/audio/amb_siege.ogg",
+	"amb_yard": "res://assets/audio/amb_yard.ogg",
+	"amb_tavern": "res://assets/audio/amb_tavern.ogg",
+	"amb_rain": "res://assets/audio/amb_rain.ogg",
+	"amb_fog": "res://assets/audio/amb_fog.ogg",
 }
 
 ## 环境底声相对一声声样再低多少（dB）
@@ -69,6 +80,8 @@ const _BED_NODE := &"NK1AmbienceBed"
 ## 翻开这几样册页时一声纸响
 const PAGE_SCRIPTS := ["res://scripts/ui/LedgerPage.gd", "res://scripts/ui/SaveSheet.gd",
 	"res://scripts/ui/CharacterCodex.gd", "res://scripts/ui/ChapterSheet.gd", "res://scripts/ui/TavernNewsWall.gd"]
+const CANCEL_WORDS := ["返回", "取消", "关上", "收起", "作罢", "不去了", "不理会", "离开", "回港", "算了"]
+
 
 static var _cache: Dictionary = {}
 static var _rng := RandomNumberGenerator.new()
@@ -156,12 +169,24 @@ static func _on_node_added(n: Node) -> void:
 		(n as BaseButton).pressed.connect(func() -> void:
 			var b = ref.get_ref()
 			if b != null:
-				take(b, &"ui_click"))
+				take(b, &"ui_cancel" if _is_cancel(b) else &"ui_click"))
+		(n as BaseButton).mouse_entered.connect(func() -> void:
+			var b = ref.get_ref()
+			if b != null and b is BaseButton and not (b as BaseButton).disabled and (b as BaseButton).visible:
+				take(b, &"ui_hover"))
 	if sc != null and sc.resource_path in PAGE_SCRIPTS:
 		if n.is_node_ready():
 			take(n, &"ui_page")
 		else:
 			n.ready.connect(func() -> void: take(n, &"ui_page"), CONNECT_ONE_SHOT)
+
+
+static func _is_cancel(b: Node) -> bool:
+	var t := str((b as BaseButton).text) if b is BaseButton else ""
+	for w in CANCEL_WORDS:
+		if t.contains(str(w)):
+			return true
+	return false
 
 
 ## 环境底声：SfxBed 每半秒问一次该铺哪一样（"" = 不铺）
@@ -178,7 +203,7 @@ static func bed_for(tree: SceneTree) -> String:
 	if cs.get_script() != null:
 		path = (cs.get_script() as Script).resource_path
 	if path == "res://scripts/SeaChart.gd":
-		return "amb_sea"
+		return _chart_bed(cs)
 	if path != "res://scripts/Main.gd":
 		return ""
 	var tm: Variant = cs.get("title_mode")
@@ -188,7 +213,24 @@ static func bed_for(tree: SceneTree) -> String:
 	var gs := tree.root.get_node_or_null(^"GameState")
 	if sid.begins_with("xinghua") and gs != null and gs.has_method("siege_open") and bool(gs.call("siege_open")):
 		return "amb_siege"
+	if sid.ends_with("_shipyard") or sid == "city_shipyard":
+		return "amb_yard"
+	if sid.ends_with("_tavern") or sid == "city_tavern":
+		return "amb_tavern"
 	return "amb_port"
+
+
+## 海图事件开着时：风涛铺雨，迷航铺雾；面板收起后仍是海上底声
+static func _chart_bed(cs: Node) -> String:
+	var panel: Variant = cs.get("event_panel")
+	var ev: Variant = cs.get("pending_event")
+	if panel is CanvasItem and (panel as CanvasItem).visible and ev is Dictionary:
+		var title := str((ev as Dictionary).get("title", ""))
+		if title == "风涛":
+			return "amb_rain"
+		if title == "迷航":
+			return "amb_fog"
+	return "amb_sea"
 
 
 static func bed_stream(id: String) -> AudioStream:

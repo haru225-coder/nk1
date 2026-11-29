@@ -737,7 +737,7 @@ func _close_vision_stage() -> void:
 
 
 func log_msg(text: String) -> void:
-	LogFold.push_line(self, UiTheme.plain_log(text), LOG_KEEP)
+	LogFold.push_line(self, UiTheme.plain_log(text), LOG_KEEP); if text.contains("钱不够"): _SFX.play(self, &"ui_no_money")  # lane sfx-rec：钱不够提示
 	_render_log()
 	_refresh_strip()
 
