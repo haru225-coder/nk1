@@ -1,0 +1,1942 @@
+{
+  "model": "openbmb/VoxCPM2",
+  "package": "voxcpm==2.0.3",
+  "license": "Apache-2.0",
+  "license_url": "https://huggingface.co/openbmb/VoxCPM2",
+  "note": "人物台词配音由 VoxCPM2 生成。模型与权重为 Apache-2.0。生成音频已标明为模型合成。",
+  "clip_count": 240,
+  "clips": [
+    {
+      "id": "chen_wenlong_01",
+      "character_id": "chen_wenlong",
+      "character_name": "陈子龙",
+      "line_index": 1,
+      "text": "阿那，这船一直这么晃？我腿软，扶着箱子才站得住。",
+      "path": "res://assets/audio/vo/chen_wenlong_01.ogg"
+    },
+    {
+      "id": "chen_wenlong_02",
+      "character_id": "chen_wenlong",
+      "character_name": "陈子龙",
+      "line_index": 2,
+      "text": "林老大，这单子我先从头看一遍。哪箱是瓷，哪箱是硫黄，你指给我，看明白了我再押。",
+      "path": "res://assets/audio/vo/chen_wenlong_02.ogg"
+    },
+    {
+      "id": "chen_wenlong_03",
+      "character_id": "chen_wenlong",
+      "character_name": "陈子龙",
+      "line_index": 3,
+      "text": "此皆节义文章也，可相逼邪？",
+      "path": "res://assets/audio/vo/chen_wenlong_03.ogg"
+    },
+    {
+      "id": "chen_uncle_01",
+      "character_id": "chen_uncle",
+      "character_name": "陈氏叔父",
+      "line_index": 1,
+      "text": "南风起了。这回从占城拉米回来，转手就是两成利，不走就叫别人赚去。",
+      "path": "res://assets/audio/vo/chen_uncle_01.ogg"
+    },
+    {
+      "id": "chen_uncle_02",
+      "character_id": "chen_uncle",
+      "character_name": "陈氏叔父",
+      "line_index": 2,
+      "text": "田契我押在蕃商那里了。这事先别跟你婶讲。",
+      "path": "res://assets/audio/vo/chen_uncle_02.ogg"
+    },
+    {
+      "id": "chen_uncle_03",
+      "character_id": "chen_uncle",
+      "character_name": "陈氏叔父",
+      "line_index": 3,
+      "text": "子龙，你莫学我。真要上船，先跟舵工学看水，别急着算账。",
+      "path": "res://assets/audio/vo/chen_uncle_03.ogg"
+    },
+    {
+      "id": "xinghua_messenger_01",
+      "character_id": "xinghua_messenger",
+      "character_name": "兴化来人",
+      "line_index": 1,
+      "text": "子龙，陆路这阵子不太平。这封信，你能不能走海上带过去？",
+      "path": "res://assets/audio/vo/xinghua_messenger_01.ogg"
+    },
+    {
+      "id": "xinghua_messenger_02",
+      "character_id": "xinghua_messenger",
+      "character_name": "兴化来人",
+      "line_index": 2,
+      "text": "那边桅杆上缠着青布，你认那个就行。别的莫问。",
+      "path": "res://assets/audio/vo/xinghua_messenger_02.ogg"
+    },
+    {
+      "id": "xinghua_messenger_03",
+      "character_id": "xinghua_messenger",
+      "character_name": "兴化来人",
+      "line_index": 3,
+      "text": "这几天官道上生面孔多。我就说这一回，你自己记着。",
+      "path": "res://assets/audio/vo/xinghua_messenger_03.ogg"
+    },
+    {
+      "id": "monk_jinghai_01",
+      "character_id": "monk_jinghai",
+      "character_name": "净海",
+      "line_index": 1,
+      "text": "路上要是碰到断碑，拓几个字回来就行，碑不用搬。",
+      "path": "res://assets/audio/vo/monk_jinghai_01.ogg"
+    },
+    {
+      "id": "monk_jinghai_02",
+      "character_id": "monk_jinghai",
+      "character_name": "净海",
+      "line_index": 2,
+      "text": "信交出去之前，先弄清楚谁收，谁不能看。",
+      "path": "res://assets/audio/vo/monk_jinghai_02.ogg"
+    },
+    {
+      "id": "monk_jinghai_03",
+      "character_id": "monk_jinghai",
+      "character_name": "净海",
+      "line_index": 3,
+      "text": "你看纸背这个押记，乾道年间的，比贫僧岁数还大。",
+      "path": "res://assets/audio/vo/monk_jinghai_03.ogg"
+    },
+    {
+      "id": "merchant_lin_01",
+      "character_id": "merchant_lin",
+      "character_name": "林阿舶",
+      "line_index": 1,
+      "text": "先别讲货。你叔父那笔旧账，兴化谁给你作保？名字报来。",
+      "path": "res://assets/audio/vo/merchant_lin_01.ogg"
+    },
+    {
+      "id": "merchant_lin_02",
+      "character_id": "merchant_lin",
+      "character_name": "林阿舶",
+      "line_index": 2,
+      "text": "这几箱你带着，跑一半就回。舱底垫好油布，货不能潮。那封信揣怀里，别压皱了。",
+      "path": "res://assets/audio/vo/merchant_lin_02.ogg"
+    },
+    {
+      "id": "merchant_lin_03",
+      "character_id": "merchant_lin",
+      "character_name": "林阿舶",
+      "line_index": 3,
+      "text": "这趟要走，账上不能有信这个字。我写成湿货折损，你自己掂量。",
+      "path": "res://assets/audio/vo/merchant_lin_03.ogg"
+    },
+    {
+      "id": "pilot_ana_01",
+      "character_id": "pilot_ana",
+      "character_name": "阿那",
+      "line_index": 1,
+      "text": "别光看远近。看水，这里发白，底下是沙。听见没？潮声闷了，外头有礁。",
+      "path": "res://assets/audio/vo/pilot_ana_01.ogg"
+    },
+    {
+      "id": "pilot_ana_02",
+      "character_id": "pilot_ana",
+      "character_name": "阿那",
+      "line_index": 2,
+      "text": "接住。自己的缆自己系，系不牢别喊我。",
+      "path": "res://assets/audio/vo/pilot_ana_02.ogg"
+    },
+    {
+      "id": "pilot_ana_03",
+      "character_id": "pilot_ana",
+      "character_name": "阿那",
+      "line_index": 3,
+      "text": "子时三刻。别让林老大等。",
+      "path": "res://assets/audio/vo/pilot_ana_03.ogg"
+    },
+    {
+      "id": "chen_zan_01",
+      "character_id": "chen_zan",
+      "character_name": "陈瓒",
+      "line_index": 1,
+      "text": "要多少、走哪条水、几时回，这三句先说清，钱就是你的。",
+      "path": "res://assets/audio/vo/chen_zan_01.ogg"
+    },
+    {
+      "id": "chen_zan_02",
+      "character_id": "chen_zan",
+      "character_name": "陈瓒",
+      "line_index": 2,
+      "text": "城守不住了。我不走，就死在这里。",
+      "path": "res://assets/audio/vo/chen_zan_02.ogg"
+    },
+    {
+      "id": "chen_zan_03",
+      "character_id": "chen_zan",
+      "character_name": "陈瓒",
+      "line_index": 3,
+      "text": "涵江海口还有船。你带族里的人走，别都折在这里。",
+      "path": "res://assets/audio/vo/chen_zan_03.ogg"
+    },
+    {
+      "id": "lin_hua_01",
+      "character_id": "lin_hua",
+      "character_name": "林华",
+      "line_index": 1,
+      "text": "大人，元兵在江口。我带五十人出去看看虚实。",
+      "path": "res://assets/audio/vo/lin_hua_01.ogg"
+    },
+    {
+      "id": "lin_hua_02",
+      "character_id": "lin_hua",
+      "character_name": "林华",
+      "line_index": 2,
+      "text": "林老大船上的缆，我系了三年，一回没松过。",
+      "path": "res://assets/audio/vo/lin_hua_02.ogg"
+    },
+    {
+      "id": "lin_hua_03",
+      "character_id": "lin_hua",
+      "character_name": "林华",
+      "line_index": 3,
+      "text": "这个结打在吃劲的地方。你拽拽看，拽不动吧。",
+      "path": "res://assets/audio/vo/lin_hua_03.ogg"
+    },
+    {
+      "id": "huang_quan_01",
+      "character_id": "huang_quan",
+      "character_name": "黄恮",
+      "line_index": 1,
+      "text": "大人，兵先别动。我一个人去就行。那边是饿的，不是要反。",
+      "path": "res://assets/audio/vo/huang_quan_01.ogg"
+    },
+    {
+      "id": "huang_quan_02",
+      "character_id": "huang_quan",
+      "character_name": "黄恮",
+      "line_index": 2,
+      "text": "我去了，他们会跪下来。他们是想吃饱饭，不是怕我。",
+      "path": "res://assets/audio/vo/huang_quan_02.ogg"
+    },
+    {
+      "id": "huang_quan_03",
+      "character_id": "huang_quan",
+      "character_name": "黄恮",
+      "line_index": 3,
+      "text": "兵一进去，粮栈准有人放火。到时候米没了，他们恨的是咱们。",
+      "path": "res://assets/audio/vo/huang_quan_03.ogg"
+    },
+    {
+      "id": "chen_mother_01",
+      "character_id": "chen_mother",
+      "character_name": "黄氏",
+      "line_index": 1,
+      "text": "你跟少爷讲，出海就出海，记得回来。灶上给他留着饭。",
+      "path": "res://assets/audio/vo/chen_mother_01.ogg"
+    },
+    {
+      "id": "chen_mother_02",
+      "character_id": "chen_mother",
+      "character_name": "黄氏",
+      "line_index": 2,
+      "text": "这叠收起来了，没湿。子龙，船往南开吧。",
+      "path": "res://assets/audio/vo/chen_mother_02.ogg"
+    },
+    {
+      "id": "chen_mother_03",
+      "character_id": "chen_mother",
+      "character_name": "黄氏",
+      "line_index": 3,
+      "text": "吾与吾儿同死，又何恨哉。",
+      "path": "res://assets/audio/vo/chen_mother_03.ogg"
+    },
+    {
+      "id": "customs_official_01",
+      "character_id": "customs_official",
+      "character_name": "市舶司小吏",
+      "line_index": 1,
+      "text": "算你懂事。近来风声紧，自己当心。",
+      "path": "res://assets/audio/vo/customs_official_01.ogg"
+    },
+    {
+      "id": "customs_official_02",
+      "character_id": "customs_official",
+      "character_name": "市舶司小吏",
+      "line_index": 2,
+      "text": "就这点钱也想打通关节？",
+      "path": "res://assets/audio/vo/customs_official_02.ogg"
+    },
+    {
+      "id": "customs_official_03",
+      "character_id": "customs_official",
+      "character_name": "市舶司小吏",
+      "line_index": 3,
+      "text": "张少保要船。蒲提举说，泉州的船蒲家说了算。你站哪边？",
+      "path": "res://assets/audio/vo/customs_official_03.ogg"
+    },
+    {
+      "id": "veteran_01",
+      "character_id": "veteran",
+      "character_name": "断臂老兵",
+      "line_index": 1,
+      "text": "公子，别看了，再看这天就要漏了。",
+      "path": "res://assets/audio/vo/veteran_01.ogg"
+    },
+    {
+      "id": "veteran_02",
+      "character_id": "veteran",
+      "character_name": "断臂老兵",
+      "line_index": 2,
+      "text": "算了，不说了。来，碗里还有，喝完再讲。",
+      "path": "res://assets/audio/vo/veteran_02.ogg"
+    },
+    {
+      "id": "veteran_03",
+      "character_id": "veteran",
+      "character_name": "断臂老兵",
+      "line_index": 3,
+      "text": "贾似道拜相了。朝报上写『鄂州大捷』。鞑子是自己回去争汗位的。",
+      "path": "res://assets/audio/vo/veteran_03.ogg"
+    },
+    {
+      "id": "veteran_son_01",
+      "character_id": "veteran_son",
+      "character_name": "小瘸子",
+      "line_index": 1,
+      "text": "襄阳被围了。吕文焕守着，说能守。",
+      "path": "res://assets/audio/vo/veteran_son_01.ogg"
+    },
+    {
+      "id": "veteran_son_02",
+      "character_id": "veteran_son",
+      "character_name": "小瘸子",
+      "line_index": 2,
+      "text": "蕃坊里大食人在卖宅子，一处临街的院子只要三百贯。",
+      "path": "res://assets/audio/vo/veteran_son_02.ogg"
+    },
+    {
+      "id": "veteran_son_03",
+      "character_id": "veteran_son",
+      "character_name": "小瘸子",
+      "line_index": 3,
+      "text": "大人要回去，趁这个月路还通。",
+      "path": "res://assets/audio/vo/veteran_son_03.ogg"
+    },
+    {
+      "id": "chen_servant_01",
+      "character_id": "chen_servant",
+      "character_name": "陈氏家丁",
+      "line_index": 1,
+      "text": "公子！老夫人叫小的把策问题目送来，县学老先生亲手批的！",
+      "path": "res://assets/audio/vo/chen_servant_01.ogg"
+    },
+    {
+      "id": "chen_servant_02",
+      "character_id": "chen_servant",
+      "character_name": "陈氏家丁",
+      "line_index": 2,
+      "text": "明年丙辰大考，咱陈家全指望您光宗耀祖了！",
+      "path": "res://assets/audio/vo/chen_servant_02.ogg"
+    },
+    {
+      "id": "chen_servant_03",
+      "character_id": "chen_servant",
+      "character_name": "陈氏家丁",
+      "line_index": 3,
+      "text": "公子，马就在外面。",
+      "path": "res://assets/audio/vo/chen_servant_03.ogg"
+    },
+    {
+      "id": "linan_carter_01",
+      "character_id": "linan_carter",
+      "character_name": "车夫",
+      "line_index": 1,
+      "text": "大人，过了江是萧山，赶得紧，天黑能进绍兴。",
+      "path": "res://assets/audio/vo/linan_carter_01.ogg"
+    },
+    {
+      "id": "linan_carter_02",
+      "character_id": "linan_carter",
+      "character_name": "车夫",
+      "line_index": 2,
+      "text": "再往南……走陆路还是走海路？",
+      "path": "res://assets/audio/vo/linan_carter_02.ogg"
+    },
+    {
+      "id": "linan_carter_03",
+      "character_id": "linan_carter",
+      "character_name": "车夫",
+      "line_index": 3,
+      "text": "这鬼天冷的。江边的船，怕是不好雇哟。",
+      "path": "res://assets/audio/vo/linan_carter_03.ogg"
+    },
+    {
+      "id": "shishou_chief_01",
+      "character_id": "shishou_chief",
+      "character_name": "石手军头目",
+      "line_index": 1,
+      "text": "陈大人，我们没想造反。是衙门不收我们。",
+      "path": "res://assets/audio/vo/shishou_chief_01.ogg"
+    },
+    {
+      "id": "shishou_chief_02",
+      "character_id": "shishou_chief",
+      "character_name": "石手军头目",
+      "line_index": 2,
+      "text": "鞑子要来了。我们想守自家门口，上头说我们不顶用。",
+      "path": "res://assets/audio/vo/shishou_chief_02.ogg"
+    },
+    {
+      "id": "shishou_chief_03",
+      "character_id": "shishou_chief",
+      "character_name": "石手军头目",
+      "line_index": 3,
+      "text": "饷钱我们不要。管口饭，我们就上城头搬石头。",
+      "path": "res://assets/audio/vo/shishou_chief_03.ogg"
+    },
+    {
+      "id": "pu_steward_01",
+      "character_id": "pu_steward",
+      "character_name": "蒲家账房",
+      "line_index": 1,
+      "text": "泉州不会有事。提举心里有数。",
+      "path": "res://assets/audio/vo/pu_steward_01.ogg"
+    },
+    {
+      "id": "pu_steward_02",
+      "character_id": "pu_steward",
+      "character_name": "蒲家账房",
+      "line_index": 2,
+      "text": "明年你的船去占城，不用绕暗关了。往后都是自己人。",
+      "path": "res://assets/audio/vo/pu_steward_02.ogg"
+    },
+    {
+      "id": "pu_steward_03",
+      "character_id": "pu_steward",
+      "character_name": "蒲家账房",
+      "line_index": 3,
+      "text": "这是建安的头纲茶，陈纲首尝尝。",
+      "path": "res://assets/audio/vo/pu_steward_03.ogg"
+    },
+    {
+      "id": "lin_heir_01",
+      "character_id": "lin_heir",
+      "character_name": "林家账房",
+      "line_index": 1,
+      "text": "陈大人？林老爹去年走了。",
+      "path": "res://assets/audio/vo/lin_heir_01.ogg"
+    },
+    {
+      "id": "lin_heir_02",
+      "character_id": "lin_heir",
+      "character_name": "林家账房",
+      "line_index": 2,
+      "text": "他说过要是有个姓陈的读书人来，账上给留了一铺之地。",
+      "path": "res://assets/audio/vo/lin_heir_02.ogg"
+    },
+    {
+      "id": "lin_heir_03",
+      "character_id": "lin_heir",
+      "character_name": "林家账房",
+      "line_index": 3,
+      "text": "红笔划掉的是旧账。你看底下这行，老爹后来添的。",
+      "path": "res://assets/audio/vo/lin_heir_03.ogg"
+    },
+    {
+      "id": "kaiyuan_novice_01",
+      "character_id": "kaiyuan_novice",
+      "character_name": "小沙弥",
+      "line_index": 1,
+      "text": "师父叫我来问，那张拓本能不能放寺里收着？",
+      "path": "res://assets/audio/vo/kaiyuan_novice_01.ogg"
+    },
+    {
+      "id": "kaiyuan_novice_02",
+      "character_id": "kaiyuan_novice",
+      "character_name": "小沙弥",
+      "line_index": 2,
+      "text": "兴化那边的事，师父不问，我也不问。",
+      "path": "res://assets/audio/vo/kaiyuan_novice_02.ogg"
+    },
+    {
+      "id": "kaiyuan_novice_03",
+      "character_id": "kaiyuan_novice",
+      "character_name": "小沙弥",
+      "line_index": 3,
+      "text": "雨大，施主把纸揣好，别淋湿了。",
+      "path": "res://assets/audio/vo/kaiyuan_novice_03.ogg"
+    },
+    {
+      "id": "quanzhou_broker_01",
+      "character_id": "quanzhou_broker",
+      "character_name": "泉州牙人",
+      "line_index": 1,
+      "text": "隔壁港这几天缺这个。这边收了运过去，一件多赚几十文。",
+      "path": "res://assets/audio/vo/quanzhou_broker_01.ogg"
+    },
+    {
+      "id": "quanzhou_broker_02",
+      "character_id": "quanzhou_broker",
+      "character_name": "泉州牙人",
+      "line_index": 2,
+      "text": "佣钱照行规算。你是林老大的人，我不多拿。",
+      "path": "res://assets/audio/vo/quanzhou_broker_02.ogg"
+    },
+    {
+      "id": "quanzhou_broker_03",
+      "character_id": "quanzhou_broker",
+      "character_name": "泉州牙人",
+      "line_index": 3,
+      "text": "油布包我送到就算完事。里面是啥，我没拆过。",
+      "path": "res://assets/audio/vo/quanzhou_broker_03.ogg"
+    },
+    {
+      "id": "guild_head_01",
+      "character_id": "guild_head",
+      "character_name": "兴化商长",
+      "line_index": 1,
+      "text": "陈公子，你叔父的船碰上大风，人货都没了。这是老天的事，怪不得谁。",
+      "path": "res://assets/audio/vo/guild_head_01.ogg"
+    },
+    {
+      "id": "guild_head_02",
+      "character_id": "guild_head",
+      "character_name": "兴化商长",
+      "line_index": 2,
+      "text": "依大宋律，同居共财，这笔债自然落到了你的名下。",
+      "path": "res://assets/audio/vo/guild_head_02.ogg"
+    },
+    {
+      "id": "guild_head_03",
+      "character_id": "guild_head",
+      "character_name": "兴化商长",
+      "line_index": 3,
+      "text": "这钱还不上，你还想去福州考试？",
+      "path": "res://assets/audio/vo/guild_head_03.ogg"
+    },
+    {
+      "id": "kin_envoy_01",
+      "character_id": "kin_envoy",
+      "character_name": "姻家使者",
+      "line_index": 1,
+      "text": "福州那边答应了：只要你出城，老夫人和璥儿当天放回。",
+      "path": "res://assets/audio/vo/kin_envoy_01.ogg"
+    },
+    {
+      "id": "kin_envoy_02",
+      "character_id": "kin_envoy",
+      "character_name": "姻家使者",
+      "line_index": 2,
+      "text": "我不是来劝你降的。我就是想你活着。",
+      "path": "res://assets/audio/vo/kin_envoy_02.ogg"
+    },
+    {
+      "id": "kin_envoy_03",
+      "character_id": "kin_envoy",
+      "character_name": "姻家使者",
+      "line_index": 3,
+      "text": "这封信我念完就走。你不接，我回福州也没法交代。",
+      "path": "res://assets/audio/vo/kin_envoy_03.ogg"
+    },
+    {
+      "id": "wu_zhen_01",
+      "character_id": "wu_zhen",
+      "character_name": "吴针",
+      "line_index": 1,
+      "text": "从晋江口出去，照着针走三更，就能看见澎湖。再远我可不敢说。",
+      "path": "res://assets/audio/vo/wu_zhen_01.ogg"
+    },
+    {
+      "id": "wu_zhen_02",
+      "character_id": "wu_zhen",
+      "character_name": "吴针",
+      "line_index": 2,
+      "text": "风不对了，快落半帆！别心疼那几箱货。",
+      "path": "res://assets/audio/vo/wu_zhen_02.ogg"
+    },
+    {
+      "id": "wu_zhen_03",
+      "character_id": "wu_zhen",
+      "character_name": "吴针",
+      "line_index": 3,
+      "text": "这针盘我擦了三十年，比擦脸还勤。",
+      "path": "res://assets/audio/vo/wu_zhen_03.ogg"
+    },
+    {
+      "id": "cai_qixing_01",
+      "character_id": "cai_qixing",
+      "character_name": "蔡七星",
+      "line_index": 1,
+      "text": "二百钱，一文不让。去博多，回来，都是我带。",
+      "path": "res://assets/audio/vo/cai_qixing_01.ogg"
+    },
+    {
+      "id": "cai_qixing_02",
+      "character_id": "cai_qixing",
+      "character_name": "蔡七星",
+      "line_index": 2,
+      "text": "你盯着针就盯针，别一会儿抬头看天。看乱了，舵也跟着乱。",
+      "path": "res://assets/audio/vo/cai_qixing_02.ogg"
+    },
+    {
+      "id": "cai_qixing_03",
+      "character_id": "cai_qixing",
+      "character_name": "蔡七星",
+      "line_index": 3,
+      "text": "看，那群鸟往西去了，那边有岛。浪头碎得白，前面小心礁。",
+      "path": "res://assets/audio/vo/cai_qixing_03.ogg"
+    },
+    {
+      "id": "liang_wangdou_01",
+      "character_id": "liang_wangdou",
+      "character_name": "梁望斗",
+      "line_index": 1,
+      "text": "斗柄低了一寸，船就偏出去一更路。所以夜里我不敢睡死。",
+      "path": "res://assets/audio/vo/liang_wangdou_01.ogg"
+    },
+    {
+      "id": "liang_wangdou_02",
+      "character_id": "liang_wangdou",
+      "character_name": "梁望斗",
+      "line_index": 2,
+      "text": "蕃客认星星有他们的叫法，我只认针位。对一对，倒也对得上。",
+      "path": "res://assets/audio/vo/liang_wangdou_02.ogg"
+    },
+    {
+      "id": "liang_wangdou_03",
+      "character_id": "liang_wangdou",
+      "character_name": "梁望斗",
+      "line_index": 3,
+      "text": "潮头闷闷的，风还在后头。先收帆，别的回头再说。",
+      "path": "res://assets/audio/vo/liang_wangdou_03.ogg"
+    },
+    {
+      "id": "ana_tongxiang_01",
+      "character_id": "ana_tongxiang",
+      "character_name": "阿那同乡",
+      "line_index": 1,
+      "text": "这水都发白了，底下是沙嘛。这还要人教？",
+      "path": "res://assets/audio/vo/ana_tongxiang_01.ogg"
+    },
+    {
+      "id": "ana_tongxiang_02",
+      "character_id": "ana_tongxiang",
+      "character_name": "阿那同乡",
+      "line_index": 2,
+      "text": "阿那那小子，一天说不了三句话。你别跟他计较。",
+      "path": "res://assets/audio/vo/ana_tongxiang_02.ogg"
+    },
+    {
+      "id": "ana_tongxiang_03",
+      "character_id": "ana_tongxiang",
+      "character_name": "阿那同乡",
+      "line_index": 3,
+      "text": "礁就在那儿，你看不见？来，蹲下来，顺着我手指看。",
+      "path": "res://assets/audio/vo/ana_tongxiang_03.ogg"
+    },
+    {
+      "id": "lin_awu_01",
+      "character_id": "lin_awu",
+      "character_name": "林阿五",
+      "line_index": 1,
+      "text": "风大怕啥？渡船翻过三回，我还在。",
+      "path": "res://assets/audio/vo/lin_awu_01.ogg"
+    },
+    {
+      "id": "lin_awu_02",
+      "character_id": "lin_awu",
+      "character_name": "林阿五",
+      "line_index": 2,
+      "text": "外海的浪……比海口的高些。高些就高些。",
+      "path": "res://assets/audio/vo/lin_awu_02.ogg"
+    },
+    {
+      "id": "lin_awu_03",
+      "character_id": "lin_awu",
+      "character_name": "林阿五",
+      "line_index": 3,
+      "text": "公子是玉湖陈家的？那祠堂的灯，我小时候偷看过。",
+      "path": "res://assets/audio/vo/lin_awu_03.ogg"
+    },
+    {
+      "id": "chen_laodao_01",
+      "character_id": "chen_laodao",
+      "character_name": "陈老舵",
+      "line_index": 1,
+      "text": "顶风不能硬顶。斜着走，一下左一下右，慢慢磨过去。",
+      "path": "res://assets/audio/vo/chen_laodao_01.ogg"
+    },
+    {
+      "id": "chen_laodao_02",
+      "character_id": "chen_laodao",
+      "character_name": "陈老舵",
+      "line_index": 2,
+      "text": "先让它一段，别跟它拧着来。拧急了，桅杆要吃亏。",
+      "path": "res://assets/audio/vo/chen_laodao_02.ogg"
+    },
+    {
+      "id": "chen_laodao_03",
+      "character_id": "chen_laodao",
+      "character_name": "陈老舵",
+      "line_index": 3,
+      "text": "姓陈的？五百年前是一家。来，这盏我敬公子。",
+      "path": "res://assets/audio/vo/chen_laodao_03.ogg"
+    },
+    {
+      "id": "he_wenzhou_01",
+      "character_id": "he_wenzhou",
+      "character_name": "何抢风",
+      "line_index": 1,
+      "text": "逆风？逆风才好，顺风谁都会走。",
+      "path": "res://assets/audio/vo/he_wenzhou_01.ogg"
+    },
+    {
+      "id": "he_wenzhou_02",
+      "character_id": "he_wenzhou",
+      "character_name": "何抢风",
+      "line_index": 2,
+      "text": "桅杆在叫？叫就对了，没断呢，接着走。",
+      "path": "res://assets/audio/vo/he_wenzhou_02.ogg"
+    },
+    {
+      "id": "he_wenzhou_03",
+      "character_id": "he_wenzhou",
+      "character_name": "何抢风",
+      "line_index": 3,
+      "text": "船主不敢用我第二回。你敢不敢？",
+      "path": "res://assets/audio/vo/he_wenzhou_03.ogg"
+    },
+    {
+      "id": "gu_sanjiang_01",
+      "character_id": "gu_sanjiang",
+      "character_name": "顾三江",
+      "line_index": 1,
+      "text": "这片水发青，底下是石头，舵往外打一点。",
+      "path": "res://assets/audio/vo/gu_sanjiang_01.ogg"
+    },
+    {
+      "id": "gu_sanjiang_02",
+      "character_id": "gu_sanjiang",
+      "character_name": "顾三江",
+      "line_index": 2,
+      "text": "舵把别攥那么死，松一点。浪一打过来，你手腕要折的。",
+      "path": "res://assets/audio/vo/gu_sanjiang_02.ogg"
+    },
+    {
+      "id": "gu_sanjiang_03",
+      "character_id": "gu_sanjiang",
+      "character_name": "顾三江",
+      "line_index": 3,
+      "text": "你挂官旗也没用，风照样打过来。",
+      "path": "res://assets/audio/vo/gu_sanjiang_03.ogg"
+    },
+    {
+      "id": "zhang_tiemao_01",
+      "character_id": "zhang_tiemao",
+      "character_name": "张铁猫",
+      "line_index": 1,
+      "text": "这底下是沙，碇吃不深。夜里得有人看着，不然船自己跑了。",
+      "path": "res://assets/audio/vo/zhang_tiemao_01.ogg"
+    },
+    {
+      "id": "zhang_tiemao_02",
+      "character_id": "zhang_tiemao",
+      "character_name": "张铁猫",
+      "line_index": 2,
+      "text": "铁猫下去了。今晚能睡个囫囵觉。",
+      "path": "res://assets/audio/vo/zhang_tiemao_02.ogg"
+    },
+    {
+      "id": "zhang_tiemao_03",
+      "character_id": "zhang_tiemao",
+      "character_name": "张铁猫",
+      "line_index": 3,
+      "text": "这缆糙，你手上没茧，拉两回就破皮。",
+      "path": "res://assets/audio/vo/zhang_tiemao_03.ogg"
+    },
+    {
+      "id": "wang_zhiku_01",
+      "character_id": "wang_zhiku",
+      "character_name": "王直库",
+      "line_index": 1,
+      "text": "瓷器三层草，一层沙。你少垫一层，到博多就剩一箱碎片。",
+      "path": "res://assets/audio/vo/wang_zhiku_01.ogg"
+    },
+    {
+      "id": "wang_zhiku_02",
+      "character_id": "wang_zhiku",
+      "character_name": "王直库",
+      "line_index": 2,
+      "text": "香药搁上面，底下潮。别问为什么，老规矩。",
+      "path": "res://assets/audio/vo/wang_zhiku_02.ogg"
+    },
+    {
+      "id": "wang_zhiku_03",
+      "character_id": "wang_zhiku",
+      "character_name": "王直库",
+      "line_index": 3,
+      "text": "折耗那栏，今年我给你少写几个字。",
+      "path": "res://assets/audio/vo/wang_zhiku_03.ogg"
+    },
+    {
+      "id": "shi_naowei_01",
+      "character_id": "shi_naowei",
+      "character_name": "施那帏",
+      "line_index": 1,
+      "text": "重的压底，轻的放上头。货要码紧，一晃起来自己撞自己。",
+      "path": "res://assets/audio/vo/shi_naowei_01.ogg"
+    },
+    {
+      "id": "shi_naowei_02",
+      "character_id": "shi_naowei",
+      "character_name": "施那帏",
+      "line_index": 2,
+      "text": "这一格装乳香，那一格就不能放生丝。气味会串。",
+      "path": "res://assets/audio/vo/shi_naowei_02.ogg"
+    },
+    {
+      "id": "shi_naowei_03",
+      "character_id": "shi_naowei",
+      "character_name": "施那帏",
+      "line_index": 3,
+      "text": "祖上在蕃坊理货的时候，泉州还没这么多船。",
+      "path": "res://assets/audio/vo/shi_naowei_03.ogg"
+    },
+    {
+      "id": "zhou_suanchou_01",
+      "character_id": "zhou_suanchou",
+      "character_name": "周算筹",
+      "line_index": 1,
+      "text": "这笔我照记。东家，多嘴一句，这钱来得太快了。",
+      "path": "res://assets/audio/vo/zhou_suanchou_01.ogg"
+    },
+    {
+      "id": "zhou_suanchou_02",
+      "character_id": "zhou_suanchou",
+      "character_name": "周算筹",
+      "line_index": 2,
+      "text": "陈兄也下海了？也好，也好。总比我替人打算盘强。",
+      "path": "res://assets/audio/vo/zhou_suanchou_02.ogg"
+    },
+    {
+      "id": "zhou_suanchou_03",
+      "character_id": "zhou_suanchou",
+      "character_name": "周算筹",
+      "line_index": 3,
+      "text": "账你随便翻，一厘都不差。我是穷，可没骗过人。",
+      "path": "res://assets/audio/vo/zhou_suanchou_03.ogg"
+    },
+    {
+      "id": "chen_dayou_01",
+      "character_id": "chen_dayou",
+      "character_name": "陈大有",
+      "line_index": 1,
+      "text": "上月十七，你家的瓷器上了蔡家的船。要查，我翻给你看。",
+      "path": "res://assets/audio/vo/chen_dayou_01.ogg"
+    },
+    {
+      "id": "chen_dayou_02",
+      "character_id": "chen_dayou",
+      "character_name": "陈大有",
+      "line_index": 2,
+      "text": "你跟我讲交情没用，我这本只记哪天进哪天出。",
+      "path": "res://assets/audio/vo/chen_dayou_02.ogg"
+    },
+    {
+      "id": "chen_dayou_03",
+      "character_id": "chen_dayou",
+      "character_name": "陈大有",
+      "line_index": 3,
+      "text": "别碰我算盘！旧是旧，珠子一个不少。",
+      "path": "res://assets/audio/vo/chen_dayou_03.ogg"
+    },
+    {
+      "id": "huang_zhangfang_01",
+      "character_id": "huang_zhangfang",
+      "character_name": "黄账房",
+      "line_index": 1,
+      "text": "他心里的底是八折，嘴上咬九五，咱们还八五，他准应。",
+      "path": "res://assets/audio/vo/huang_zhangfang_01.ogg"
+    },
+    {
+      "id": "huang_zhangfang_02",
+      "character_id": "huang_zhangfang",
+      "character_name": "黄账房",
+      "line_index": 2,
+      "text": "从前的佣钱，你是照一成给的吧？往后减半就够了。",
+      "path": "res://assets/audio/vo/huang_zhangfang_02.ogg"
+    },
+    {
+      "id": "huang_zhangfang_03",
+      "character_id": "huang_zhangfang",
+      "character_name": "黄账房",
+      "line_index": 3,
+      "text": "我跟他笑归笑，算盘可没停。",
+      "path": "res://assets/audio/vo/huang_zhangfang_03.ogg"
+    },
+    {
+      "id": "ye_shibo_01",
+      "character_id": "ye_shibo",
+      "character_name": "叶市舶",
+      "line_index": 1,
+      "text": "细色抽几分、粗色抽几分，墙上贴着呢。墙上没贴的，你得来问我。",
+      "path": "res://assets/audio/vo/ye_shibo_01.ogg"
+    },
+    {
+      "id": "ye_shibo_02",
+      "character_id": "ye_shibo",
+      "character_name": "叶市舶",
+      "line_index": 2,
+      "text": "老了，记不清。你问的那年，庆元的雨下得大。",
+      "path": "res://assets/audio/vo/ye_shibo_02.ogg"
+    },
+    {
+      "id": "ye_shibo_03",
+      "character_id": "ye_shibo",
+      "character_name": "叶市舶",
+      "line_index": 3,
+      "text": "这押字多一个少一个，都要出事。你拿回去重写。",
+      "path": "res://assets/audio/vo/ye_shibo_03.ogg"
+    },
+    {
+      "id": "pu_alie_01",
+      "character_id": "pu_alie",
+      "character_name": "蒲阿烈",
+      "line_index": 1,
+      "text": "他说这是占城最好的沉香。我说他舌头上的也是。",
+      "path": "res://assets/audio/vo/pu_alie_01.ogg"
+    },
+    {
+      "id": "pu_alie_02",
+      "character_id": "pu_alie",
+      "character_name": "蒲阿烈",
+      "line_index": 2,
+      "text": "姓蒲的在蕃坊里一抓一把。我跟那位提举，出了五服了。",
+      "path": "res://assets/audio/vo/pu_alie_02.ogg"
+    },
+    {
+      "id": "pu_alie_03",
+      "character_id": "pu_alie",
+      "character_name": "蒲阿烈",
+      "line_index": 3,
+      "text": "大食人讲价先讲天气。你别急，天气讲完才是价。",
+      "path": "res://assets/audio/vo/pu_alie_03.ogg"
+    },
+    {
+      "id": "kondo_saburo_01",
+      "character_id": "kondo_saburo",
+      "character_name": "近藤三郎",
+      "line_index": 1,
+      "text": "承蒙关照。唐房这里怎么做买卖，在下先跟足下说说。",
+      "path": "res://assets/audio/vo/kondo_saburo_01.ogg"
+    },
+    {
+      "id": "kondo_saburo_02",
+      "character_id": "kondo_saburo",
+      "character_name": "近藤三郎",
+      "line_index": 2,
+      "text": "寺里想要经卷，武士想要刀。找谁买，我都知道门路。",
+      "path": "res://assets/audio/vo/kondo_saburo_02.ogg"
+    },
+    {
+      "id": "kondo_saburo_03",
+      "character_id": "kondo_saburo",
+      "character_name": "近藤三郎",
+      "line_index": 3,
+      "text": "要回宋国，得等五月起风。现在走不了，急也没用。",
+      "path": "res://assets/audio/vo/kondo_saburo_03.ogg"
+    },
+    {
+      "id": "jinghai_shami_01",
+      "character_id": "jinghai_shami",
+      "character_name": "净海记名沙弥",
+      "line_index": 1,
+      "text": "短札末尾这一笔，是净海师父的押。施主请随我来。",
+      "path": "res://assets/audio/vo/jinghai_shami_01.ogg"
+    },
+    {
+      "id": "jinghai_shami_02",
+      "character_id": "jinghai_shami",
+      "character_name": "净海记名沙弥",
+      "line_index": 2,
+      "text": "同一个字，唐房的人、寺里的人、武士说出来意思都不一样。施主别急，我挑要紧的翻。",
+      "path": "res://assets/audio/vo/jinghai_shami_02.ogg"
+    },
+    {
+      "id": "jinghai_shami_03",
+      "character_id": "jinghai_shami",
+      "character_name": "净海记名沙弥",
+      "line_index": 3,
+      "text": "暮钟一响，唐房就不谈今天的价了。要定，赶在钟前。",
+      "path": "res://assets/audio/vo/jinghai_shami_03.ogg"
+    },
+    {
+      "id": "jin_tanluo_01",
+      "character_id": "jin_tanluo",
+      "character_name": "金耽罗",
+      "line_index": 1,
+      "text": "这个……这个价，太低了。马，是好马。",
+      "path": "res://assets/audio/vo/jin_tanluo_01.ogg"
+    },
+    {
+      "id": "jin_tanluo_02",
+      "character_id": "jin_tanluo",
+      "character_name": "金耽罗",
+      "line_index": 2,
+      "text": "汉拿山下的草，冬天也是绿的。我家的马就吃那个长大。",
+      "path": "res://assets/audio/vo/jin_tanluo_02.ogg"
+    },
+    {
+      "id": "jin_tanluo_03",
+      "character_id": "jin_tanluo",
+      "character_name": "金耽罗",
+      "line_index": 3,
+      "text": "岛上风大，船要拴紧。去年有条船半夜跑了。",
+      "path": "res://assets/audio/vo/jin_tanluo_03.ogg"
+    },
+    {
+      "id": "wang_xin_01",
+      "character_id": "wang_xin",
+      "character_name": "王信",
+      "line_index": 1,
+      "text": "倭语里「宋」与「僧」同音，听错了要闹笑话。",
+      "path": "res://assets/audio/vo/wang_xin_01.ogg"
+    },
+    {
+      "id": "wang_xin_02",
+      "character_id": "wang_xin",
+      "character_name": "王信",
+      "line_index": 2,
+      "text": "高丽客人开口先夸货，倭客先聊风。你别插嘴，等他说完。",
+      "path": "res://assets/audio/vo/wang_xin_02.ogg"
+    },
+    {
+      "id": "wang_xin_03",
+      "character_id": "wang_xin",
+      "character_name": "王信",
+      "line_index": 3,
+      "text": "我只翻话，不替谁拿主意。",
+      "path": "res://assets/audio/vo/wang_xin_03.ogg"
+    },
+    {
+      "id": "monk_puji_01",
+      "character_id": "monk_puji",
+      "character_name": "普济",
+      "line_index": 1,
+      "text": "贫僧上船是来施药的。工钱够买药就行。",
+      "path": "res://assets/audio/vo/monk_puji_01.ogg"
+    },
+    {
+      "id": "monk_puji_02",
+      "character_id": "monk_puji",
+      "character_name": "普济",
+      "line_index": 2,
+      "text": "发热三日不退，先断他的酒，再断他的咸鱼。",
+      "path": "res://assets/audio/vo/monk_puji_02.ogg"
+    },
+    {
+      "id": "monk_puji_03",
+      "character_id": "monk_puji",
+      "character_name": "普济",
+      "line_index": 3,
+      "text": "阿弥陀佛。这舱里的人，贫僧一个都不想抬出去。",
+      "path": "res://assets/audio/vo/monk_puji_03.ogg"
+    },
+    {
+      "id": "wu_yiren_01",
+      "character_id": "wu_yiren",
+      "character_name": "吴医人",
+      "line_index": 1,
+      "text": "青蒿一握，以水二升渍，绞取汁。葛仙翁的方子，错不了。",
+      "path": "res://assets/audio/vo/wu_yiren_01.ogg"
+    },
+    {
+      "id": "wu_yiren_02",
+      "character_id": "wu_yiren",
+      "character_name": "吴医人",
+      "line_index": 2,
+      "text": "贵药有贵药的好，我这个嘛，胜在便宜。",
+      "path": "res://assets/audio/vo/wu_yiren_02.ogg"
+    },
+    {
+      "id": "wu_yiren_03",
+      "character_id": "wu_yiren",
+      "character_name": "吴医人",
+      "line_index": 3,
+      "text": "晕船？我走方二十年，就没晕过。",
+      "path": "res://assets/audio/vo/wu_yiren_03.ogg"
+    },
+    {
+      "id": "sun_qiaoshou_01",
+      "character_id": "sun_qiaoshou",
+      "character_name": "孙巧手",
+      "line_index": 1,
+      "text": "那病吃菜就压得住。医书上没写？写书的人又没出过海。",
+      "path": "res://assets/audio/vo/sun_qiaoshou_01.ogg"
+    },
+    {
+      "id": "sun_qiaoshou_02",
+      "character_id": "sun_qiaoshou",
+      "character_name": "孙巧手",
+      "line_index": 2,
+      "text": "腌菜、柑橘、豆芽，舱里给我留一格。",
+      "path": "res://assets/audio/vo/sun_qiaoshou_02.ogg"
+    },
+    {
+      "id": "sun_qiaoshou_03",
+      "character_id": "sun_qiaoshou",
+      "character_name": "孙巧手",
+      "line_index": 3,
+      "text": "牙床一烂，人就完了一半。别等那时候再来找我。",
+      "path": "res://assets/audio/vo/sun_qiaoshou_03.ogg"
+    },
+    {
+      "id": "pu_shougeng_01",
+      "character_id": "pu_shougeng",
+      "character_name": "蒲寿庚",
+      "line_index": 1,
+      "text": "陈文龙非不忠义，如民何？",
+      "path": "res://assets/audio/vo/pu_shougeng_01.ogg"
+    },
+    {
+      "id": "pu_shougeng_02",
+      "character_id": "pu_shougeng",
+      "character_name": "蒲寿庚",
+      "line_index": 2,
+      "text": "泉州的船，蒲家说了算。",
+      "path": "res://assets/audio/vo/pu_shougeng_02.ogg"
+    },
+    {
+      "id": "pu_shougeng_03",
+      "character_id": "pu_shougeng",
+      "character_name": "蒲寿庚",
+      "line_index": 3,
+      "text": "港没事，船也没事。诸位的货，明天照常装船出海。",
+      "path": "res://assets/audio/vo/pu_shougeng_03.ogg"
+    },
+    {
+      "id": "wen_tianxiang_01",
+      "character_id": "wen_tianxiang",
+      "character_name": "文天祥",
+      "line_index": 1,
+      "text": "人生自古谁无死？留取丹心照汗青。",
+      "path": "res://assets/audio/vo/wen_tianxiang_01.ogg"
+    },
+    {
+      "id": "wen_tianxiang_02",
+      "character_id": "wen_tianxiang",
+      "character_name": "文天祥",
+      "line_index": 2,
+      "text": "臣心一片磁针石，不指南方不肯休。",
+      "path": "res://assets/audio/vo/wen_tianxiang_02.ogg"
+    },
+    {
+      "id": "wen_tianxiang_03",
+      "character_id": "wen_tianxiang",
+      "character_name": "文天祥",
+      "line_index": 3,
+      "text": "吾事毕矣。",
+      "path": "res://assets/audio/vo/wen_tianxiang_03.ogg"
+    },
+    {
+      "id": "zhang_shijie_01",
+      "character_id": "zhang_shijie",
+      "character_name": "张世杰",
+      "line_index": 1,
+      "text": "我为赵氏，亦已至矣。一君亡，复立一君，今又亡。",
+      "path": "res://assets/audio/vo/zhang_shijie_01.ogg"
+    },
+    {
+      "id": "zhang_shijie_02",
+      "character_id": "zhang_shijie",
+      "character_name": "张世杰",
+      "line_index": 2,
+      "text": "船不能全指望蒲家。广南那边也得去要。",
+      "path": "res://assets/audio/vo/zhang_shijie_02.ogg"
+    },
+    {
+      "id": "zhang_shijie_03",
+      "character_id": "zhang_shijie",
+      "character_name": "张世杰",
+      "line_index": 3,
+      "text": "把船都用大索连起来。谁也别想往后退。",
+      "path": "res://assets/audio/vo/zhang_shijie_03.ogg"
+    },
+    {
+      "id": "lu_xiufu_01",
+      "character_id": "lu_xiufu",
+      "character_name": "陆秀夫",
+      "line_index": 1,
+      "text": "国事至此，陛下当为国死。德祐皇帝辱已甚，陛下不可再辱。",
+      "path": "res://assets/audio/vo/lu_xiufu_01.ogg"
+    },
+    {
+      "id": "lu_xiufu_02",
+      "character_id": "lu_xiufu",
+      "character_name": "陆秀夫",
+      "line_index": 2,
+      "text": "船上也要上朝。笏板拿正，站好。",
+      "path": "res://assets/audio/vo/lu_xiufu_02.ogg"
+    },
+    {
+      "id": "lu_xiufu_03",
+      "character_id": "lu_xiufu",
+      "character_name": "陆秀夫",
+      "line_index": 3,
+      "text": "陛下，今天读《大学》，接着昨天那句往下念。",
+      "path": "res://assets/audio/vo/lu_xiufu_03.ogg"
+    },
+    {
+      "id": "jia_sidao_01",
+      "character_id": "jia_sidao",
+      "character_name": "贾似道",
+      "line_index": 1,
+      "text": "陈御史文章写得好。以后台谏的稿子，先拿来我这儿看看。",
+      "path": "res://assets/audio/vo/jia_sidao_01.ogg"
+    },
+    {
+      "id": "jia_sidao_02",
+      "character_id": "jia_sidao",
+      "character_name": "贾似道",
+      "line_index": 2,
+      "text": "北兵是自己退的。朝报上怎么写，我说了算。",
+      "path": "res://assets/audio/vo/jia_sidao_02.ogg"
+    },
+    {
+      "id": "jia_sidao_03",
+      "character_id": "jia_sidao",
+      "character_name": "贾似道",
+      "line_index": 3,
+      "text": "你写几道奏疏，就想把天下的事说明白？",
+      "path": "res://assets/audio/vo/jia_sidao_03.ogg"
+    },
+    {
+      "id": "dong_wenbing_01",
+      "character_id": "dong_wenbing",
+      "character_name": "董文炳",
+      "line_index": 1,
+      "text": "跪下。跪下便不必去杭州。",
+      "path": "res://assets/audio/vo/dong_wenbing_01.ogg"
+    },
+    {
+      "id": "dong_wenbing_02",
+      "character_id": "dong_wenbing",
+      "character_name": "董文炳",
+      "line_index": 2,
+      "text": "南边读书人多。这些人最难劝。",
+      "path": "res://assets/audio/vo/dong_wenbing_02.ogg"
+    },
+    {
+      "id": "dong_wenbing_03",
+      "character_id": "dong_wenbing",
+      "character_name": "董文炳",
+      "line_index": 3,
+      "text": "这人留在这儿不行，杀了也不好。送杭州。",
+      "path": "res://assets/audio/vo/dong_wenbing_03.ogg"
+    },
+    {
+      "id": "sodu_01",
+      "character_id": "sodu",
+      "character_name": "唆都",
+      "line_index": 1,
+      "text": "围四十天。城里的水，撑不到那天。",
+      "path": "res://assets/audio/vo/sodu_01.ogg"
+    },
+    {
+      "id": "sodu_02",
+      "character_id": "sodu",
+      "character_name": "唆都",
+      "line_index": 2,
+      "text": "降了就开门。不降，我也有办法让门开。",
+      "path": "res://assets/audio/vo/sodu_02.ogg"
+    },
+    {
+      "id": "sodu_03",
+      "character_id": "sodu",
+      "character_name": "唆都",
+      "line_index": 3,
+      "text": "招降书就写这一回。再不开，架云梯。",
+      "path": "res://assets/audio/vo/sodu_03.ogg"
+    },
+    {
+      "id": "wang_gangzhong_01",
+      "character_id": "wang_gangzhong",
+      "character_name": "王刚中",
+      "line_index": 1,
+      "text": "都这样了，何必拉一城人陪你？",
+      "path": "res://assets/audio/vo/wang_gangzhong_01.ogg"
+    },
+    {
+      "id": "wang_gangzhong_02",
+      "character_id": "wang_gangzhong",
+      "character_name": "王刚中",
+      "line_index": 2,
+      "text": "我在福州为你留着一条路。老夫人也在福州。",
+      "path": "res://assets/audio/vo/wang_gangzhong_02.ogg"
+    },
+    {
+      "id": "wang_gangzhong_03",
+      "character_id": "wang_gangzhong",
+      "character_name": "王刚中",
+      "line_index": 3,
+      "text": "陈参政若肯出城，前事一概不论。",
+      "path": "res://assets/audio/vo/wang_gangzhong_03.ogg"
+    },
+    {
+      "id": "cao_chengsun_01",
+      "character_id": "cao_chengsun",
+      "character_name": "曹澄孙",
+      "line_index": 1,
+      "text": "城里的粮还够几天？……那就是了。",
+      "path": "res://assets/audio/vo/cao_chengsun_01.ogg"
+    },
+    {
+      "id": "cao_chengsun_02",
+      "character_id": "cao_chengsun",
+      "character_name": "曹澄孙",
+      "line_index": 2,
+      "text": "门不是我要开的。外面跪了一地的人求我。",
+      "path": "res://assets/audio/vo/cao_chengsun_02.ogg"
+    },
+    {
+      "id": "cao_chengsun_03",
+      "character_id": "cao_chengsun",
+      "character_name": "曹澄孙",
+      "line_index": 3,
+      "text": "陈大人不怕死，城里这些人怕。我能怎么办？",
+      "path": "res://assets/audio/vo/cao_chengsun_03.ogg"
+    },
+    {
+      "id": "wang_shiqiang_01",
+      "character_id": "wang_shiqiang",
+      "character_name": "王世强",
+      "line_index": 1,
+      "text": "闽中的路我熟。福州不远。",
+      "path": "res://assets/audio/vo/wang_shiqiang_01.ogg"
+    },
+    {
+      "id": "wang_shiqiang_02",
+      "character_id": "wang_shiqiang",
+      "character_name": "王世强",
+      "line_index": 2,
+      "text": "临安那边撑不住了。各位早点想后路。",
+      "path": "res://assets/audio/vo/wang_shiqiang_02.ogg"
+    },
+    {
+      "id": "wang_shiqiang_03",
+      "character_id": "wang_shiqiang",
+      "character_name": "王世强",
+      "line_index": 3,
+      "text": "这不叫投降，叫归附。说出去好听点。",
+      "path": "res://assets/audio/vo/wang_shiqiang_03.ogg"
+    },
+    {
+      "id": "chen_junqing_01",
+      "character_id": "chen_junqing",
+      "character_name": "陈俊卿",
+      "line_index": 1,
+      "text": "做臣子的，看到不对就得争。",
+      "path": "res://assets/audio/vo/chen_junqing_01.ogg"
+    },
+    {
+      "id": "chen_junqing_02",
+      "character_id": "chen_junqing",
+      "character_name": "陈俊卿",
+      "line_index": 2,
+      "text": "读书先把心放正。心歪了，文章写得越好越坏事。",
+      "path": "res://assets/audio/vo/chen_junqing_02.ogg"
+    },
+    {
+      "id": "chen_junqing_03",
+      "character_id": "chen_junqing",
+      "character_name": "陈俊卿",
+      "line_index": 3,
+      "text": "咱陈家的孩子，做不做官不打紧，别丢人。",
+      "path": "res://assets/audio/vo/chen_junqing_03.ogg"
+    },
+    {
+      "id": "chen_jing_01",
+      "character_id": "chen_jing",
+      "character_name": "陈璥",
+      "line_index": 1,
+      "text": "阿婆，爹爹什么时候来接我们？",
+      "path": "res://assets/audio/vo/chen_jing_01.ogg"
+    },
+    {
+      "id": "chen_jing_02",
+      "character_id": "chen_jing",
+      "character_name": "陈璥",
+      "line_index": 2,
+      "text": "庵里的师父说，外头下雪了。",
+      "path": "res://assets/audio/vo/chen_jing_02.ogg"
+    },
+    {
+      "id": "chen_jing_03",
+      "character_id": "chen_jing",
+      "character_name": "陈璥",
+      "line_index": 3,
+      "text": "我会背《论语》了。爹爹回来，我背给他听。",
+      "path": "res://assets/audio/vo/chen_jing_03.ogg"
+    },
+    {
+      "id": "chen_zhongzi_01",
+      "character_id": "chen_zhongzi",
+      "character_name": "仲子",
+      "line_index": 1,
+      "text": "父亲的信只有八句。我读了一辈子。",
+      "path": "res://assets/audio/vo/chen_zhongzi_01.ogg"
+    },
+    {
+      "id": "chen_zhongzi_02",
+      "character_id": "chen_zhongzi",
+      "character_name": "仲子",
+      "line_index": 2,
+      "text": "一门百指沦胥尽，父亲算上了我没有？",
+      "path": "res://assets/audio/vo/chen_zhongzi_02.ogg"
+    },
+    {
+      "id": "chen_zhongzi_03",
+      "character_id": "chen_zhongzi",
+      "character_name": "仲子",
+      "line_index": 3,
+      "text": "丹衷二字，写得比别的字重。",
+      "path": "res://assets/audio/vo/chen_zhongzi_03.ogg"
+    },
+    {
+      "id": "lv_wenhuan_01",
+      "character_id": "lv_wenhuan",
+      "character_name": "吕文焕",
+      "line_index": 1,
+      "text": "襄阳能守。只要朝廷的援兵还肯来。",
+      "path": "res://assets/audio/vo/lv_wenhuan_01.ogg"
+    },
+    {
+      "id": "lv_wenhuan_02",
+      "character_id": "lv_wenhuan",
+      "character_name": "吕文焕",
+      "line_index": 2,
+      "text": "房子拆了烧火，麻搓了当衣服。再撑一个冬天，撑得住。",
+      "path": "res://assets/audio/vo/lv_wenhuan_02.ogg"
+    },
+    {
+      "id": "lv_wenhuan_03",
+      "character_id": "lv_wenhuan",
+      "character_name": "吕文焕",
+      "line_index": 3,
+      "text": "我守了六年。六年里，临安来过几封信？",
+      "path": "res://assets/audio/vo/lv_wenhuan_03.ogg"
+    },
+    {
+      "id": "fan_wenhu_01",
+      "character_id": "fan_wenhu",
+      "character_name": "范文虎",
+      "line_index": 1,
+      "text": "北兵人多。能援一阵就援一阵吧。",
+      "path": "res://assets/audio/vo/fan_wenhu_01.ogg"
+    },
+    {
+      "id": "fan_wenhu_02",
+      "character_id": "fan_wenhu",
+      "character_name": "范文虎",
+      "line_index": 2,
+      "text": "有平章罩着，御史参我几本又能怎样？",
+      "path": "res://assets/audio/vo/fan_wenhu_02.ogg"
+    },
+    {
+      "id": "fan_wenhu_03",
+      "character_id": "fan_wenhu",
+      "character_name": "范文虎",
+      "line_index": 3,
+      "text": "浪太大了，先把船撤回来！",
+      "path": "res://assets/audio/vo/fan_wenhu_03.ogg"
+    },
+    {
+      "id": "zhao_jin_01",
+      "character_id": "zhao_jin",
+      "character_name": "赵溍",
+      "line_index": 1,
+      "text": "家父当年在淮上，也不是一味硬拼。",
+      "path": "res://assets/audio/vo/zhao_jin_01.ogg"
+    },
+    {
+      "id": "zhao_jin_02",
+      "character_id": "zhao_jin",
+      "character_name": "赵溍",
+      "line_index": 2,
+      "text": "建康城这么大，哪守得过来？守不住的就放了。",
+      "path": "res://assets/audio/vo/zhao_jin_02.ogg"
+    },
+    {
+      "id": "zhao_jin_03",
+      "character_id": "zhao_jin",
+      "character_name": "赵溍",
+      "line_index": 3,
+      "text": "陈御史还年轻，没在边上待过。",
+      "path": "res://assets/audio/vo/zhao_jin_03.ogg"
+    },
+    {
+      "id": "huang_wanshi_01",
+      "character_id": "huang_wanshi",
+      "character_name": "黄万石",
+      "line_index": 1,
+      "text": "陈御史的折子，平章已看过了。你猜他怎么说？",
+      "path": "res://assets/audio/vo/huang_wanshi_01.ogg"
+    },
+    {
+      "id": "huang_wanshi_02",
+      "character_id": "huang_wanshi",
+      "character_name": "黄万石",
+      "line_index": 2,
+      "text": "闽中各位，还守什么？早点出城，还能保住家小。",
+      "path": "res://assets/audio/vo/huang_wanshi_02.ogg"
+    },
+    {
+      "id": "huang_wanshi_03",
+      "character_id": "huang_wanshi",
+      "character_name": "黄万石",
+      "line_index": 3,
+      "text": "我这官怎么来的？反正不是写文章写来的。",
+      "path": "res://assets/audio/vo/huang_wanshi_03.ogg"
+    },
+    {
+      "id": "li_ke_01",
+      "character_id": "li_ke",
+      "character_name": "李可",
+      "line_index": 1,
+      "text": "催科峻急，四字足矣。",
+      "path": "res://assets/audio/vo/li_ke_01.ogg"
+    },
+    {
+      "id": "li_ke_02",
+      "character_id": "li_ke",
+      "character_name": "李可",
+      "line_index": 2,
+      "text": "弹章要短。长了，平章不爱看。",
+      "path": "res://assets/audio/vo/li_ke_02.ogg"
+    },
+    {
+      "id": "li_ke_03",
+      "character_id": "li_ke",
+      "character_name": "李可",
+      "line_index": 3,
+      "text": "下官是照规矩说话，跟陈御史没仇。",
+      "path": "res://assets/audio/vo/li_ke_03.ogg"
+    },
+    {
+      "id": "hong_qiwei_01",
+      "character_id": "hong_qiwei",
+      "character_name": "洪起畏",
+      "line_index": 1,
+      "text": "前线天天要粮。田不收进官里，粮从哪来？",
+      "path": "res://assets/audio/vo/hong_qiwei_01.ogg"
+    },
+    {
+      "id": "hong_qiwei_02",
+      "character_id": "hong_qiwei",
+      "character_name": "洪起畏",
+      "line_index": 2,
+      "text": "这类田的事，说穿了就是把田亩账算清楚。",
+      "path": "res://assets/audio/vo/hong_qiwei_02.ogg"
+    },
+    {
+      "id": "hong_qiwei_03",
+      "character_id": "hong_qiwei",
+      "character_name": "洪起畏",
+      "line_index": 3,
+      "text": "御史嘴上说得好听。你去仓里看看，还剩几粒米？",
+      "path": "res://assets/audio/vo/hong_qiwei_03.ogg"
+    },
+    {
+      "id": "bayan_01",
+      "character_id": "bayan",
+      "character_name": "伯颜",
+      "line_index": 1,
+      "text": "临安城不必进。城门开着就好。",
+      "path": "res://assets/audio/vo/bayan_01.ogg"
+    },
+    {
+      "id": "bayan_02",
+      "character_id": "bayan",
+      "character_name": "伯颜",
+      "line_index": 2,
+      "text": "将二十万人，如将一人。",
+      "path": "res://assets/audio/vo/bayan_02.ogg"
+    },
+    {
+      "id": "bayan_03",
+      "character_id": "bayan",
+      "character_name": "伯颜",
+      "line_index": 3,
+      "text": "宋家的丞相里，有一个不肯跪的。扣下他。",
+      "path": "res://assets/audio/vo/bayan_03.ogg"
+    },
+    {
+      "id": "kublai_01",
+      "character_id": "kublai",
+      "character_name": "忽必烈",
+      "line_index": 1,
+      "text": "大哉乾元。国号，就叫大元。",
+      "path": "res://assets/audio/vo/kublai_01.ogg"
+    },
+    {
+      "id": "kublai_02",
+      "character_id": "kublai",
+      "character_name": "忽必烈",
+      "line_index": 2,
+      "text": "南边那些船，那片海，迟早也是我的。",
+      "path": "res://assets/audio/vo/kublai_02.ogg"
+    },
+    {
+      "id": "kublai_03",
+      "character_id": "kublai",
+      "character_name": "忽必烈",
+      "line_index": 3,
+      "text": "鄂州先放着。回去，汗位要紧。",
+      "path": "res://assets/audio/vo/kublai_03.ogg"
+    },
+    {
+      "id": "mongke_01",
+      "character_id": "mongke",
+      "character_name": "蒙哥",
+      "line_index": 1,
+      "text": "三路齐进。朕自取蜀。",
+      "path": "res://assets/audio/vo/mongke_01.ogg"
+    },
+    {
+      "id": "mongke_02",
+      "character_id": "mongke",
+      "character_name": "蒙哥",
+      "line_index": 2,
+      "text": "钓鱼城？山上一座小城，也配拦朕的马？",
+      "path": "res://assets/audio/vo/mongke_02.ogg"
+    },
+    {
+      "id": "mongke_03",
+      "character_id": "mongke",
+      "character_name": "蒙哥",
+      "line_index": 3,
+      "text": "长生天在上。南边那条江，朕也要。",
+      "path": "res://assets/audio/vo/mongke_03.ogg"
+    },
+    {
+      "id": "hulagu_01",
+      "character_id": "hulagu",
+      "character_name": "旭烈兀",
+      "line_index": 1,
+      "text": "巴格达的城墙？推倒就是。",
+      "path": "res://assets/audio/vo/hulagu_01.ogg"
+    },
+    {
+      "id": "hulagu_02",
+      "character_id": "hulagu",
+      "character_name": "旭烈兀",
+      "line_index": 2,
+      "text": "哈里发的金子，够他自己吃一辈子吗？",
+      "path": "res://assets/audio/vo/hulagu_02.ogg"
+    },
+    {
+      "id": "hulagu_03",
+      "character_id": "hulagu",
+      "character_name": "旭烈兀",
+      "line_index": 3,
+      "text": "东边有大哥，西边归我。",
+      "path": "res://assets/audio/vo/hulagu_03.ogg"
+    },
+    {
+      "id": "hojo_tokiyori_01",
+      "character_id": "hojo_tokiyori",
+      "character_name": "北条时赖",
+      "line_index": 1,
+      "text": "武家靠的是规矩。至于规矩上头的事，去问禅师吧。",
+      "path": "res://assets/audio/vo/hojo_tokiyori_01.ogg"
+    },
+    {
+      "id": "hojo_tokiyori_02",
+      "character_id": "hojo_tokiyori",
+      "character_name": "北条时赖",
+      "line_index": 2,
+      "text": "宋国来的禅师，说话比刀还利。",
+      "path": "res://assets/audio/vo/hojo_tokiyori_02.ogg"
+    },
+    {
+      "id": "hojo_tokiyori_03",
+      "character_id": "hojo_tokiyori",
+      "character_name": "北条时赖",
+      "line_index": 3,
+      "text": "博多的船，多运经卷来。铜钱也要。",
+      "path": "res://assets/audio/vo/hojo_tokiyori_03.ogg"
+    },
+    {
+      "id": "song_lizong_01",
+      "character_id": "song_lizong",
+      "character_name": "宋理宗",
+      "line_index": 1,
+      "text": "此天之祥，乃宋之瑞也。",
+      "path": "res://assets/audio/vo/song_lizong_01.ogg"
+    },
+    {
+      "id": "song_lizong_02",
+      "character_id": "song_lizong",
+      "character_name": "宋理宗",
+      "line_index": 2,
+      "text": "朕老了。国事，卿等商量着办。",
+      "path": "res://assets/audio/vo/song_lizong_02.ogg"
+    },
+    {
+      "id": "song_lizong_03",
+      "character_id": "song_lizong",
+      "character_name": "宋理宗",
+      "line_index": 3,
+      "text": "正心诚意……这几个字，朕读了四十年了。",
+      "path": "res://assets/audio/vo/song_lizong_03.ogg"
+    },
+    {
+      "id": "song_duzong_01",
+      "character_id": "song_duzong",
+      "character_name": "宋度宗",
+      "line_index": 1,
+      "text": "子龙？不如文龙。赐字君贲。",
+      "path": "res://assets/audio/vo/song_duzong_01.ogg"
+    },
+    {
+      "id": "song_duzong_02",
+      "character_id": "song_duzong",
+      "character_name": "宋度宗",
+      "line_index": 2,
+      "text": "国事有师臣在，朕放心。",
+      "path": "res://assets/audio/vo/song_duzong_02.ogg"
+    },
+    {
+      "id": "song_duzong_03",
+      "character_id": "song_duzong",
+      "character_name": "宋度宗",
+      "line_index": 3,
+      "text": "今日不视朝。传旨，诸事问师臣。",
+      "path": "res://assets/audio/vo/song_duzong_03.ogg"
+    },
+    {
+      "id": "song_gongdi_01",
+      "character_id": "song_gongdi",
+      "character_name": "宋恭帝",
+      "line_index": 1,
+      "text": "阿婆，我们要去哪里？",
+      "path": "res://assets/audio/vo/song_gongdi_01.ogg"
+    },
+    {
+      "id": "song_gongdi_02",
+      "character_id": "song_gongdi",
+      "character_name": "宋恭帝",
+      "line_index": 2,
+      "text": "北边的雪，比临安的大。",
+      "path": "res://assets/audio/vo/song_gongdi_02.ogg"
+    },
+    {
+      "id": "song_gongdi_03",
+      "character_id": "song_gongdi",
+      "character_name": "宋恭帝",
+      "line_index": 3,
+      "text": "读经便读经吧。经里没有临安。",
+      "path": "res://assets/audio/vo/song_gongdi_03.ogg"
+    },
+    {
+      "id": "song_duanzong_01",
+      "character_id": "song_duanzong",
+      "character_name": "宋端宗",
+      "line_index": 1,
+      "text": "诏：召旧臣。",
+      "path": "res://assets/audio/vo/song_duanzong_01.ogg"
+    },
+    {
+      "id": "song_duanzong_02",
+      "character_id": "song_duanzong",
+      "character_name": "宋端宗",
+      "line_index": 2,
+      "text": "海上的风好大。张少保，船会翻吗？",
+      "path": "res://assets/audio/vo/song_duanzong_02.ogg"
+    },
+    {
+      "id": "song_duanzong_03",
+      "character_id": "song_duanzong",
+      "character_name": "宋端宗",
+      "line_index": 3,
+      "text": "朕……想回临安。",
+      "path": "res://assets/audio/vo/song_duanzong_03.ogg"
+    },
+    {
+      "id": "empress_xie_01",
+      "character_id": "empress_xie",
+      "character_name": "谢道清",
+      "line_index": 1,
+      "text": "我国家三百年，待士大夫不薄。",
+      "path": "res://assets/audio/vo/empress_xie_01.ogg"
+    },
+    {
+      "id": "empress_xie_02",
+      "character_id": "empress_xie",
+      "character_name": "谢道清",
+      "line_index": 2,
+      "text": "打下去，城里的百姓怎么办？老身不忍心。",
+      "path": "res://assets/audio/vo/empress_xie_02.ogg"
+    },
+    {
+      "id": "empress_xie_03",
+      "character_id": "empress_xie",
+      "character_name": "谢道清",
+      "line_index": 3,
+      "text": "传国玺在此。带出去吧。",
+      "path": "res://assets/audio/vo/empress_xie_03.ogg"
+    },
+    {
+      "id": "dong_songchen_01",
+      "character_id": "dong_songchen",
+      "character_name": "董宋臣",
+      "line_index": 1,
+      "text": "官家近日烦闷，新排的曲子正好。",
+      "path": "res://assets/audio/vo/dong_songchen_01.ogg"
+    },
+    {
+      "id": "dong_songchen_02",
+      "character_id": "dong_songchen",
+      "character_name": "董宋臣",
+      "line_index": 2,
+      "text": "北兵既近，何不暂幸四明？",
+      "path": "res://assets/audio/vo/dong_songchen_02.ogg"
+    },
+    {
+      "id": "dong_songchen_03",
+      "character_id": "dong_songchen",
+      "character_name": "董宋臣",
+      "line_index": 3,
+      "text": "外头的事，外头的相公们管。",
+      "path": "res://assets/audio/vo/dong_songchen_03.ogg"
+    },
+    {
+      "id": "ding_daquan_01",
+      "character_id": "ding_daquan",
+      "character_name": "丁大全",
+      "line_index": 1,
+      "text": "边报何必事事上闻，扰了官家清静。",
+      "path": "res://assets/audio/vo/ding_daquan_01.ogg"
+    },
+    {
+      "id": "ding_daquan_02",
+      "character_id": "ding_daquan",
+      "character_name": "丁大全",
+      "line_index": 2,
+      "text": "吴潜老了，该回乡养病了。",
+      "path": "res://assets/audio/vo/ding_daquan_02.ogg"
+    },
+    {
+      "id": "ding_daquan_03",
+      "character_id": "ding_daquan",
+      "character_name": "丁大全",
+      "line_index": 3,
+      "text": "朝中的风向，我比钦天监看得准。",
+      "path": "res://assets/audio/vo/ding_daquan_03.ogg"
+    },
+    {
+      "id": "chen_yizhong_01",
+      "character_id": "chen_yizhong",
+      "character_name": "陈宜中",
+      "line_index": 1,
+      "text": "临安守不住了。先把官家送出去，人在，朝廷就在。",
+      "path": "res://assets/audio/vo/chen_yizhong_01.ogg"
+    },
+    {
+      "id": "chen_yizhong_02",
+      "character_id": "chen_yizhong",
+      "character_name": "陈宜中",
+      "line_index": 2,
+      "text": "占城王与我有旧，借兵之事，我亲自去。",
+      "path": "res://assets/audio/vo/chen_yizhong_02.ogg"
+    },
+    {
+      "id": "chen_yizhong_03",
+      "character_id": "chen_yizhong",
+      "character_name": "陈宜中",
+      "line_index": 3,
+      "text": "太学里那年上书，我们六个人，谁也没想过有今天。",
+      "path": "res://assets/audio/vo/chen_yizhong_03.ogg"
+    },
+    {
+      "id": "wang_yue_01",
+      "character_id": "wang_yue",
+      "character_name": "王爚",
+      "line_index": 1,
+      "text": "打！城墙还在，兵和百姓都还在，凭什么不打就走？",
+      "path": "res://assets/audio/vo/wang_yue_01.ogg"
+    },
+    {
+      "id": "wang_yue_02",
+      "character_id": "wang_yue",
+      "character_name": "王爚",
+      "line_index": 2,
+      "text": "老夫这把年纪了，死在城头上也够本。",
+      "path": "res://assets/audio/vo/wang_yue_02.ogg"
+    },
+    {
+      "id": "wang_yue_03",
+      "character_id": "wang_yue",
+      "character_name": "王爚",
+      "line_index": 3,
+      "text": "要走的，请自走。老夫不走。",
+      "path": "res://assets/audio/vo/wang_yue_03.ogg"
+    },
+    {
+      "id": "chen_ci_01",
+      "character_id": "chen_ci",
+      "character_name": "陈粢",
+      "line_index": 1,
+      "text": "读书是叫你懂道理，不是叫你去做官。",
+      "path": "res://assets/audio/vo/chen_ci_01.ogg"
+    },
+    {
+      "id": "chen_ci_02",
+      "character_id": "chen_ci",
+      "character_name": "陈粢",
+      "line_index": 2,
+      "text": "长乐的海，你小时候怕，如今还怕吗？",
+      "path": "res://assets/audio/vo/chen_ci_02.ogg"
+    },
+    {
+      "id": "chen_ci_03",
+      "character_id": "chen_ci",
+      "character_name": "陈粢",
+      "line_index": 3,
+      "text": "玉湖的祖宗看着呢。",
+      "path": "res://assets/audio/vo/chen_ci_03.ogg"
+    },
+    {
+      "id": "yue_fei_01",
+      "character_id": "yue_fei",
+      "character_name": "岳飞",
+      "line_index": 1,
+      "text": "文臣不爱钱，武臣不惜死，天下太平矣。",
+      "path": "res://assets/audio/vo/yue_fei_01.ogg"
+    },
+    {
+      "id": "yue_fei_02",
+      "character_id": "yue_fei",
+      "character_name": "岳飞",
+      "line_index": 2,
+      "text": "直抵黄龙府，与诸君痛饮尔！",
+      "path": "res://assets/audio/vo/yue_fei_02.ogg"
+    },
+    {
+      "id": "yue_fei_03",
+      "character_id": "yue_fei",
+      "character_name": "岳飞",
+      "line_index": 3,
+      "text": "天日昭昭，天日昭昭。",
+      "path": "res://assets/audio/vo/yue_fei_03.ogg"
+    }
+  ],
+  "aliases": {
+    "要多少、走哪条水、几时回——这三句先说清，钱就是你的。": "chen_zan_01",
+    "张少保要船。蒲提举说，泉州的船蒲家说了算。您站哪边？": "customs_official_03",
+    "一门百指沦胥尽——父亲算上了我没有？": "chen_zhongzi_02"
+  },
+  "unmatched": [
+    {
+      "character_id": "pu_shougeng",
+      "text": "兴化陈瓒非不忠义，如民何？",
+      "reason": "与已录台词不是同一句，未对接"
+    }
+  ]
+}

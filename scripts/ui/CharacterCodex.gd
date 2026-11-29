@@ -11,6 +11,7 @@ signal closed
 const Art := preload("res://scripts/ui/CharacterArt.gd")
 const _CharRosterScr := preload("res://scripts/chars/CharRoster.gd")
 const _CharPortraitScr := preload("res://scripts/chars/CharPortraitPanel.gd")
+const Voice := preload("res://scripts/audio/VoiceLines.gd")
 
 ## 名册一格：画 104×130（立绘 4:5），格宽 116、列距 12。列数随名册页宽现算（_fit_grid_cols）：
 ## 1280 宽里扣掉浮页边距与滚动条正好九列（与原先一致）；21:9 / 32:9 超宽画布多排几列，
@@ -195,6 +196,7 @@ func _refresh_count() -> void:
 
 ## 换页。旧页上还没补的缩略图作废（新页建的时候已经把自己的排进 _pending，这里只剔掉旧页的）。
 func _swap_page(page: Control) -> void:
+	Voice.stop()
 	if _page != null and is_instance_valid(_page):
 		var fresh: Array = []
 		for job in _pending:
@@ -719,16 +721,8 @@ func _fill_known(body: VBoxContainer, ch: Dictionary) -> void:
 	if not lines.is_empty():
 		_section(body, "其言")
 		for ln in lines:
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 12)
-			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var tick := ColorRect.new()
-			tick.color = Color(UiTheme.GOLD, 0.75)
-			tick.custom_minimum_size = Vector2(2, 0)
-			tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(tick)
-			row.add_child(_para("「%s」" % str(ln), UiTheme.SIZE_BODY - 1, UiTheme.GOLD_HI))
-			body.add_child(row)
+			body.add_child(_line_row(str(ln)))
+		Voice.play_sequence(self, lines)
 
 	var look := Art.codex_look(ch)
 	if look != "":
@@ -762,6 +756,28 @@ func _fill_known(body: VBoxContainer, ch: Dictionary) -> void:
 ## 对方本人还没到能认识的年份（未出生、未登场）的也先不露。
 ## 了结后照样先过 rel_from：「庙前殉节者」「后世齐名」这类按世界线登记的签，活着的那条线里不露。
 const REL_SPOILER := ["叛", "降", "仇", "杀", "诛", "殉", "车裂", "俘", "扣押", "扣留", "城破", "决裂", "所负"]
+
+
+func _line_row(ln: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var tick := ColorRect.new()
+	tick.color = Color(UiTheme.GOLD, 0.75)
+	tick.custom_minimum_size = Vector2(2, 0)
+	tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(tick)
+	var lab := _para("「%s」" % ln, UiTheme.SIZE_BODY - 1, UiTheme.GOLD_HI)
+	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(lab)
+	row.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton:
+			var mb := event as InputEventMouseButton
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+				Voice.play_text(self, ln)
+	)
+	return row
 
 
 func _rel_visible(rel: String, other: Dictionary) -> bool:
@@ -916,6 +932,7 @@ func close_codex() -> void:
 	if _closing:
 		return
 	_closing = true
+	Voice.stop()
 	_pending.clear()
 	closed.emit()
 	if not _live or not is_inside_tree():
@@ -976,3 +993,5 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_inside_tree() and not _closing:
 		go_back()
+	if what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
+		Voice.stop()
