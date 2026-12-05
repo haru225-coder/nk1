@@ -5,3 +5,8 @@ Powered by Stability AI — https://stability.ai
 
 Source: https://huggingface.co/stabilityai/stable-audio-open-1.0
 License: see LICENSE.md in this dataset (Stability AI Community License Agreement).
+
+----
+Background music (assets/audio/music/*.ogg) was generated with ACE-Step 1.5
+(https://github.com/ace-step/ACE-Step-1.5), MIT License. See ACE-STEP-LICENSE.txt
+and LICENSE-MUSIC.md in this folder.

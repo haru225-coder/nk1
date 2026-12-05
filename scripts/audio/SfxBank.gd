@@ -77,6 +77,7 @@ const BEDS := {
 const BED_DB := -13.0
 const BED_FADE := 1.6
 const _BED_NODE := &"NK1AmbienceBed"
+const _MUSIC_NODE := &"NK1MusicBed"  # 背景音乐（MusicBed.gd，音量开关独立）
 ## 翻开这几样册页时一声纸响
 const PAGE_SCRIPTS := ["res://scripts/ui/LedgerPage.gd", "res://scripts/ui/SaveSheet.gd",
 	"res://scripts/ui/CharacterCodex.gd", "res://scripts/ui/ChapterSheet.gd", "res://scripts/ui/TavernNewsWall.gd"]
@@ -151,6 +152,11 @@ static func _install(tree: SceneTree) -> void:
 		bed.name = _BED_NODE
 		bed.set_script(load("res://scripts/audio/SfxBed.gd"))
 		tree.root.add_child.call_deferred(bed)
+	if tree.root.get_node_or_null(NodePath(_MUSIC_NODE)) == null:
+		var music := Node.new()
+		music.name = _MUSIC_NODE
+		music.set_script(load("res://scripts/audio/MusicBed.gd"))
+		tree.root.add_child.call_deferred(music)
 
 
 static func _hook_tree(n: Node) -> void:
