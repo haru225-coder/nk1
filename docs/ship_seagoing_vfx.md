@@ -51,5 +51,4 @@
 
 - 分船型真图（`ship_sampan` / `ship_pirate_boat` …）；帆损分级（焦帆洞、破帆）接 DamageModel.rig
 - 焦痕按命中处是否在船体内取舍（落在舷外的因 alpha 为 0 看不见，但占一个槽位）
-- `WorldMap._spawn_enemy` 按每条敌船条目各自从 `PirateShip_1` 起名，两条条目时第二批被引擎改名成 `@PirateShip_1@…`，
-  落出所有 `begins_with("PirateShip")` 计数（HUD「存活」少算、胜负可能提前判）——不属本 lane，记给海战线
+- `WorldMap._spawn_enemy` 两条以上敌阵从 `PirateShip_1` 重名、第二批被引擎改成 `@CharacterBody2D@N` 而漏出计数的问题已修（2026-10-16，`dc214448`）：起名改按全场序号 `PirateShip_%d % (total_enemies + 1)`，`tools/qa_w53_p6_escort_probe.gd` 覆盖海鹘一 + 快船二（`PirateShip_1..3`、存活 3）——原记给海战线，不属本 lane

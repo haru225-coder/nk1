@@ -142,6 +142,7 @@ static func play_cue(parent: Node, cue: StringName, cue_db := 0.0, opts := {}) -
 	voice["player"] = player
 	player.set_meta(_META, cue)
 	player.stream = stream
+	player.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
 	player.volume_db = db
 	player.pitch_scale = pitch
 	player.autoplay = true

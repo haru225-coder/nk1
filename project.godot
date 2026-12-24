@@ -25,6 +25,11 @@ Crew="*res://scripts/core/Crew.gd"
 Voyage="*res://scripts/core/Voyage.gd"
 GameState="*res://scripts/GameState.gd"
 SaveLoad="*res://scripts/core/SaveLoad.gd"
+AudioDirector="*res://scripts/audio/AudioDirector.gd"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 

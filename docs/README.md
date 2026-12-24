@@ -5,6 +5,7 @@
 ## 门禁与工程口径
 - [GATES.md](GATES.md)：门禁总表，写每道判什么、红了什么样、`--json` 怎么机读（§一由 `tools/gates_md.py --write` 生成）；§五 写门禁生命周期（入册 / 必跑 / 自证 / 跟号，附两例事故）
 - [开发笔记.md](开发笔记.md)：原根 README 的工程段落——门禁命令全表、海战调试键、船图管线、进度清单与已知坑（2026-10-22 根 README 改三语时迁来）
+- [UI_AGENTS.md](UI_AGENTS.md)：NK1 UI 给人和 AI 的接法——token 表、命名与控件接入约定，写 UI 前与 docs/美术规范.md 一起读
 - [侧车口径.md](侧车口径.md)：哪些 `.uid` / `.import` 必须入库、哪些不许带（`check_sidecars`）；含 w42 末段升格：wt5 (a)/(b) 恒等式 44/10/3 入册
 - [人物原稿与上屏契约.md](人物原稿与上屏契约.md)：人物原稿与上屏字段的契约（`verify_story_data` Astra L1 段）
 - [Main拆解台账.md](Main拆解台账.md)：`scripts/Main.gd` 往 `scripts/ui/` 拆的逐刀台账，含各簇行数、调用面、直读 Main.gd 的门禁、风险，以及下一刀候选
@@ -44,18 +45,77 @@
 - [十三年空洞_设计方案_2026-09-04.md](十三年空洞_设计方案_2026-09-04.md)：1256–1268 中段空洞诊断与方案（纸面）
 - [坐地关系_P2设计_2026-09-05.md](坐地关系_P2设计_2026-09-05.md)：坐地关系 P2（P2-0 已落地，其余纸面；行号钉旧提交）
 - [终局系统化_2026-09-04.md](终局系统化_2026-09-04.md)：终局拆成系统与事件，不做线性幕串
+- [port_hotspot_qz_houzhu.md](port_hotspot_qz_houzhu.md)：后渚码头场景热区试点设计——五处淡墨点 / 右侧短讯层 / 旧工席名单回退，含 8 行玩法、分层与复用规则
 - [districts.md](districts.md)：城中各处数据契约（data/districts.json）、交互类型与存档、给别的港补城区时只加 JSON 和图
 - [scenes/INDEX.md](scenes/INDEX.md)：场景稿目录
+- [scenes/_shared_notes.md](scenes/_shared_notes.md)：二十份场景稿共用约定（画风、尺寸、热区与短讯规则；写给生图和实现，不上屏）
+- [scenes/NK1-场景设计稿-20份.md](scenes/NK1-场景设计稿-20份.md)：场景稿 01–20 合订（含索引与共用约定），方便一次带走或按分册粘贴提示词
+- [scenes/01-qz_shibo-市舶司东廊.md](scenes/01-qz_shibo-市舶司东廊.md)：场景稿 01，市舶司东廊
+- [scenes/02-qz_fanfang-蕃坊石巷.md](scenes/02-qz_fanfang-蕃坊石巷.md)：场景稿 02，蕃坊石巷
+- [scenes/03-qz_kaiyuan-开元寺双塔.md](scenes/03-qz_kaiyuan-开元寺双塔.md)：场景稿 03，开元寺双塔
+- [scenes/04-qz_jubao-聚宝街.md](scenes/04-qz_jubao-聚宝街.md)：场景稿 04，聚宝街
+- [scenes/05-qz_tafang-塌房.md](scenes/05-qz_tafang-塌房.md)：场景稿 05，塌房
+- [scenes/06-qz_citong-刺桐巷茶坊.md](scenes/06-qz_citong-刺桐巷茶坊.md)：场景稿 06，刺桐巷茶坊
+- [scenes/07-xh_hanjiang-涵江渡.md](scenes/07-xh_hanjiang-涵江渡.md)：场景稿 07，涵江渡
+- [scenes/08-xh_mulan-木兰陂.md](scenes/08-xh_mulan-木兰陂.md)：场景稿 08，木兰陂
+- [scenes/09-xh_yamen-军衙仪门.md](scenes/09-xh_yamen-军衙仪门.md)：场景稿 09，军衙仪门
+- [scenes/10-gz_fuxu-扶胥码头.md](scenes/10-gz_fuxu-扶胥码头.md)：场景稿 10，扶胥码头
+- [scenes/11-gz_nanhai-南海神庙.md](scenes/11-gz_nanhai-南海神庙.md)：场景稿 11，南海神庙
+- [scenes/12-gz_xiang-香药市.md](scenes/12-gz_xiang-香药市.md)：场景稿 12，香药市
+- [scenes/13-gz_yard-广船坞.md](scenes/13-gz_yard-广船坞.md)：场景稿 13，广船坞
+- [scenes/14-gz_fanfang-蕃坊石巷.md](scenes/14-gz_fanfang-蕃坊石巷.md)：场景稿 14，蕃坊石巷（广州）
+- [scenes/15-hk_tobo-唐房街.md](scenes/15-hk_tobo-唐房街.md)：场景稿 15，唐房街
+- [scenes/16-hk_oki-博多滨.md](scenes/16-hk_oki-博多滨.md)：场景稿 16，博多滨
+- [scenes/17-hk_dazaifu-大宰府门.md](scenes/17-hk_dazaifu-大宰府门.md)：场景稿 17，大宰府门
+- [scenes/18-wz_shuomen-朔门码头.md](scenes/18-wz_shuomen-朔门码头.md)：场景稿 18，朔门码头
+- [scenes/19-wz_lacquer-漆坊.md](scenes/19-wz_lacquer-漆坊.md)：场景稿 19，漆坊
+- [scenes/20-wz_jiangxin-江心屿.md](scenes/20-wz_jiangxin-江心屿.md)：场景稿 20，江心屿
+- [scenes/21-qz_qingjing-清净寺门楼.md](scenes/21-qz_qingjing-清净寺门楼.md)：场景稿 21，清净寺门楼
+- [scenes/22-hk_naya-纳屋.md](scenes/22-hk_naya-纳屋.md)：场景稿 22，纳屋
+- [scenes/23-wz_academy-永嘉书院.md](scenes/23-wz_academy-永嘉书院.md)：场景稿 23，永嘉书院
+- [scenes/24-wz_tea-茶坊.md](scenes/24-wz_tea-茶坊.md)：场景稿 24，茶坊
+- [scenes/25-gz_shibo-市舶司廊.md](scenes/25-gz_shibo-市舶司廊.md)：场景稿 25，市舶司廊
+- [scenes/26-qz_bang-贡院榜墙.md](scenes/26-qz_bang-贡院榜墙.md)：场景稿 26，贡院榜墙
 - [scenes/27-qz_spice-香料牙巷.md](scenes/27-qz_spice-香料牙巷.md)：场景稿 27，泉州香料牙巷
 - [scenes/28-xh_market-城南坊市.md](scenes/28-xh_market-城南坊市.md)：场景稿 28，兴化城南坊市
 - [scenes/29-gz_haishan-海山楼.md](scenes/29-gz_haishan-海山楼.md)：场景稿 29，广州海山楼
 - [scenes/30-gz_dan-珠江蛋排.md](scenes/30-gz_dan-珠江蛋排.md)：场景稿 30，广州珠江蛋排
 - [scenes/31-qz_shunji-顺济宫.md](scenes/31-qz_shunji-顺济宫.md)：场景稿 31，泉州顺济宫
 - [scenes/32-hk_hako-箱崎宫.md](scenes/32-hk_hako-箱崎宫.md)：场景稿 32，博多箱崎宫
+- [scenes/33-wz_ferry-瓯江渡.md](scenes/33-wz_ferry-瓯江渡.md)：场景稿 33，瓯江渡
 - [scenes/34-wz_shop-漆器铺.md](scenes/34-wz_shop-漆器铺.md)：场景稿 34，温州漆器铺
+- [scenes/35-qz_jiuri-九日山祈风.md](scenes/35-qz_jiuri-九日山祈风.md)：场景稿 35，九日山祈风
+- [scenes/36-wz_shibo-市舶务.md](scenes/36-wz_shibo-市舶务.md)：场景稿 36，市舶务
 - [scenes/37-xh_meizhou-湄洲渡.md](scenes/37-xh_meizhou-湄洲渡.md)：场景稿 37，兴化湄洲渡
 - [scenes/38-xh_yuhu-玉湖坊门.md](scenes/38-xh_yuhu-玉湖坊门.md)：场景稿 38，兴化玉湖坊门
+- [scenes/39-qz_anping-安平桥.md](scenes/39-qz_anping-安平桥.md)：场景稿 39，安平桥
 - [scenes/40-hk_joten-承天寺.md](scenes/40-hk_joten-承天寺.md)：场景稿 40，博多承天寺
+- [scenes/41-qz_kiln-磁灶窑.md](scenes/41-qz_kiln-磁灶窑.md)：场景稿 41，磁灶窑
+- [scenes/42-xh_academy-兴化军学.md](scenes/42-xh_academy-兴化军学.md)：场景稿 42，兴化军学
+- [scenes/43-wz_market-永嘉市.md](scenes/43-wz_market-永嘉市.md)：场景稿 43，永嘉市
+- [scenes/44-xh_gate-东门瓮城.md](scenes/44-xh_gate-东门瓮城.md)：场景稿 44，东门瓮城
+- [scenes/45-xh_guanghua-广化寺.md](scenes/45-xh_guanghua-广化寺.md)：场景稿 45，广化寺
+- [scenes/46-gz_xue-州学宫.md](scenes/46-gz_xue-州学宫.md)：场景稿 46，州学宫
+- [scenes/47-gz_liurong-净慧寺花塔.md](scenes/47-gz_liurong-净慧寺花塔.md)：场景稿 47，净慧寺花塔
+- [scenes/48-qz_luoyang-洛阳桥.md](scenes/48-qz_luoyang-洛阳桥.md)：场景稿 48，洛阳桥
+- [scenes/49-hk_kushida-栉田社.md](scenes/49-hk_kushida-栉田社.md)：场景稿 49，栉田社
+- [scenes/50-xh_lychee-荔枝林.md](scenes/50-xh_lychee-荔枝林.md)：场景稿 50，荔枝林
+- [scenes/51-xh_wine-官酒库.md](scenes/51-xh_wine-官酒库.md)：场景稿 51，官酒库
+- [scenes/52-xh_bang-贡院榜墙.md](scenes/52-xh_bang-贡院榜墙.md)：场景稿 52，贡院榜墙（兴化）
+- [scenes/53-gz_bang-贡院榜墙.md](scenes/53-gz_bang-贡院榜墙.md)：场景稿 53，贡院榜墙（广州）
+- [scenes/54-wz_bang-州学榜墙.md](scenes/54-wz_bang-州学榜墙.md)：场景稿 54，州学榜墙
+- [scenes/55-gz_tea-西城茶坊.md](scenes/55-gz_tea-西城茶坊.md)：场景稿 55，西城茶坊
+- [scenes/56-gz_tafang-河南塌房.md](scenes/56-gz_tafang-河南塌房.md)：场景稿 56，河南塌房
+- [scenes/57-hk_ichi-滨市.md](scenes/57-hk_ichi-滨市.md)：场景稿 57，滨市
+- [scenes/58-hk_cha-禅院茶室.md](scenes/58-hk_cha-禅院茶室.md)：场景稿 58，禅院茶室
+- [scenes/59-wz_citrus-柑园.md](scenes/59-wz_citrus-柑园.md)：场景稿 59，柑园
+- [scenes/60-gz_suxin-素馨小铺.md](scenes/60-gz_suxin-素馨小铺.md)：场景稿 60，素馨小铺
+- [scenes/61-xh_paper-书坊.md](scenes/61-xh_paper-书坊.md)：场景稿 61，书坊
+- [scenes/62-hk_kaji-锻冶场.md](scenes/62-hk_kaji-锻冶场.md)：场景稿 62，锻冶场
+- [scenes/63-hk_shoni-少贰馆.md](scenes/63-hk_shoni-少贰馆.md)：场景稿 63，少贰馆
+- [scenes/64-wz_huagai-华盖山亭.md](scenes/64-wz_huagai-华盖山亭.md)：场景稿 64，华盖山亭
+- [scenes/65-hk_ogi-扇屋.md](scenes/65-hk_ogi-扇屋.md)：场景稿 65，扇屋
+- [scenes/66-hk_mikasa-御笠川桥.md](scenes/66-hk_mikasa-御笠川桥.md)：场景稿 66，御笠川桥
 - [scenes/67-xh_smith-铁作.md](scenes/67-xh_smith-铁作.md)：场景稿 67，兴化铁作
 - [scenes/68-xh_chenghuang-城隍庙.md](scenes/68-xh_chenghuang-城隍庙.md)：场景稿 68，兴化城隍庙
 - [scenes/69-wz_tafang-江边塌房.md](scenes/69-wz_tafang-江边塌房.md)：场景稿 69，温州江边塌房
@@ -89,6 +149,7 @@
 - [VisionStage待补工单.md](VisionStage待补工单.md)：市舶纪事展示台待补三项的判定（泥金角花已程序落地）和两条必须出图项（手绘炮焰 / 水花序列帧、绢本海图底）的规格 / 提示词 / 用处 / 依赖（lane vs1）
 - [立绘生成提示词_2026-09-25.md](立绘生成提示词_2026-09-25.md)：人物立绘提示词（历史台账）
 - [V0928-8哨船首轮200局细分布_2026-10-03.md](V0928-8哨船首轮200局细分布_2026-10-03.md)：V0928-8① 三艘哨船首轮齐射 200 局细分布（照 `_v0928_crew_difficulty` 原样放大、同种子段可对账；机械前置，lane w23-a3）
+- [配音许可_VoxCPM2.md](配音许可_VoxCPM2.md)：`assets/audio/vo/` 台词音频由 VoxCPM2（OpenBMB，Apache-2.0）合成，非真人录音；`catalog.json` 是上屏原文对照表
 
 ## 历史稿与审计
 - [云端优先合并台账_2026-09-25.md](云端优先合并台账_2026-09-25.md)：2026-09-25 云端 / 本地合并台账（历史稿，路径与环境备忘指 09-25 的 Mac 旧机，见头注）

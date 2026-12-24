@@ -80,7 +80,37 @@ static func path_in_text(blob: String) -> String:
 	return best
 
 
+static func _director() -> Node:
+	var ml := Engine.get_main_loop()
+	if ml == null or not (ml is SceneTree):
+		return null
+	var tree := ml as SceneTree
+	if tree == null or tree.root == null:
+		return null
+	return tree.root.get_node_or_null(^"AudioDirector")
+
+
+static func _voice_bus() -> StringName:
+	var d := _director()
+	if d != null and d.has_method("bus_or_master"):
+		return d.call("bus_or_master", &"VO")
+	return &"VO" if AudioServer.get_bus_index(&"VO") >= 0 else &"Master"
+
+
+static func _notify_vo_started() -> void:
+	var d := _director()
+	if d != null and d.has_method("notify_vo_started"):
+		d.call("notify_vo_started")
+
+
+static func _notify_vo_ended() -> void:
+	var d := _director()
+	if d != null and d.has_method("notify_vo_ended"):
+		d.call("notify_vo_ended")
+
+
 static func stop() -> void:
+	var had_vo := _host_id != 0 or (_player != null and is_instance_valid(_player))
 	_queue = PackedStringArray()
 	_host_id = 0
 	if _player != null and is_instance_valid(_player):
@@ -88,6 +118,8 @@ static func stop() -> void:
 		_player.stop()
 		_player.queue_free()
 	_player = null
+	if had_vo:
+		_notify_vo_ended()
 
 
 static func play_text(host: Node, text: String) -> void:
@@ -139,20 +171,24 @@ static func _start(host: Node, path: String) -> void:
 	var player := AudioStreamPlayer.new()
 	player.name = "Nk1VoiceLine"
 	player.stream = stream
+	player.bus = _voice_bus()
 	player.volume_db = Hooks.volume_db
 	player.autoplay = true
 	_player = player
 	_host_id = host.get_instance_id()
 	player.finished.connect(_on_finished.bind(host.get_instance_id()))
 	host.get_tree().root.add_child.call_deferred(player)
+	_notify_vo_started()
 
 
 static func _on_finished(host_id: int) -> void:
+	if host_id != _host_id:
+		return
+	_notify_vo_ended()
+	_host_id = 0
 	if _player != null and is_instance_valid(_player):
 		_player.queue_free()
 	_player = null
-	if host_id != _host_id:
-		return
 	var host := instance_from_id(host_id) as Node
 	if host == null or not is_instance_valid(host) or not host.is_inside_tree():
 		_queue = PackedStringArray()

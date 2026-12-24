@@ -37,6 +37,10 @@ const _YASHAN_META := &"nk1_music_yashan"
 static var enabled := OS.get_environment("NK1_MUSIC") != "0"
 static var volume_db := 0.0
 
+const MUSIC_MAP_PATH := "res://data/audio_music_map.json"
+static var _map_loaded := false
+static var _map: Dictionary = {}
+
 var _a: AudioStreamPlayer
 var _b: AudioStreamPlayer
 var _cur := ""
@@ -50,6 +54,7 @@ func _ready() -> void:
 	_b = AudioStreamPlayer.new()
 	for p in [_a, _b]:
 		p.volume_db = -60.0
+		p.bus = &"Music" if AudioServer.get_bus_index(&"Music") >= 0 else &"Master"
 		add_child(p)
 	get_tree().node_added.connect(_mark)
 	_mark_tree(get_tree().root)
@@ -123,7 +128,7 @@ static func pick(tree: SceneTree) -> String:
 	if sid.ends_with("_tavern") or sid == "city_tavern":
 		return "bgm_tavern"
 	var port := str(gs.get("last_port")) if gs != null else ""
-	return str(PORT_TRACK.get(port, PORT_DEFAULT))
+	return _resolve_port_track(port)
 
 
 ## 崖山那一场：海战一开就认（pending_battle 打完会清空），认过记在节点上
@@ -135,11 +140,51 @@ static func _is_yashan(wm: Node, tree: SceneTree) -> bool:
 	return bool(wm.get_meta(_YASHAN_META))
 
 
+static func _music_map() -> Dictionary:
+	if not _map_loaded:
+		_map_loaded = true
+		if FileAccess.file_exists(MUSIC_MAP_PATH):
+			var raw := FileAccess.get_file_as_string(MUSIC_MAP_PATH)
+			var parsed: Variant = JSON.parse_string(raw)
+			if typeof(parsed) == TYPE_DICTIONARY:
+				_map = parsed
+	return _map
+
+
+static func _resolve_port_track(port: String) -> String:
+	var map := _music_map()
+	var ports: Variant = map.get("ports", {})
+	if typeof(ports) == TYPE_DICTIONARY:
+		var rec: Variant = (ports as Dictionary).get(port, null)
+		if typeof(rec) == TYPE_DICTIONARY:
+			var track := str((rec as Dictionary).get("playback_track", ""))
+			if track != "":
+				return track
+	if PORT_TRACK.has(port):
+		return str(PORT_TRACK[port])
+	var def := str(map.get("default_port_track", ""))
+	if def != "":
+		return def
+	return PORT_DEFAULT
+
+
+static func _track_path(id: String) -> String:
+	var map := _music_map()
+	var tracks: Variant = map.get("tracks", {})
+	if typeof(tracks) == TYPE_DICTIONARY:
+		var mp := str((tracks as Dictionary).get(id, ""))
+		if mp != "":
+			return mp
+	if TRACKS.has(id):
+		return str(TRACKS[id])
+	return ""
+
+
 func _stream(id: String) -> AudioStream:
-	if not TRACKS.has(id):
+	var p := _track_path(id)
+	if p == "":
 		return null
 	if not _cache.has(id):
-		var p := str(TRACKS[id])
 		var st: AudioStream = load(p) as AudioStream if ResourceLoader.exists(p) else null
 		if st is AudioStreamOggVorbis:
 			(st as AudioStreamOggVorbis).loop = true

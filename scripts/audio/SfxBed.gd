@@ -19,6 +19,7 @@ func _ready() -> void:
 	_b = AudioStreamPlayer.new()
 	for p in [_a, _b]:
 		p.volume_db = -60.0
+		p.bus = &"Amb" if AudioServer.get_bus_index(&"Amb") >= 0 else &"Master"
 		add_child(p)
 
 
