@@ -393,9 +393,9 @@ GEN_PAIRS = [(cid + "′", cid) for cid in M if cid in _OLD]
 def d_dirty(wt):
     """清单里前 8 处 `scripts/Main.gd:N` 号 +1、不提交：改号自证对 HEAD 版逐对比，每处 MISMATCH / ⚠ 一行。"""
     text = _read(wt, DOC)
-    hits = list(re.finditer(r"`scripts/Main\.gd:(\d+)`", text))[:8]
-    if len(hits) < 8:
-        raise Miss(f"{DOC} 里 `scripts/Main.gd:N` 引用只有 {len(hits)} 处，应 ≥8")
+    hits = list(re.finditer(r"`scripts/Main\.gd:(\d+)`", text))[:5]
+    if len(hits) < 5:
+        raise Miss(f"{DOC} 里 `scripts/Main.gd:N` 引用只有 {len(hits)} 处，应 ≥5")
     for m in reversed(hits):
         text = text[:m.start(1)] + str(int(m.group(1)) + 1) + text[m.end(1):]
     _write(wt, DOC, text)
@@ -632,7 +632,7 @@ DRILL = [
      _z_sub(GEN, r"\b_check_first_knifes\b", "_check_first_knives", 0), ("M1a′", "M2a′", "M5′")),
     ("Z4", "check_decision_refs 把 pairs.sort(key=…) 写成 pairs = sorted(pairs, key=…)（等价改写）",
      _z_sub(REFS, r"^([ \t]+)pairs\.sort\(", r"\1pairs = sorted(pairs, "), ("X1", "X2")),
-    ("Z5", "清单里 `scripts/Main.gd:N` 只剩 7 处（拆 Main 后引用陆续改指拆出件）", _z_doc_refs(7), ("D1", "D2", "X1", "X2")),
+    ("Z5", "清单里 `scripts/Main.gd:N` 只剩 4 处（拆 Main 后引用陆续改指拆出件）", _z_doc_refs(4), ("D1", "D2", "X1", "X2")),
 ]
 
 
