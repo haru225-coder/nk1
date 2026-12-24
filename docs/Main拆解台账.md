@@ -482,7 +482,7 @@ lane main10 的 brief 也点了「把 verify_economy / smoke 的直读改到拆�
 | # | 簇（基 c9d0e14 行段） | 支 / 行 | 簇外调 | 他处（代码） | 引用 / 支 | 直读 Main.gd 的门禁 | 写 Main 成员 | 风险 |
 |---|---|---|---|---|---|---|---|---|
 | 1 | P 开局 / 开场（`_on_monthly_notice` … `_on_rewatch_opening`，615–652） | 5 / 30 | 3 | 0 | **0.6** | 无 | `_arrival_banner` | 低（start_game 是开局入口，见下） |
-| 2 | R 玉湖陈宅（`_setup_residence_chen`，1960–2006） | 1 / 47 | 0 | 1（ResidencePage） | 1.0 | simulate_endgame 1（:77 在 Main.gd 全文正则找陈宅跑腿；原填「无」是漏了，第十二刀对账改） | 无 | 低中，但只 1 支 |
+| 2 | R 玉湖陈宅（`_setup_residence_chen`，1960–2006） | 1141–1145 | 0 | 1（ResidencePage） | 1.0 | simulate_endgame 1（:77 在 Main.gd 全文正则找陈宅跑腿；原填「无」是漏了，第十二刀对账改） | 无 | 低中，但只 1 支 |
 | 3 | A 牙行（`_setup_market` … `_on_sell`，1133–1778） | 15 / 618 | 1 | 20 | 1.4 | verify_economy 12、qa_contract_stock 3、qa_money_notices 1 | 4 个（`_market_ship` / `_market_hold` / `broker_hand` / `_contract_detail_open`） | 高 |
 | 4 | Q 标题页（`_setup_title_mode` / `_on_start_game_pressed`，2296–2354） | 2 / 57 | 1 | 2（check_symbols，经 read_main_src） | 1.5 | 无 | `title_button_connected` | 低 |
 | 5 | H 守城 / 终局（`_check_absent_from_xinghua` … `_special_cards`，3349–4272） | 27 / 833 | 14 | 29 | 1.6 | verify_story_data 4、check_assets 1、verify_economy 1、smoke 1 | `_shore_mode` / `_shore_facilities` | 高 |
@@ -705,14 +705,14 @@ gen_main_splits 的硬校验 ③ / ④（变异在 ledger_refs_mutants）。
 R 玉湖陈宅 1 支 / 47 行。追加刀函数表里的行段按「拆后那版 Main.gd」记（追加刀节落地时那一支就是一行转发：注释块 3 行
 `## 本地 main 的兴化玉湖陈宅…` 起 + `func _setup_residence_chen:` 1 行 + `\t_RESIDENCE.setup_residence_chen(self, port_id)`
 1 行 + 行下 0 空行 = **2090–2094**（a9 落地时记 2149–2153；w20-c2 port_beats 接回运行时后重算过一次；
-**w21-d20 第十四刀跑 gen 对账时随主干 b29b312 的 Main.gd 再挪到 2090–2094**（其间 w20-c10 等两笔使陈宅转发上移 59 行）；其后 1a074848 剧情页接线再挪到 2299–2303；城区热区接线 / 油画底图等主干提交又使转发下移到 2445–2449，序章案上三物拆热区再下移到 2447–2451，删去 bg_glory_south 无人使用的按钮表后又上移到 **2443–2447**——
+**w21-d20 第十四刀跑 gen 对账时随主干 b29b312 的 Main.gd 再挪到 2090–2094**（其间 w20-c10 等两笔使陈宅转发上移 59 行）；其后 1a074848 剧情页接线再挪到 2299–2303；城区热区接线 / 油画底图等主干提交又使转发下移到 2445–2449，序章案上三物拆热区再下移到 2447–2451，删去 bg_glory_south 无人使用的按钮表后又上移到 **1141–1145**——
 快照随 gen 事后对账更新，不算「回来改」）；这是 gen 事后对账用的快照，不再回来改。拆前 Main.gd 上 function 本体在 2146–2190，
 已搬到 `scripts/ui/ResidencePage.gd`；前面三行 `CHEN_ZAN_STAKE : 3000` / `CHEN_ZAN_FROM_YEAR : 1270` / `CHEN_ZAN_MIN_FAME : 15`
 是簇间常量、仍留 Main：qa 探针 `godot_story_check.gd` 的 zan_cases 直调 `main.CHEN_ZAN_FROM_YEAR`，搬了它就得跟着改）。
 
 | 支 | 行段（拆后那版 Main.gd 的转发快照） | 行（拆前 function 本体） | 拆出件 static func |
 |---|---|---|---|
-| `_setup_residence_chen(port_id)` | 2443–2447 | 47 | `setup_residence_chen` |
+| `_setup_residence_chen(port_id)` | 1141–1145 | 47 | `setup_residence_chen` |
 
 **跨切依赖**（全部经 `main.` 取，追加进拆出件不存状态）：
 - Main 成员：`scene_title` / `body_text` / `choices_container` / `choices_label` 各 1，`current_scene_id` 2（两处 lambda 里，
@@ -871,3 +871,251 @@ O 浮页 8 支 / 拆前 Main.gd 本体 94 行（删除窗口含紧邻空行共 9
 4. **遗留拍板点**：暂无在本刀上的未拍板口径。`_close_ledger` / `_dismiss_banner` 一点就红不改（「Main 浮页句柄 / helper 到底归不归
    FloatPages」不在本刀定），如果想在下一波做「第二个追加刀」（往 FloatPages 再补「人物线后续三件套」）请先看第十三刀二的
    追加刀口径再挑。
+
+## 第十五刀（lane w2a-ctrl-scene-port，2026-12-25）：场景载入与对话选项控制器 → `scripts/controllers/SceneRunner.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `load_scene()` | — |
+| `_load_scene_inner()` | — |
+| `_prologue_page_bg()` | — |
+| `_apply_background()` | — |
+| `_port_bg()` | — |
+| `_port_bg_has()` | — |
+| `_refresh_port_bg()` | — |
+| `_set_background_file()` | — |
+| `_drop_children()` | — |
+| `_enter_panel_mode()` | — |
+| `_show_investigation_chrome()` | — |
+| `_unescape_scene_text()` | — |
+| `_setup_missing_scene()` | — |
+| `_setup_dynamic_scene()` | — |
+| `play_transition()` | — |
+| `_beats_book()` | — |
+| `_note_beat_scene()` | — |
+| `_beat_scene_chosen()` | — |
+| `_setup_investigation_mode()` | — |
+| `_add_fallback_return_button()` | — |
+| `_add_leave_button()` | — |
+| `_on_investigate_pressed()` | — |
+| `show_choices()` | — |
+| `_choice_host()` | — |
+| `_dialogue_choice_buttons()` | — |
+| `_ensure_stage_spots()` | — |
+| `_clear_stage_spots()` | — |
+| `_mount_stage_spots()` | — |
+| `_place_stage_spot()` | — |
+| `_stage_spot_button()` | — |
+| `_on_stage_look()` | — |
+| `_is_page_turn()` | — |
+| `_on_choice_pressed()` | — |
+| `apply_effects()` | — |
+| `_apply_cargo_loss()` | — |
+| `_discovery_id_for()` | — |
+
+## 第十六刀（lane w2a-ctrl-scene-port，2026-12-25）：港口会话与休整控制器 → `scripts/controllers/PortSessionController.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `_show_port_layer()` | — |
+| `_chen_zan_stake_open()` | — |
+| `_monsoon_forecast()` | — |
+| `_contract_rest_mark()` | — |
+| `_on_rest()` | — |
+| `_collect_spreads()` | — |
+| `_gather_price_intel()` | — |
+| `_setup_port_mode()` | — |
+| `_on_reread_ending()` | — |
+| `_on_set_sail()` | — |
+| `_on_enter_port()` | — |
+| `_on_facility_pressed()` | — |
+| `_make_facility_card()` | — |
+| `_setup_ended_port()` | — |
+| `_ended_port_base()` | — |
+| `_epilogue_slip()` | — |
+| `_epilogue_rows()` | — |
+| `_no_enter()` | — |
+| `_fork_no_enter()` | — |
+| `_ended_place()` | — |
+
+## 第十七刀（lane w2a-ctrl-market-shore，2026-12-25）：牙行与契约控制器 → `scripts/controllers/MarketController.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `_setup_market()` | — |
+| `_market_shut_line()` | — |
+| `_contract_due_here()` | — |
+| `_broker_held_id()` | — |
+| `_on_broker_wait()` | — |
+| `_on_broker_shut()` | — |
+| `_add_contract_panel()` | — |
+| `_on_accept_contract()` | — |
+| `_on_deliver_contract()` | — |
+| `_on_abandon_contract()` | — |
+| `_make_market_row()` | — |
+| `_with_good_icon()` | — |
+| `_good_icon_tex()` | — |
+| `_market_good_icon()` | — |
+| `_affordable_qty()` | — |
+| `_market_buy_tip()` | — |
+| `_market_sell_tip()` | — |
+| `_on_buy()` | — |
+| `_on_buy_max()` | — |
+| `_on_sell()` | — |
+| `_select_market_ship()` | — |
+| `_market_held_text()` | — |
+| `_market_sell_short()` | — |
+| `_market_kept_note()` | — |
+| `_mount_price_row()` | — |
+| `_broker_today()` | — |
+| `_tutorial_market()` | — |
+| `_offer_season_note()` | — |
+| `_mount_credit_chip()` | — |
+| `_on_credit_sell()` | — |
+
+## 第十八刀（lane w2a-ctrl-market-shore，2026-12-25）：岸带与街区入口控制器 → `scripts/controllers/ShoreController.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `_begin_benches()` | — |
+| `_end_benches()` | — |
+| `_center_benches()` | — |
+| `_uncenter_benches()` | — |
+| `_build_shore()` | — |
+| `_clear_shore()` | — |
+| `_shore_title_once()` | — |
+| `_fit_port_title()` | — |
+| `_shore_pin_shipyard()` | — |
+| `_refresh_shore()` | — |
+| `_band_slip()` | — |
+| `_band_head()` | — |
+| `_band_line()` | — |
+| `_shore_band()` | — |
+| `_shore_action()` | — |
+| `_make_shore_door()` | — |
+| `_door_watermark()` | — |
+| `_make_shore_shut()` | — |
+| `_on_shore_shut()` | — |
+| `_on_shore_wait()` | — |
+| `_shore_pin_today()` | — |
+| `_shore_life()` | — |
+| `_late_text()` | — |
+| `_tutorial_shore()` | — |
+| `_tutorial_yamen()` | — |
+| `_mount_districts()` | — |
+
+## 第十九刀（lane w2a-ctrl-siege-chap，2026-12-25）：守城与援城控制器 → `scripts/controllers/SiegeController.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `_on_siege_card()` | — |
+| `_setup_siege_port()` | — |
+| `_siege_stat_slip()` | — |
+| `_siege_dire_warning()` | — |
+| `_siege_enter_subtitle()` | — |
+| `_siege_fall_point()` | — |
+| `_siege_active()` | — |
+| `_siege_due()` | — |
+| `_xinghua_fall_yms()` | — |
+| `_first_siege_fall_ym()` | — |
+| `_chen_zan_alive()` | — |
+| `_settle_overdue_siege()` | — |
+| `_siege_overdue()` | — |
+| `_settle_pending_siege_fall()` | — |
+| `_settle_siege_before_shore()` | — |
+| `_siege_buy_grain()` | — |
+| `_siege_cards()` | — |
+| `_siege_envoy()` | — |
+| `_siege_fall()` | — |
+| `_siege_fall_signoff()` | — |
+| `_siege_lin_hua()` | — |
+| `_siege_muster()` | — |
+| `_siege_nangshan()` | — |
+| `_show_siege_report()` | — |
+| `_siege_repair_wall()` | — |
+| `_siege_ym_point()` | — |
+| `_siege_schedule()` | — |
+| `_siege_band_row()` | — |
+| `_siege_schedule_slip()` | — |
+| `_first_siege_start_ym()` | — |
+| `_siege_day_name()` | — |
+| `_siege_door_sub()` | — |
+| `_siege_door_note()` | — |
+| `_siege_page_foot()` | — |
+| `_siege_days_fit()` | — |
+| `_siege_levy_room()` | — |
+| `_siege_convoy_qty()` | — |
+| `_siege_relief_convoy()` | — |
+| `_siege_relief_levy()` | — |
+| `_siege_relief_timber()` | — |
+| `_siege_raid_block()` | — |
+| `_siege_relief_raid()` | — |
+| `_siege_raid_cut()` | — |
+| `_siege_relief_days()` | — |
+| `_siege_timber_ships()` | — |
+| `_siege_relief_line()` | — |
+| `_siege_relief_head()` | — |
+| `_siege_relief_button()` | — |
+| `_siege_relief_convoy_section()` | — |
+| `_siege_relief_levy_section()` | — |
+| `_siege_relief_timber_section()` | — |
+| `_siege_relief_raid_section()` | — |
+| `_siege_notes()` | — |
+
+## 第二十刀（lane w2a-ctrl-siege-chap，2026-12-25）：章节推进与终局分支控制器 → `scripts/controllers/ChapterFlowController.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `_cn_chapter()` | — |
+| `_check_absent_from_xinghua()` | — |
+| `_on_gangshou_end()` | — |
+| `_on_hanjiang_escape()` | — |
+| `_on_resign_1275()` | — |
+| `_on_yashan()` | — |
+| `_resign_decided()` | — |
+| `_setup_quanzhou_standoff()` | — |
+| `_hanjiang_miss()` | — |
+| `_hanjiang_miss_death()` | — |
+| `_hanjiang_miss_letter()` | — |
+| `_special_cards()` | — |
+| `_hanjiang_card_subtitle()` | — |
+| `_yashan_turn_back()` | — |
+| `_yashan_breakout_button()` | — |
+| `_yashan_breakout()` | — |
+| `_on_yashan_battle()` | — |
+| `_yashan_ending_sheet()` | — |
+| `_yashan_fleet_power()` | — |
+| `_resign_due()` | — |
+| `_yashan_signoff()` | — |
+
+## 第二十一刀（lane w2a-ctrl-siege-chap，2026-12-25）：顶匾与版面样式控制器 → `scripts/controllers/HudStatusBar.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `_mount_veil()` | — |
+| `_inset_stage()` | — |
+| `_split_page_footer()` | — |
+| `_clear_page_footer()` | — |
+| `_dismiss_banner()` | — |
+| `_monsoon_short()` | — |
+| `_latest_log()` | — |
+| `_chapter_hint()` | — |
+| `_dress_title()` | — |
+| `_mount_port_plaque()` | — |
+| `_frame_sheet()` | — |
+| `_fit_dialogue()` | — |
+| `_fit_rank()` | — |
+| `_cheng_phrase()` | — |
+| `_sail_fit_phrase()` | — |
+| `_armor_fit_phrase()` | — |
+| `_duty_per_hundred()` | — |
+| `_interior_title()` | — |
+| `_interior_lead()` | — |
+| `_skill_rank()` | — |
+| `_seal_mark()` | — |
+| `_cn_num()` | — |
+| `_show_notice_dialog()` | — |
+| `_attach_quiet()` | — |
+| `_lift_texts()` | — |
+| `_a11y_mount()` | — |
+| `_seam_fit_phrase()` | — |

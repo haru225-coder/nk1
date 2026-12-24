@@ -478,9 +478,10 @@ func _run() -> void:
 		and SP.has_func(main_src, "_lift_ledger")
 		and SP.has_func(main_src, "_begin_benches"),
 		"船籍簿收成顶栏浮层，内页走工席", fails)
-	var port_i := SP.func_at(main_src, "_setup_port_mode")
-	var port_j := main_src.find("\nfunc ", port_i + 1)
-	var port_body := main_src.substr(port_i, port_j - port_i) if port_i >= 0 and port_j > port_i else ""
+	var port_ctrl_src := FileAccess.get_file_as_string("res://scripts/controllers/PortSessionController.gd")
+	var port_i := SP.func_at(port_ctrl_src, "setup_port_mode")
+	var port_j := port_ctrl_src.find("\nstatic func ", port_i + 1)
+	var port_body := port_ctrl_src.substr(port_i, port_j - port_i) if port_i >= 0 and port_j > port_i else ""
 	_check(port_body.find("left_panel.visible = true") < 0 and SP.has_tok(port_body, "_show_strip(true)"),
 		"进港不再把船籍簿铺回左栏", fails)
 	var accent := Button.new()
@@ -651,9 +652,9 @@ func _run() -> void:
 		"章目写成已行多少，亲至港名用空格隔开，门槛仍是五千与五港",
 		fails,
 	)
-	var enter_i2 := SP.func_at(main_src, "_on_enter_port")
-	var enter_j2 := main_src.find("\nfunc ", enter_i2 + 1)
-	var enter_body2 := main_src.substr(enter_i2, enter_j2 - enter_i2) if enter_i2 >= 0 and enter_j2 > enter_i2 else ""
+	var enter_i2 := SP.func_at(port_ctrl_src, "on_enter_port")
+	var enter_j2 := port_ctrl_src.find("\nstatic func ", enter_i2 + 1)
+	var enter_body2 := port_ctrl_src.substr(enter_i2, enter_j2 - enter_i2) if enter_i2 >= 0 and enter_j2 > enter_i2 else ""
 	_check(
 		SP.has_tok(enter_body2, "visit_port", true)
 			and SP.tok_find(enter_body2, "update_status_panel", 0, true) > SP.tok_find(enter_body2, "visit_port", 0, true),

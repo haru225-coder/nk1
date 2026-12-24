@@ -17,15 +17,34 @@ const MAX_PARTICLES := {"low": 150, "med": 400, "high": 700}
 
 const TIMES := {
 	"dawn": {"label": "黎明", "overlay": Color(0.68, 0.52, 0.62, 0.14), "lights": 0.3},
+	"afternoon": {"label": "午后", "overlay": Color(0.96, 0.90, 0.78, 0.05), "lights": 0.0},
 	"day": {"label": "白昼", "overlay": Color(0.95, 0.88, 0.72, 0.04), "lights": 0.0},
 	"dusk": {"label": "黄昏", "overlay": Color(0.64, 0.40, 0.18, 0.20), "lights": 0.4},
 	"night": {"label": "子夜", "overlay": Color(0.05, 0.08, 0.20, 0.48), "lights": 1.0},
 }
 const TIME_ALIAS := {
 	"黎明": "dawn", "拂晓": "dawn", "清晨": "dawn",
-	"白昼": "day", "白天": "day", "日间": "day", "午": "day", "正午": "day",
+	"午后": "afternoon", "下午": "afternoon", "晌午": "afternoon", "after": "afternoon",
+	"白昼": "day", "白天": "day", "日间": "day", "午": "day", "正午": "day", "noon": "day",
 	"黄昏": "dusk", "傍晚": "dusk", "暮": "dusk", "日暮": "dusk",
 	"子夜": "night", "夜": "night", "夜晚": "night", "夜里": "night", "深夜": "night",
+}
+
+## 五个时辰/天气氛围预设占位（待 Hane 最终调色表替换 overlay/lights/sea_state）。
+const PRESET_IDS := ["dawn", "afternoon", "dusk", "night", "mist_rain"]
+const PRESETS := {
+	"dawn": {"label": "黎明", "time": "dawn", "weather": "clear", "sea_state": 0, "overlay": Color(0.68, 0.52, 0.62, 0.14), "lights": 0.3},
+	"afternoon": {"label": "午后", "time": "afternoon", "weather": "clear", "sea_state": 0, "overlay": Color(0.96, 0.90, 0.78, 0.05), "lights": 0.0},
+	"dusk": {"label": "黄昏", "time": "dusk", "weather": "clear", "sea_state": 0, "overlay": Color(0.64, 0.40, 0.18, 0.20), "lights": 0.4},
+	"night": {"label": "夜泊", "time": "night", "weather": "night", "sea_state": 0, "overlay": Color(0.05, 0.08, 0.20, 0.48), "lights": 1.0},
+	"mist_rain": {"label": "烟雨", "time": "day", "weather": "rain", "sea_state": 1, "overlay": Color(0.44, 0.50, 0.54, 0.30), "lights": 0.25},
+}
+const PRESET_ALIAS := {
+	"黎明": "dawn", "拂晓": "dawn", "清晨": "dawn",
+	"午后": "afternoon", "下午": "afternoon", "day": "afternoon", "daytime": "afternoon",
+	"黄昏": "dusk", "傍晚": "dusk", "暮": "dusk",
+	"夜": "night", "子夜": "night", "夜晚": "night", "深夜": "night",
+	"烟雨": "mist_rain", "雨雾": "mist_rain", "雾雨": "mist_rain", "mist": "mist_rain", "rain": "mist_rain", "mistrain": "mist_rain",
 }
 
 ## 天气 id 与 combat_sea_state.json 对齐；overlay 为全屏调色，lights 为灯火强度下限。
@@ -86,6 +105,8 @@ var _quality := "med"
 var _time_id := "day"
 var _weather_id := "clear"
 var _sea_tier := 0
+var _preset_id := ""
+var _canvas_override := Vector2.ZERO
 var _reduce_motion := false
 var _reduce_flash := false
 var _placeholder := false
@@ -151,7 +172,29 @@ static func available_weathers() -> Array:
 
 
 static func available_times() -> Array:
-	return ["dawn", "day", "dusk", "night"]
+	return ["dawn", "afternoon", "day", "dusk", "night"]
+
+
+static func available_presets() -> Array:
+	return PRESET_IDS.duplicate()
+
+
+static func available_qualities() -> Array:
+	return ["low", "medium", "high"]
+
+
+static func normalize_preset(id: String) -> String:
+	var raw := id.strip_edges()
+	var key := raw.to_lower()
+	if key == "mist-rain":
+		key = "mist_rain"
+	if PRESETS.has(key):
+		return key
+	if PRESET_ALIAS.has(raw):
+		return str(PRESET_ALIAS[raw])
+	if PRESET_ALIAS.has(key):
+		return str(PRESET_ALIAS[key])
+	return ""
 
 
 static func normalize_quality(q: String) -> String:
@@ -159,11 +202,18 @@ static func normalize_quality(q: String) -> String:
 	match key:
 		"low", "l", "低", "低档":
 			return "low"
-		"med", "medium", "m", "中", "中档":
+		"med", "medium", "m", "中", "中档", "mid", "normal":
 			return "med"
 		"high", "h", "高", "高档":
 			return "high"
 	return ""
+
+
+static func canonical_quality(q: String) -> String:
+	var nq := normalize_quality(q)
+	if nq == "med":
+		return "medium"
+	return nq
 
 
 static func normalize_time(id: String) -> String:
@@ -227,12 +277,47 @@ func configure(opts: Dictionary) -> void:
 		_quality = nq if nq != "" else _auto_quality()
 	else:
 		_quality = _auto_quality()
-	var nt := normalize_time(str(opts.get("time", opts.get("time_of_day", "day"))))
-	_time_id = nt if nt != "" else "day"
-	var nw := normalize_weather(str(opts.get("weather", "clear")))
-	_weather_id = nw if nw != "" else "clear"
-	var ns := normalize_sea_state(opts.get("sea_state", 0))
-	_sea_tier = ns if ns >= 0 else 0
+	var raw_preset := str(opts.get("preset", opts.get("ambient_preset", ""))).strip_edges()
+	var pid := normalize_preset(raw_preset) if raw_preset != "" else ""
+	if pid != "":
+		_preset_id = pid
+		_apply_preset_fields(pid)
+	else:
+		_preset_id = ""
+		_time_id = "day"
+		_weather_id = "clear"
+		_sea_tier = 0
+	var raw_time := str(opts.get("time", opts.get("time_of_day", ""))).strip_edges()
+	if raw_time != "":
+		var nt := normalize_time(raw_time)
+		if nt != "":
+			if nt != _time_id:
+				_time_id = nt
+				if _preset_id != "":
+					_preset_id = ""
+		elif normalize_preset(raw_time) == "mist_rain":
+			_preset_id = "mist_rain"
+			_apply_preset_fields("mist_rain")
+	var raw_weather := str(opts.get("weather", "")).strip_edges()
+	if raw_weather != "":
+		var nw := normalize_weather(raw_weather)
+		if nw != "":
+			if nw != _weather_id:
+				_weather_id = nw
+				if _preset_id != "":
+					_preset_id = ""
+		elif normalize_preset(raw_weather) == "mist_rain":
+			_preset_id = "mist_rain"
+			_apply_preset_fields("mist_rain")
+	if opts.has("sea_state"):
+		var ns := normalize_sea_state(opts.get("sea_state"))
+		if ns >= 0:
+			_sea_tier = ns
+	var sz_v: Variant = opts.get("size", opts.get("canvas_size", null))
+	if typeof(sz_v) == TYPE_VECTOR2:
+		var sz: Vector2 = sz_v
+		if sz.x > 0.0 and sz.y > 0.0:
+			_canvas_override = sz
 	_reduce_motion = bool(opts.get("reduce_motion", false))
 	_reduce_flash = bool(opts.get("reduce_flash", false))
 	_placeholder = bool(opts.get("placeholder", false))
@@ -374,11 +459,23 @@ func _on_viewport_resized() -> void:
 
 
 func _canvas_size() -> Vector2:
+	if _canvas_override.x > 0.0 and _canvas_override.y > 0.0:
+		return _canvas_override
 	if is_inside_tree():
 		var sz := get_viewport().get_visible_rect().size
 		if sz.x > 0.0 and sz.y > 0.0:
 			return sz
 	return Vector2(1280, 720)
+
+
+func set_canvas_size(sz: Vector2) -> void:
+	if sz.x <= 0.0 or sz.y <= 0.0:
+		return
+	if _canvas_override.is_equal_approx(sz):
+		return
+	_canvas_override = sz
+	if _built:
+		_sync_all(true)
 
 
 func _layout_rects() -> void:
@@ -412,8 +509,15 @@ func _sync_tint() -> void:
 		return
 	var t: Dictionary = TIMES.get(_time_id, TIMES["day"])
 	var w: Dictionary = WEATHERS.get(_weather_id, WEATHERS["clear"])
-	_time_rect.color = t["overlay"]
-	_weather_rect.color = w["overlay"]
+	var time_tint: Color = t["overlay"]
+	var weather_tint: Color = w["overlay"]
+	if _preset_id != "" and PRESETS.has(_preset_id):
+		var p: Dictionary = PRESETS[_preset_id]
+		if p.has("overlay"):
+			time_tint = p["overlay"]
+			weather_tint = Color(0.0, 0.0, 0.0, 0.0)
+	_time_rect.color = time_tint
+	_weather_rect.color = weather_tint
 
 
 func _rebuild_lights() -> void:
@@ -471,6 +575,8 @@ func _apply_lights() -> void:
 	var t: Dictionary = TIMES.get(_time_id, TIMES["day"])
 	var w: Dictionary = WEATHERS.get(_weather_id, WEATHERS["clear"])
 	_light_amount = maxf(float(t["lights"]), float(w["lights"]))
+	if _preset_id != "" and PRESETS.has(_preset_id) and PRESETS[_preset_id].has("lights"):
+		_light_amount = float(PRESETS[_preset_id]["lights"])
 	_update_light_flicker()
 
 
@@ -884,14 +990,49 @@ func set_quality(q: String) -> void:
 		_update_light_flicker()
 
 
+func _apply_preset_fields(pid: String) -> void:
+	if not PRESETS.has(pid):
+		return
+	var p: Dictionary = PRESETS[pid]
+	_time_id = str(p.get("time", "afternoon"))
+	_weather_id = str(p.get("weather", "clear"))
+	_sea_tier = clampi(int(p.get("sea_state", 0)), 0, 4)
+
+
+func set_preset(id: String) -> void:
+	var raw := id.strip_edges()
+	if raw == "":
+		if _preset_id != "":
+			_preset_id = ""
+			if _built:
+				_sync_tint()
+				_apply_lights()
+		return
+	var pid := normalize_preset(raw)
+	if pid == "":
+		push_warning("AmbientLayer 未知氛围预设：%s" % id)
+		return
+	if pid == _preset_id and _built:
+		return
+	_preset_id = pid
+	_apply_preset_fields(pid)
+	if _built:
+		_sync_all(true)
+
+
 func set_time_of_day(id: String) -> void:
 	var nid := normalize_time(id)
 	if nid == "":
+		if normalize_preset(id) == "mist_rain":
+			set_preset("mist_rain")
+			return
 		push_warning("AmbientLayer 未知时辰：%s" % id)
 		return
 	if nid == _time_id and _built:
 		return
 	_time_id = nid
+	if _preset_id != "":
+		_preset_id = ""
 	if _built:
 		_sync_tint()
 		_apply_lights()
@@ -901,11 +1042,16 @@ func set_time_of_day(id: String) -> void:
 func set_weather(id: String) -> void:
 	var nid := normalize_weather(id)
 	if nid == "":
+		if normalize_preset(id) == "mist_rain":
+			set_preset("mist_rain")
+			return
 		push_warning("AmbientLayer 未知天气：%s" % id)
 		return
 	if nid == _weather_id and _built:
 		return
 	_weather_id = nid
+	if _preset_id != "":
+		_preset_id = ""
 	if _built:
 		_sync_tint()
 		_rebuild_weather()
@@ -954,6 +1100,8 @@ func set_reduce_flash(on: bool) -> void:
 
 
 func apply_state(state: Dictionary) -> void:
+	if state.has("preset"):
+		set_preset(str(state["preset"]))
 	if state.has("time"):
 		set_time_of_day(str(state["time"]))
 	if state.has("weather"):
@@ -973,7 +1121,15 @@ func quality() -> String:
 	return _quality
 
 
+func get_quality() -> String:
+	return canonical_quality(_quality)
+
+
 func time_of_day() -> String:
+	return _time_id
+
+
+func get_time_of_day() -> String:
 	return _time_id
 
 
@@ -981,8 +1137,24 @@ func weather() -> String:
 	return _weather_id
 
 
+func get_weather() -> String:
+	return _weather_id
+
+
 func sea_state() -> int:
 	return _sea_tier
+
+
+func get_sea_state() -> int:
+	return _sea_tier
+
+
+func preset() -> String:
+	return _preset_id
+
+
+func get_preset() -> String:
+	return _preset_id
 
 
 func sea_state_name() -> String:

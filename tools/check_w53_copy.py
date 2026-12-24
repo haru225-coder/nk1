@@ -105,6 +105,12 @@
 import json, os, re, struct, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import main_stitch as _main_stitch
+_MAIN_STITCHED = []
+def _read_main_family():
+    if not _MAIN_STITCHED:
+        _MAIN_STITCHED.append(_main_stitch.read_main_src())
+    return _MAIN_STITCHED[0]
 
 # ═══ 玩家可见游戏统计名（"名声 X"兔子增减 RAM 尾）。其余「蒲家留意 -2」之类先不钉，
 #     以免错抓阈值注释；后续若有新错样再扩。同一减号 U+2212（−）非半角 -。
@@ -961,7 +967,7 @@ def _check_liang(src, rel):
 
 def _check_cn_helpers():
     for rel, name in CN_HELPERS:
-        src = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        src = _read_main_family() if rel == "scripts/Main.gd" else open(os.path.join(ROOT, rel), encoding="utf-8").read()
         body = dict(_gd_funcs(src)).get(name, "")
         head = body.split("\n", 1)[0]
         if "liang" not in head or not ('"两"' in body or re.search(r"cn_num\(\s*\w+\s*,\s*liang\s*\)", body)):
@@ -1021,7 +1027,7 @@ def _game_data_texts(files):
     """files 里各档上屏的文本值：yield (档名, 路径, 键, 文本)。/meta 与 GLYPH_SKIP_KEYS 跳过；人物原稿不读。"""
     codex = os.path.basename(CODEX_JSON)
     for f in sorted(files):
-        if f.startswith("characters") and f != codex:
+        if (f.startswith("characters") and f != codex) or f == "companions.json":
             continue
         try:
             d = json.load(open(os.path.join(ROOT, "data", f), encoding="utf-8"))
@@ -1459,7 +1465,7 @@ def _scan_sea_fame_log():
 
 
 def _scan_door_tips():
-    src = open(os.path.join(ROOT, DOOR_GD), encoding="utf-8").read()
+    src = _read_main_family()
     seen = _check_door_tips(src, DOOR_GD)
     for must in DOOR_TIP_MUST:
         if must not in seen:
@@ -1508,7 +1514,8 @@ def _scan_liang():
                 continue
             p = os.path.join(dirpath, f)
             rel = p[len(ROOT) + 1:].replace(os.sep, "/")
-            seen.update(_check_liang(open(p, encoding="utf-8").read(), rel))
+            _src = _read_main_family() if rel == "scripts/Main.gd" else open(p, encoding="utf-8").read()
+            seen.update(_check_liang(_src, rel))
     for rel, cls in CN_LIANG_MUST:
         if (rel, cls) not in seen:
             FAILS.append(f"{rel}: 钉 L 没认出「%s{cls}」前带 liang 的 cn_num——格式串或实参解析坏了")

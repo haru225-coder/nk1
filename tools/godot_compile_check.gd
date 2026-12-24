@@ -279,7 +279,17 @@ const SCRIPTS := [
 	"res://scripts/core/EventNet.gd",
 	"res://scripts/core/SaveMigrationV5.gd",
 	"res://scripts/combat/EnemyNaming.gd",
-	"res://scripts/vfx/AmbientLayer.gd",  # 5 总线音频中控、VO 压低、多层环境声与强度状态
+	"res://scripts/vfx/AmbientLayer.gd",
+	"res://scripts/companions/CompanionRoster.gd",
+	"res://scripts/controllers/ChapterFlowController.gd",
+	"res://scripts/controllers/HudStatusBar.gd",
+	"res://scripts/controllers/MarketController.gd",
+	"res://scripts/controllers/PortSessionController.gd",
+	"res://scripts/controllers/SceneRunner.gd",
+	"res://scripts/controllers/ShoreController.gd",
+	"res://scripts/controllers/SiegeController.gd",
+	"res://tools/qa_w2_audio_stems_probe.gd",
+	"res://tools/qa_w2_save_v4_to_v5_probe.gd",  # 5 总线音频中控、VO 压低、多层环境声与强度状态
 	"res://tools/qa_w54_audio_cues_probe.gd",  # lane w54-audio 音效挂点表专项探针（表、原先七处、无头不出声、真走海战挂点）
 	"res://tools/qa_w54_audio_flee_probe.gd",  # lane w54-audio 逃没逃掉不放撤离风声专项探针（B 键掷输 / 溃逃没跑掉记败局那一声）
 	"res://tools/qa_w54_audio_own_fire_probe.gd",  # lane w54-audio 自家齐射不被别船炮声吞掉专项探针（开炮节流按谁开的各认一把锁）

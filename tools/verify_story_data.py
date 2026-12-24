@@ -23,7 +23,8 @@ def check(cond, msg):
 
 
 # ── apply_effects 实际接住的键 ─────────────────────────
-main_src = open(os.path.join(ROOT, "scripts", "Main.gd"), encoding="utf-8").read()
+import main_stitch as _main_stitch
+main_src = _main_stitch.read_main_src()
 m = re.search(r"func apply_effects\(.*?\n(?=\nfunc |\Z)", main_src, re.S)
 check(m is not None, "Main.gd 缺 apply_effects")
 handled = set()
@@ -818,7 +819,7 @@ L1B_READERS = {  # 路径: (读取类别, 身份, 为什么许它读)
     "scripts/GameManager.gd": ({"raw", "api"}, "runtime", "原稿唯一运行时加载器：建索引，对外只给取数口"),
     "scripts/ui/CharacterArt.gd": ({"codex", "api"}, "runtime", "文本层唯一加载器；立绘 / 五维 / 特技 / 称谓取数"),
     "scripts/ui/CharacterCodex.gd": ({"api"}, "runtime", "人物志：列表、关系、小传（小传走 codex_bio）"),
-    "scripts/Main.gd": ({"api"}, "runtime", "岸带人物志钮（all_characters；标题页人物志钮、见面页 / 酒馆募人卡已拆去 TitlePage / NpcPage / TavernPage）"),
+    "scripts/controllers/ShoreController.gd": ({"api"}, "runtime", "岸带人物志钮（all_characters；由 Main.gd 拆至 ShoreController）"),
     "scripts/ui/LedgerPage.gd": ({"api"}, "runtime", "船籍簿职事小头像（character_for_crew；Lane mz 自 Main 拆出）"),
     "scripts/ui/TavernPage.gd": ({"api"}, "runtime", "酒馆募人卡：在船 / 候选人物卡（character_for_crew；Lane main4 自 Main 拆出）"),
     "scripts/ui/NpcPage.gd": ({"api"}, "runtime", "见面页立绘 / 人物栏、设施页在侧人物卡（character_for_npc；Lane main5 自 Main 拆出）"),

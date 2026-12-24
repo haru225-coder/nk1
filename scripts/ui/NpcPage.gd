@@ -9,6 +9,8 @@ extends RefCounted
 ## _npc_profile / _npc_codex_btn / _npc_codex_id）和 _CHAR_ART 仍归 Main，经 main 取；随簇搬来的只有招呼常量 NPC_GREETING。这里不存状态。
 ## 门禁 check_symbols 经 MAIN_SPLITS 把这里的函数体拼回 Main 再做源码断言（main. 前缀去掉即搬走前的原文）。
 
+const _VO := preload("res://scripts/audio/VoiceLines.gd")
+
 
 static func frame_portrait(main: Control) -> void:
 	var parent: Node = main.npc_portrait.get_parent()
@@ -209,6 +211,7 @@ static func show_npc_mode(main: Control, npc_id: String, fallback_name: String) 
 
 	main.npc_dialog_lbl.text = spoken
 	main._npc_speech = main.npc_dialog_lbl
+	_VO.play_for_npc(main, str(ch.get("id", npc_id)), spoken, GameState.flags)
 	# 纸笺左齐，与正文、五维栏同一条左轴（原先居中，见面页两套对齐轴；第 2 轮美术 minor 11）
 	main._begin_benches(main.npc_actions)
 	if main._slip_host is HFlowContainer:
@@ -239,6 +242,7 @@ static func show_npc_mode(main: Control, npc_id: String, fallback_name: String) 
 static func set_npc_speech(main: Control, text: String) -> void:
 	if main._npc_speech != null:
 		main._npc_speech.text = text
+	_VO.play_for_npc(main, str(main._npc_codex_id), text, GameState.flags)
 
 
 static func on_npc_intel(main: Control, n_name: String) -> void:
@@ -258,6 +262,7 @@ static func on_npc_bribe(main: Control, n_name: String) -> void:
 
 
 static func on_npc_leave(main: Control) -> void:
+	_VO.stop()
 	main.npc_mode.visible = false
 	main.investigation_mode.visible = true
 	# 见面时打听过了日子、塞过钱改了蒲家留意：回到设施页按此刻重排，不留见面之前那一页（月初的告示、留意数都是旧的）

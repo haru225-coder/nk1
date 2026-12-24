@@ -12,10 +12,11 @@ extends Node
 
 const SAVE_DIR := "user://saves/"
 const SLOTS := 3
+const _MIG_V5 := preload("res://scripts/core/SaveMigrationV5.gd")
 ## 旧读档器认的头：旧版只拒 version > 3。结构兼容的改动只升 SAVE_SCHEMA，旧版仍能照读新档；
-## 哪天结构真的不兼容，两者同升，让旧版也拒。（v3 → v4：crew.hired 快照收成 id 即此例）
-const VERSION := 4
-const SAVE_SCHEMA := 4
+## 哪天结构真的不兼容，两者同升，让旧版也拒。（v3 → v4：crew.hired 快照收成 id 即此例；v4 → v5：伙伴双层 companions_v5 同升）
+const VERSION := 5
+const SAVE_SCHEMA := 5
 const SCHEMA_KEY := "save_schema"
 ## Save-critical progression flags. Keep these names stable across UI/page remaps.
 const EXAM_FLAG := "exam_sat"
@@ -46,6 +47,9 @@ const RUMOR_NUM_KEYS := ["rate", "day"]
 ## 由 Main 接到 log_msg；未接时内核照常运转（探针走 last_stale 查明细，不靠信号）。
 signal stale_notice(line: String, slot: int)
 
+## 最近一次读档带来的 companions_v5 规范化块（v5 档读入后留此，再记档原样续存）。
+var _companions_v5_cache: Dictionary = {}
+
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
@@ -68,6 +72,7 @@ func has_save(slot: int) -> bool:
 
 
 func save_game(slot: int, current_scene: String = "") -> bool:
+	var state := _harden_state(GameState.to_dict())
 	var data := {
 		"version": VERSION,
 		SCHEMA_KEY: SAVE_SCHEMA,
@@ -75,7 +80,8 @@ func save_game(slot: int, current_scene: String = "") -> bool:
 		"economy": Economy.to_dict(),
 		"fleet": Fleet.to_dict(),
 		"crew": Crew.to_dict(),
-		"state": _harden_state(GameState.to_dict()),
+		"state": state,
+		_MIG_V5.COMPANIONS_KEY: _save_companions_v5(state),
 		"scene": current_scene,
 		"label": "%s　%s　%d 钱%s" % [
 			Calendar.get_date_string(),
@@ -84,6 +90,8 @@ func save_game(slot: int, current_scene: String = "") -> bool:
 			"" if GameState.ended == "" else "・终：" + GameState.ended,
 		],
 	}
+	# 整卷经 v5 迁移函数规范化：version / save_schema 到 5，companions_v5 六键补齐，v4 原字段一个不动
+	data = _MIG_V5.migrate_v4_to_v5(data)
 	var tmp := _tmp_path(slot)
 	# 先写 .tmp 并读回核对，核对不过就此收手：正本与副抄一个字不动（见 _write_verified）
 	if not _write_verified(tmp, _to_json(data)):
@@ -257,6 +265,9 @@ func _inspect(path: String) -> Dictionary:
 	if bad != "":
 		push_error("存档结构异常 %s：%s" % [path, bad])
 		return {"status": "corrupt"}
+	# v4 档已在 _migrate 末级升到 v5；头/结构号已是 v5 却缺规范化 companions_v5 的档在此补齐（幂等）
+	if _needs_v5_normalise(data):
+		data = _MIG_V5.migrate_v4_to_v5(data)
 	return {"status": "ok", "data": data, "schema": schema}
 
 
@@ -278,6 +289,8 @@ func _migrate(data: Dictionary, from_schema: int) -> Dictionary:
 				out = _migrate_v2_to_v3(out)
 			3:
 				out = _migrate_v3_to_v4(out)
+			4:
+				out = _migrate_v4_to_v5(out)
 			_:
 				push_error("存档迁移链缺 v%d → v%d" % [v, v + 1])
 				return {}
@@ -383,6 +396,53 @@ func _migrate_v3_to_v4(data: Dictionary) -> Dictionary:
 	crew["hired"] = out
 	data["crew"] = crew
 	return data
+
+
+## v4 → v5：委托 SaveMigrationV5 深拷贝保留全部 v4 原字段，
+## version / save_schema 升 5，并补齐规范化 companions_v5 六键（幂等）。
+func _migrate_v4_to_v5(data: Dictionary) -> Dictionary:
+	return _MIG_V5.migrate_v4_to_v5(data)
+
+
+## v5 头/结构号下仍缺规范化 companions_v5 的档（含旧 v4 头搭 v5 结构号的边角）须补迁。
+func _needs_v5_normalise(data: Dictionary) -> bool:
+	if int(data.get("version", 0)) < VERSION or int(data.get(SCHEMA_KEY, 0)) < SAVE_SCHEMA:
+		return true
+	var raw = data.get(_MIG_V5.COMPANIONS_KEY, null)
+	if typeof(raw) != TYPE_DICTIONARY:
+		return true
+	var block: Dictionary = raw
+	for key in ["active_ids", "assigned_posts", "bond_flags", "unpaid_months", "exempt_skip_years", "fate_locks"]:
+		if not block.has(key):
+			return true
+	var packed: Dictionary = _MIG_V5.migrate_v4_to_v5({_MIG_V5.COMPANIONS_KEY: block})
+	return packed.get(_MIG_V5.COMPANIONS_KEY, {}) != block
+
+
+## 存盘用 companions_v5：从上次读档缓存、GameState 元数据、state 分区三层取已有块合并，
+## 再经迁移函数规范化；全无则给出六键缺省块。既有键值一个不丢。
+func _save_companions_v5(state: Dictionary) -> Dictionary:
+	var raw := {}
+	var sources := [
+		_companions_v5_cache,
+		GameState.get_meta("companions_v5", {}),
+		state.get(_MIG_V5.COMPANIONS_KEY, {}),
+	]
+	for src in sources:
+		if typeof(src) == TYPE_DICTIONARY:
+			_merge_v5_block(raw, src)
+	var packed: Dictionary = _MIG_V5.migrate_v4_to_v5({_MIG_V5.COMPANIONS_KEY: raw})
+	return _as_dict(packed.get(_MIG_V5.COMPANIONS_KEY, {}))
+
+
+func _merge_v5_block(dst: Dictionary, src: Dictionary) -> void:
+	for key in src:
+		if typeof(src[key]) == TYPE_DICTIONARY and typeof(dst.get(key)) == TYPE_DICTIONARY:
+			_merge_v5_block(dst[key], src[key])
+		elif typeof(src[key]) == TYPE_DICTIONARY:
+			dst[key] = (src[key] as Dictionary).duplicate(true)
+		else:
+			dst[key] = src[key]
 
 
 ## 迁移后回写：原件先另存 <档名>.v<N>（已有则不覆盖，保住最早的原件），再经 .tmp 落位。
@@ -637,6 +697,7 @@ func load_game(slot: int) -> bool:
 		return false
 	if got["source"] == "bak":
 		push_warning("存档 slot %d 正式档不可用，已退回上一份备份" % slot)
+	_companions_v5_cache = _as_dict(data.get(_MIG_V5.COMPANIONS_KEY, {})).duplicate(true)
 	# 老结构的档在 _inspect 里已迁好；这里回写，下次不必再迁
 	if int(got["schema"]) < SAVE_SCHEMA:
 		_write_back_migrated(str(got["path"]), data, int(got["schema"]))

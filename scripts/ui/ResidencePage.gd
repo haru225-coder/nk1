@@ -12,14 +12,18 @@ extends RefCounted
 ## 门禁 check_symbols 经 MAIN_SPLITS 把这里的函数体拼回 Main 再做源码断言（main. 前缀去掉即搬走前的原文；lambda 里捕获
 ## log_msg / load_scene / current_scene_id 的，拼回后换回 self，与搬走前的逐字正文一致）。
 
+const _VO := preload("res://scripts/audio/VoiceLines.gd")
+
 
 ## 住宅：看边记、便宜歇息。候风仍去旅店——下处等不到风向。
 static func setup_residence(main: Control, port_id: String) -> void:
 	if port_id == "xinghua":
 		main._setup_residence_chen(port_id)
 		return
+	_VO.stop()
 	main.scene_title.text = "%s・住处" % GameManager.get_port_name(port_id)
 	main.body_text.text = "赁来的下处，比旅店省些；风信却打探不到。"
+	_VO.try_play_from_text(main, main.body_text.text)
 	main._begin_benches()
 
 	var book: VBoxContainer = main._slip_body()
@@ -48,10 +52,12 @@ static func setup_residence(main: Control, port_id: String) -> void:
 
 ## 寺观：上陆勘见近侧旧迹。记入册子，拓纸入边记；赏格仍回市舶司呈报——不在这里发名声。
 static func setup_temple(main: Control, port_id: String) -> void:
+	_VO.stop()
 	main.scene_title.text = "%s・寺观" % GameManager.get_port_name(port_id)
 	main.body_text.text = "住持不谈功名。细看记入册子，拓纸带回住处，赏格回市舶司。"
 	if GameState.has_flag("japan_temple_network"):
 		main.body_text.text += "\n袖底那张寺社短札，这里的沙弥看过一眼就不再多问。"
+	_VO.try_play_from_text(main, main.body_text.text)
 	main._begin_benches()
 
 	var near: Array = GameManager.discoveries_near(port_id)
@@ -102,6 +108,7 @@ static func has_temple_rub(name: String) -> bool:
 
 
 static func on_temple_look(main: Control, did: String, name: String) -> void:
+	_VO.stop()
 	GameManager.advance_days(main.TEMPLE_LOOK_DAYS)
 	if GameState.record_discovery(did):
 		main.log_msg("【勘见】廊下细看 %d 日，「%s」记入册子。赏格回市舶司呈报。如今是 %s。" % [
@@ -113,6 +120,7 @@ static func on_temple_look(main: Control, did: String, name: String) -> void:
 
 
 static func on_temple_rub(main: Control, did: String, name: String, hook: String) -> void:
+	_VO.stop()
 	if did == "" or not GameState.has_found(did):
 		main.log_msg("还没细看过，「%s」纸上拓不出字。" % name)
 		main.load_scene(main.current_scene_id)
@@ -132,9 +140,11 @@ static func on_temple_rub(main: Control, did: String, name: String, hook: String
 ## （lane w20-a9 第十三刀二：从 Main.gd 原样搬出；原来两个 lambda 捕获的是 Main 的 log_msg / load_scene / current_scene_id，
 ## 搬来后改捕获 main——按下时才读，与搬走前行为一致；CHEN_ZAN_* 三个常量留在 Main，经 main. 取）
 static func setup_residence_chen(main: Control, port_id: String) -> void:
+	_VO.stop()
 	main.scene_title.text = "%s・玉湖陈宅" % GameManager.get_port_name(port_id)
 	var mother: String = "母亲黄氏在隔壁厢房摇着织机，一声声像是催你动笔。" if Calendar.year < 1270 else "母亲黄氏的织机停了，她的手已经摇不动。她坐在织机旁边看你。"
 	main.body_text.text = "祠堂的灯还是二十年前那盏。%s\n案上压着一叠策论草稿，纸边微硬。" % mother
+	_VO.try_play_from_text(main, main.body_text.text)
 
 	# 1268 殿试前：替族里跑事。这是「乡土」这条身份唯一的早期写入点。
 	if GameState.identity == "undecided":
@@ -167,6 +177,7 @@ static func setup_residence_chen(main: Control, port_id: String) -> void:
 				GameState.set_flag("chen_zan_stake")
 				GameState.add_ledger_note("陈瓒船股一分")
 				main.log_msg("陈瓒把三千钱推过案来，没数。「要多少、走哪条水、几时回，这三句先说清，钱就是你的。」")
+				_VO.try_play_from_text(main, "陈瓒把三千钱推过案来，没数。「要多少、走哪条水、几时回，这三句先说清，钱就是你的。」")
 				main.load_scene(main.current_scene_id)
 			)
 		else:

@@ -1,6 +1,23 @@
 extends Control
 class_name DistrictHotspotView
 
+const AmbientLayerScript := preload("res://scripts/vfx/AmbientLayer.gd")
+const AMBIENT_NODE_NAME := "AmbientLayer"
+const AMBIENT_QUALITY_TIERS := ["low", "medium", "high"]
+const AMBIENT_SEASON_BY_MONTH := [
+	"winter", "winter", "spring", "spring", "summer", "summer",
+	"summer", "summer", "autumn", "autumn", "autumn", "winter",
+]
+const AMBIENT_SEASON_PRESETS := {
+	"spring": "dawn", "春": "dawn", "春季": "dawn",
+	"summer": "afternoon", "夏": "afternoon", "夏季": "afternoon",
+	"autumn": "dusk", "fall": "dusk", "秋": "dusk", "秋季": "dusk",
+	"winter": "night", "冬": "night", "冬季": "night",
+	"ne": "afternoon", "northeast": "afternoon", "东北": "afternoon", "东北季风": "afternoon",
+	"sw": "mist_rain", "southwest": "mist_rain", "西南": "mist_rain", "西南季风": "mist_rain",
+	"calm": "afternoon", "mid": "afternoon", "transition": "mist_rain", "转换期": "mist_rain",
+}
+
 signal hotspot_selected(id)
 signal confirmation_requested(id)
 signal option_chosen(id, option_id)
@@ -30,6 +47,19 @@ var _name_chip: PanelContainer
 var _marks_alpha: float = 1.0
 var _enter_left: float = 0.0
 
+var _ambient = null
+var _ambient_quality: String = "medium"
+var _ambient_preset: String = "afternoon"
+var _ambient_time: String = "afternoon"
+var _ambient_weather: String = "clear"
+var _ambient_sea_state: int = 0
+var _ambient_season: String = ""
+var _ambient_port_id: String = ""
+var _ambient_dist_id: String = ""
+var _ambient_seed: int = 20261224
+var _ambient_reduce_motion: bool = false
+var _ambient_reduce_flash: bool = false
+
 const _ENTER_SEC := 1.2
 
 var _brief_id: String = ""
@@ -48,6 +78,7 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
+	_ensure_ambient()
 	_build_brief_panel()
 	_built = true
 	resized.connect(_layout)
@@ -55,9 +86,28 @@ func _ready() -> void:
 	_layout()
 	show_idle()
 
-func setup(port_id: String, dist_id: String, bg_path: String, hotspots: Array, interactions_view) -> void:
+func setup(port_id: String, dist_id: String, bg_path: String, hotspots: Array, interactions_view, season = "", weather = "", preset = "", time_of_day = "") -> void:
+	var season_arg := ""
+	var weather_arg := ""
+	var preset_arg := ""
+	var time_arg := ""
+	var quality_arg := ""
+	if typeof(season) == TYPE_DICTIONARY:
+		var ctx: Dictionary = season
+		season_arg = str(ctx.get("season", ""))
+		weather_arg = str(ctx.get("weather", ""))
+		preset_arg = str(ctx.get("preset", ctx.get("ambient_preset", "")))
+		time_arg = str(ctx.get("time", ctx.get("time_of_day", "")))
+		quality_arg = str(ctx.get("quality", ""))
+	else:
+		season_arg = str(season) if season != null else ""
+		weather_arg = str(weather) if weather != null else ""
+		preset_arg = str(preset) if preset != null else ""
+		time_arg = str(time_of_day) if time_of_day != null else ""
 	_port_id = port_id
 	_dist_id = dist_id
+	if quality_arg != "":
+		set_ambient_quality(quality_arg)
 	_bg_path = bg_path
 	_hotspots = hotspots.duplicate(true)
 	if interactions_view is Dictionary:
@@ -80,6 +130,11 @@ func setup(port_id: String, dist_id: String, bg_path: String, hotspots: Array, i
 	_enter_left = _ENTER_SEC
 	_marks_alpha = 0.0
 	set_process(true)
+	if season_arg == "" and preset_arg == "":
+		var inferred := _infer_ambient_season(bg_path)
+		if inferred != "":
+			season_arg = inferred
+	_apply_ambient_context(port_id, dist_id, season_arg, weather_arg, preset_arg, time_arg)
 	if _built:
 		_layout()
 		show_idle()
@@ -179,6 +234,7 @@ func _layout() -> void:
 			_brief_panel.position = Vector2(16.0, 16.0 if on_top else size.y - panel_height - 16.0)
 			_brief_panel.size = Vector2(panel_width, panel_height)
 	_layout_marks()
+	_sync_ambient_size()
 	queue_redraw()
 
 
@@ -826,7 +882,339 @@ func _notification(what: int) -> void:
 		if _built:
 			_refresh_marks()
 
+func is_ambient_headless() -> bool:
+	return DisplayServer.get_name() == "headless" or OS.has_feature("headless") or AmbientLayerScript.is_headless_env()
+
+
+func has_ambient_layer() -> bool:
+	return _ambient != null and is_instance_valid(_ambient)
+
+
+func get_ambient_layer() -> Node2D:
+	if has_ambient_layer():
+		return _ambient as Node2D
+	return null
+
+
+func set_ambient_quality(tier: String) -> void:
+	var nq := AmbientLayerScript.canonical_quality(tier)
+	if nq == "":
+		return
+	_ambient_quality = nq
+	if has_ambient_layer():
+		_ambient.set_quality(_ambient_quality)
+
+
+func get_ambient_quality() -> String:
+	if has_ambient_layer():
+		var q := AmbientLayerScript.canonical_quality(str(_ambient.get_quality()))
+		if q != "":
+			_ambient_quality = q
+	return _ambient_quality
+
+
+func available_ambient_qualities() -> Array:
+	return AmbientLayerScript.available_qualities()
+
+
+func available_ambient_presets() -> Array:
+	return AmbientLayerScript.available_presets()
+
+
+func set_ambient_preset(preset: String) -> void:
+	if preset.strip_edges() == "":
+		_ambient_preset = ""
+		_refresh_ambient(false)
+		return
+	if not _apply_ambient_preset_state(preset):
+		return
+	_refresh_ambient(false)
+
+
+func get_ambient_preset() -> String:
+	return _ambient_preset
+
+
+func set_ambient_time_of_day(id: String) -> void:
+	if not _apply_ambient_time_state(id):
+		return
+	_refresh_ambient(false)
+
+
+func get_ambient_time_of_day() -> String:
+	return _ambient_time
+
+
+func set_ambient_weather(weather_id: String) -> void:
+	if not _apply_ambient_weather_state(weather_id):
+		return
+	_refresh_ambient(false)
+
+
+func get_ambient_weather() -> String:
+	return _ambient_weather
+
+
+func set_ambient_sea_state(state: Variant) -> void:
+	var tier := AmbientLayerScript.normalize_sea_state(state)
+	if tier < 0:
+		return
+	_ambient_sea_state = tier
+	_refresh_ambient(false)
+
+
+func get_ambient_sea_state() -> int:
+	return _ambient_sea_state
+
+
+func get_ambient_sea_state_name() -> String:
+	return str(AmbientLayerScript.SEA_STATES[clampi(_ambient_sea_state, 0, 4)])
+
+
+func set_ambient_season(season: String) -> void:
+	_ambient_season = season.strip_edges()
+	if _ambient_season == "":
+		_apply_ambient_preset_state("afternoon")
+	else:
+		_apply_ambient_season_state(_ambient_season)
+	_ambient_seed = _seed_for_ambient_context()
+	_refresh_ambient(true)
+
+
+func get_ambient_season() -> String:
+	return _ambient_season
+
+
+func set_ambient_port(port_id: String) -> void:
+	_ambient_port_id = port_id
+	_ambient_seed = _seed_for_ambient_context()
+	_refresh_ambient(true)
+
+
+func set_ambient_district(dist_id: String) -> void:
+	_ambient_dist_id = dist_id
+	_ambient_seed = _seed_for_ambient_context()
+	_refresh_ambient(true)
+
+
+func set_ambient_context(port_id: String, dist_id: String, season = "", weather = "", preset = "", time_of_day = "") -> void:
+	var season_arg := ""
+	var weather_arg := ""
+	var preset_arg := ""
+	var time_arg := ""
+	var quality_arg := ""
+	if typeof(season) == TYPE_DICTIONARY:
+		var ctx: Dictionary = season
+		season_arg = str(ctx.get("season", ""))
+		weather_arg = str(ctx.get("weather", ""))
+		preset_arg = str(ctx.get("preset", ctx.get("ambient_preset", "")))
+		time_arg = str(ctx.get("time", ctx.get("time_of_day", "")))
+		quality_arg = str(ctx.get("quality", ""))
+	else:
+		season_arg = str(season) if season != null else ""
+		weather_arg = str(weather) if weather != null else ""
+		preset_arg = str(preset) if preset != null else ""
+		time_arg = str(time_of_day) if time_of_day != null else ""
+	if quality_arg != "":
+		set_ambient_quality(quality_arg)
+	_apply_ambient_context(port_id, dist_id, season_arg, weather_arg, preset_arg, time_arg)
+
+
+func get_ambient_port() -> String:
+	return _ambient_port_id
+
+
+func get_ambient_district() -> String:
+	return _ambient_dist_id
+
+
+func refresh_ambient() -> void:
+	_refresh_ambient(true)
+
+
+func _infer_ambient_season(bg_path: String) -> String:
+	var lower := bg_path.to_lower()
+	for s in ["spring", "summer", "autumn", "winter"]:
+		if lower.contains("_" + s) or lower.contains("-" + s):
+			return s
+	var ml := Engine.get_main_loop()
+	if ml is SceneTree:
+		var cal := (ml as SceneTree).root.get_node_or_null("Calendar")
+		if cal != null:
+			var m := clampi(int(cal.get("month")), 1, 12)
+			return str(AMBIENT_SEASON_BY_MONTH[m - 1])
+	return ""
+
+
+func _apply_ambient_context(port_id: String, dist_id: String, season: String, weather: String, preset: String, time_id: String) -> void:
+	_ambient_port_id = port_id
+	_ambient_dist_id = dist_id
+	var season_clean := season.strip_edges()
+	if season_clean == "" and preset == "":
+		season_clean = _infer_ambient_season("")
+	_ambient_season = season_clean
+	_ambient_preset = "afternoon"
+	_ambient_time = "afternoon"
+	_ambient_weather = "clear"
+	_ambient_sea_state = 0
+	if _ambient_season != "":
+		_apply_ambient_season_state(_ambient_season)
+	if preset != "":
+		_apply_ambient_preset_state(preset)
+	if time_id != "":
+		_apply_ambient_time_state(time_id)
+	if weather != "":
+		_apply_ambient_weather_state(weather)
+	_ambient_seed = _seed_for_ambient_context()
+	_refresh_ambient(true)
+
+
+func _apply_ambient_season_state(season: String) -> bool:
+	var raw := season.strip_edges()
+	if raw == "":
+		return false
+	var key := raw.to_lower()
+	var pid := ""
+	if AMBIENT_SEASON_PRESETS.has(key):
+		pid = str(AMBIENT_SEASON_PRESETS[key])
+	elif AMBIENT_SEASON_PRESETS.has(raw):
+		pid = str(AMBIENT_SEASON_PRESETS[raw])
+	else:
+		pid = AmbientLayerScript.normalize_preset(raw)
+	if pid == "":
+		return false
+	return _apply_ambient_preset_state(pid)
+
+
+func _apply_ambient_preset_state(preset_id: String) -> bool:
+	var pid := AmbientLayerScript.normalize_preset(preset_id)
+	if pid == "":
+		return false
+	_ambient_preset = pid
+	var info: Dictionary = AmbientLayerScript.PRESETS.get(pid, {})
+	_ambient_time = str(info.get("time", "afternoon"))
+	_ambient_weather = str(info.get("weather", "clear"))
+	_ambient_sea_state = clampi(int(info.get("sea_state", 0)), 0, 4)
+	return true
+
+
+func _apply_ambient_time_state(time_id: String) -> bool:
+	var raw := time_id.strip_edges()
+	if raw == "":
+		return false
+	var nt := AmbientLayerScript.normalize_time(raw)
+	if nt == "":
+		var pid := AmbientLayerScript.normalize_preset(raw)
+		if pid == "mist_rain" or pid == "night":
+			return _apply_ambient_preset_state(pid)
+		return false
+	_ambient_time = nt
+	if _ambient_preset != "":
+		var p: Dictionary = AmbientLayerScript.PRESETS.get(_ambient_preset, {})
+		if str(p.get("time", "")) != nt:
+			_ambient_preset = ""
+	return true
+
+
+func _apply_ambient_weather_state(weather_id: String) -> bool:
+	var raw := weather_id.strip_edges()
+	if raw == "":
+		return false
+	var nw := AmbientLayerScript.normalize_weather(raw)
+	if nw == "":
+		var pid := AmbientLayerScript.normalize_preset(raw)
+		if pid == "mist_rain" or pid == "night":
+			return _apply_ambient_preset_state(pid)
+		return false
+	_ambient_weather = nw
+	if _ambient_preset != "":
+		var p: Dictionary = AmbientLayerScript.PRESETS.get(_ambient_preset, {})
+		if str(p.get("weather", "")) != nw:
+			_ambient_preset = ""
+	return true
+
+
+func _ambient_options() -> Dictionary:
+	var opts: Dictionary = {
+		"quality": _ambient_quality,
+		"preset": _ambient_preset,
+		"time": _ambient_time,
+		"weather": _ambient_weather,
+		"sea_state": _ambient_sea_state,
+		"reduce_motion": _ambient_reduce_motion,
+		"reduce_flash": _ambient_reduce_flash,
+		"seed": _ambient_seed,
+	}
+	if size.x > 0.0 and size.y > 0.0:
+		opts["size"] = size
+	return opts
+
+
+func _ensure_ambient() -> void:
+	if is_ambient_headless():
+		return
+	if has_ambient_layer():
+		return
+	_ambient = AmbientLayerScript.attach(self, _ambient_options())
+	if _ambient == null:
+		return
+	_ignore_ambient_mouse(_ambient)
+	if _ambient.get_parent() == self and get_child_count() > 0:
+		move_child(_ambient, 0)
+	_sync_ambient_size()
+
+
+func _refresh_ambient(rebuild_context: bool = false) -> void:
+	if is_ambient_headless():
+		return
+	if not has_ambient_layer():
+		_ensure_ambient()
+	if not has_ambient_layer():
+		return
+	if rebuild_context:
+		_ambient.configure(_ambient_options())
+	else:
+		_ambient.set_quality(_ambient_quality)
+		_ambient.set_preset(_ambient_preset)
+		if _ambient_preset == "":
+			_ambient.set_time_of_day(_ambient_time)
+			_ambient.set_weather(_ambient_weather)
+		_ambient.set_sea_state(_ambient_sea_state)
+	_ambient.set_reduce_motion(_ambient_reduce_motion)
+	_ambient.set_reduce_flash(_ambient_reduce_flash)
+	_ignore_ambient_mouse(_ambient)
+	_sync_ambient_size()
+
+
+func _sync_ambient_size() -> void:
+	if not has_ambient_layer():
+		return
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	_ambient.set_canvas_size(size)
+
+
+func _ignore_ambient_mouse(node: Node) -> void:
+	if node == null:
+		return
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_ignore_ambient_mouse(child)
+
+
+func _seed_for_ambient_context() -> int:
+	var key := "%s|%s|%s|%s" % [_ambient_port_id, _ambient_dist_id, _ambient_season, _ambient_weather]
+	var h := 17
+	for i in key.length():
+		h = (h * 31 + key.unicode_at(i)) % 99991
+	return 20261224 + absi(h)
+
+
 func _exit_tree() -> void:
+	if has_ambient_layer():
+		AmbientLayerScript.detach(self)
+	_ambient = null
 	_hotspots_by_id.clear()
 	_mark_points.clear()
 	_interactions_view.clear()

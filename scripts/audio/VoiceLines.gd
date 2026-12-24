@@ -130,6 +130,41 @@ static func play_text(host: Node, text: String) -> void:
 	_start(host, path)
 
 
+static func select_pu_shougeng_id(flags: Dictionary = {}) -> String:
+	for key in ["pu_betrayed", "sided_zhang", "quanzhou_standoff_zhang", "pu_hostile"]:
+		if bool(flags.get(key, false)):
+			return "pu_shougeng_01b"
+	return "pu_shougeng_01"
+
+
+static func play_id(host: Node, voice_id: String) -> bool:
+	stop()
+	if not _can_play(host):
+		return false
+	_ensure_catalog()
+	var path := _path_by_id(voice_id)
+	if path == "":
+		return false
+	_start(host, path)
+	return _host_id != 0
+
+
+static func play_for_npc(host: Node, npc_id: String, text: String, flags: Dictionary = {}) -> bool:
+	if str(npc_id) == "pu_shougeng":
+		if play_id(host, select_pu_shougeng_id(flags)):
+			return true
+	try_play_from_text(host, text)
+	return _host_id != 0
+
+
+static func _can_play(host: Node) -> bool:
+	if not Hooks.enabled:
+		return false
+	if host == null or not is_instance_valid(host) or not host.is_inside_tree():
+		return false
+	return _makes_players()
+
+
 static func play_sequence(host: Node, texts: PackedStringArray) -> void:
 	stop()
 	var q := PackedStringArray()

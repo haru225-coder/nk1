@@ -145,7 +145,7 @@ func trade_cost_factor() -> float:
 func interpreter_edge(port_id: String) -> float:
 	if not (port_id in FOREIGN_PORTS):
 		return 0.0
-	return 0.07 * level_of("tongshi") + 0.02 * GameState.treasure_duty_bonus("tongshi")
+	return 0.024 * level_of("tongshi") + 0.02 * GameState.treasure_duty_bonus("tongshi")
 
 
 ## 医人：断粮减员概率的倍率，越低越好
@@ -348,3 +348,7 @@ func held_back_at(port_id: String) -> int:
 		if c.get("port", "") == port_id and on_offer(c) and hired.has(c.get("role", "")):
 			n += 1
 	return n
+
+
+static func is_skip_years_exempt() -> bool:
+	return true
