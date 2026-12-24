@@ -765,6 +765,18 @@ REGISTRY = [
             "✗ `丙 段名唯一…新增重复…` / ✗ `丁 纯尾 append 单调…混入非判档 H2 行…` / ✗ `戊 段序非降幂：违例行对…` 逐条点名 + 自检 ✗ "
             "（S1..S7 掛点逐格点名、C3′ / C3″ 反向格咬不动即自检 ✗）/ "
             "读不到清册 ✗——首行后 `结果：N 项问题`，退 1"},
+    {"id": "qa_w2_save_v4_to_v5_probe", "tier": "lane", "when": "动 SaveLoad.gd、SaveMigrationV5.gd 或存档结构升级",
+     "kind": "godot", "file": "tools/qa_w2_save_v4_to_v5_probe.gd",
+     "args": ["--headless", "--path", ".", "-s", "res://tools/qa_w2_save_v4_to_v5_probe.gd"],
+     "judge": "（Wave 2A）存档 v4→v5 无损迁移探针：纯迁移深拷贝、v4 全字段零丢失、companions_v5 六键与幂等、职衔名额 2→5、SaveLoad 文件级读入回写再存",
+     "green": "`QA_W2_SAVE_V4_TO_V5 PASS cases=… fails=0`",
+     "red": "`QA_W2_SAVE_V4_TO_V5 FAIL` + 逐条 `✗`"},
+    {"id": "qa_w2_audio_stems_probe", "tier": "lane", "when": "动 AudioDirector.gd、MusicBed.gd 或 data/audio_music_map.json",
+     "kind": "godot", "file": "tools/qa_w2_audio_stems_probe.gd",
+     "args": ["--headless", "--path", ".", "-s", "res://tools/qa_w2_audio_stems_probe.gd"],
+     "judge": "（Wave 2A）动态音频强度层探针：4 战斗层 + 3 风暴层均 live 且在盘、双轨强度切层与清层、VO 闪避 / 暂停衰减 / 静音守卫无头安全",
+     "green": "`QA_W2_AUDIO_STEMS PASS cases=… fails=0`",
+     "red": "`QA_W2_AUDIO_STEMS FAIL` + 逐条 `✗`"},
 ]
 
 # w27-k4 CHECK FOLLOWS
@@ -844,18 +856,6 @@ CHECK = [
      "judge": "（lane treas1）data/treasures.json 骨架：22 件；id / name 唯一且不撞货名；七类；甲 3 / 乙 9 / 丙 8 / 丁 2；价 120–2600；shop 港在 ports、discovery 在 discoveries、event 只作形态；每件有 shop / discovery 途径；恰 7 售港、5 发现钩；effect fame / duty / appraise_only 域与职事在册；待鉴 6 件；era_note 全 GB2312、无明清物名、逐条不同且无 8 字窗重复",
      "green": "零节自检好样本须绿 + 17 格变异逐格红且点名 + 末行 `结果：全部通过`",
      "red": "`✗ …` 行点名（字段缺 / 重号 / 域越界 / 港或发现不存在 / 无来源 / 效果越域 / 非 GB2312 / 重句 / 后世物名 / 撞货名 / 待鉴数错）+ 末行 `结果：N 项问题`，退 1"},
-    {"id": "qa_w2_save_v4_to_v5_probe", "tier": "lane", "when": "动 SaveLoad.gd、SaveMigrationV5.gd 或存档结构升级",
-     "kind": "godot", "file": "tools/qa_w2_save_v4_to_v5_probe.gd",
-     "args": ["--headless", "--path", ".", "-s", "res://tools/qa_w2_save_v4_to_v5_probe.gd"],
-     "judge": "（Wave 2A）存档 v4→v5 无损迁移探针：纯迁移深拷贝、v4 全字段零丢失、companions_v5 六键与幂等、职衔名额 2→5、SaveLoad 文件级读入回写再存",
-     "green": "`QA_W2_SAVE_V4_TO_V5 PASS cases=… fails=0`",
-     "red": "`QA_W2_SAVE_V4_TO_V5 FAIL` + 逐条 `✗`"},
-    {"id": "qa_w2_audio_stems_probe", "tier": "lane", "when": "动 AudioDirector.gd、MusicBed.gd 或 data/audio_music_map.json",
-     "kind": "godot", "file": "tools/qa_w2_audio_stems_probe.gd",
-     "args": ["--headless", "--path", ".", "-s", "res://tools/qa_w2_audio_stems_probe.gd"],
-     "judge": "（Wave 2A）动态音频强度层探针：4 战斗层 + 3 风暴层均 live 且在盘、双轨强度切层与清层、VO 闪避 / 暂停衰减 / 静音守卫无头安全",
-     "green": "`QA_W2_AUDIO_STEMS PASS cases=… fails=0`",
-     "red": "`QA_W2_AUDIO_STEMS FAIL` + 逐条 `✗`"},
 
 ]
 
