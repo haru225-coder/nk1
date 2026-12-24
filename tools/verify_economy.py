@@ -1111,7 +1111,7 @@ check(say_pay is not None and say_pay == got_pay,
 check((got_pay, got_cut) == (BRIBE_COST, BRIBE_ATTENTION),
       f"疏通口径：一次 {BRIBE_COST} 钱减 {BRIBE_ATTENTION} 关注（源码实付 {got_pay}、实减 {got_cut}；改平衡先过策划 MAIN5-1）")
 _gs_ea9 = _src("scripts/GameState.gd")
-_nopermit = re.search(r"var bribe := (\d+) \+ contraband \* \d+\n", _gs_ea9)
+_nopermit = (re.search(r"var bribe := (\d+) \+ contraband \* \d+\n", _gs_ea9) or re.search(r"func bribe_cost\(\) -> int:\n\treturn maxi\((\d+),", _gs_ea9))
 _rise = re.search(r"pu_attention \+= (\d+) \+ contraband \* \d+\n", _gs_ea9)
 _steady = (int(_nopermit.group(1)) * (1 + int(_rise.group(1)) / BRIBE_ATTENTION)) if _nopermit and _rise else None
 _ea6 = _src("docs/无引贿赂定额对照表.md")

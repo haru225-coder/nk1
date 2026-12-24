@@ -39,7 +39,7 @@ const BATTLE_LABELS := {
 	"chihou": "斥候",
 	"chuanzhang": "船长",
 }
-const RANK_LABELS := ["白身", "纲首", "赐绯·提举", "最高"]
+const RANK_LABELS := ["白身", "纲首", "赐绯・提举", "最高"]
 const EFFECT_LABELS := {
 	"bargain_10pct": "牙行议价减一成",
 	"bargain_5pct": "限定货类让半成",
@@ -165,7 +165,7 @@ func recruited_ids() -> Array:
 	return _recruited_ids.duplicate()
 
 
-func title_rank() -> int:
+func current_title_rank() -> int:
 	_load_state()
 	return _rank
 
@@ -848,7 +848,7 @@ static func derive_port_passive(rec: Dictionary) -> String:
 		if typeof(rr) == TYPE_ARRAY:
 			for rg in rr:
 				regions.append(_port_label(str(rg)))
-		var seg2 := "兼领%s，%s品级 +%d（封顶三级）" % [role_text, "、".join(PackedStringArray(regions)), add]
+		var seg2 := "兼领%s，%s品级增 %d（封顶三级）" % [role_text, "、".join(PackedStringArray(regions)), add]
 		parts.append(seg2)
 	if not parts.is_empty():
 		return "；".join(PackedStringArray(parts))
@@ -882,7 +882,7 @@ static func derive_naval_passive(rec: Dictionary) -> String:
 		if add > 0:
 			if applicable:
 				var label := "押阵" if battle.has("yazhen") else "副位押阵"
-				parts.append("%s：武勇余量 +%d（封顶 1.5）" % [label, add])
+				parts.append("%s：武勇余量增 %d（封顶 1.5）" % [label, add])
 			else:
 				parts.append("不预接舷战位，押阵增量按 0 计")
 		if _is_steady_default(rec):
@@ -912,9 +912,9 @@ static func derive_naval_passive(rec: Dictionary) -> String:
 		var xianqu := tr.has("xianqu")
 		var allowance := 12 if xianqu else 8
 		if battle.has("yazhen"):
-			parts.append("押阵：接舷领阵，武勇余量 +%d（封顶 1.5）" % allowance)
+			parts.append("押阵：接舷领阵，武勇余量增 %d（封顶 1.5）" % allowance)
 		elif battle.has("chihou") or battle.has("chuanzhang"):
-			parts.append("副位押阵：武勇余量 +%d；战位%s" % [allowance, "、".join(PackedStringArray(slots))])
+			parts.append("副位押阵：武勇余量增 %d；战位%s" % [allowance, "、".join(PackedStringArray(slots))])
 		else:
 			parts.append("战位：" + "、".join(PackedStringArray(slots)))
 		if battle.has("shenu") and not _has_archer_note(rec):

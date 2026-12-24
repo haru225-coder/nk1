@@ -53,7 +53,7 @@ static func setup_yamen(main: Control, port_id: String) -> void:
 	var over := float(att) * ix > 50.0
 	var rise := 20 + c * 2
 	main._slip_title(departure, "出港账", "无引对照")
-	main._slip_note(departure, "无引塞钱 %d　查验后留意 +%d" % [bribe, rise], UiTheme.HONEY)
+	main._slip_note(departure, "无引塞钱 %d　查验后留意增 %d" % [bribe, rise], UiTheme.HONEY)
 	if over:
 		main._slip_note(departure, "留意 %d × 缉私 %.1f，已过五十。" % [att, ix], UiTheme.CINNABAR)
 		var money := maxi(0, int(GameState.money))
@@ -63,7 +63,7 @@ static func setup_yamen(main: Control, port_id: String) -> void:
 		main._slip_note(departure, "留意 %d × 缉私 %.1f，未过五十。" % [att, ix], UiTheme.TEXT_DIM)
 		main._slip_note(departure, "查验时塞钱 %d，拿不出便不放行。" % bribe, UiTheme.TEXT_DIM)
 	if c <= 0:
-		main._slip_note(departure, "无违禁：请引 %d，不贵过塞钱 %d，且免查扣。" % [maxi(0, duty), bribe], UiTheme.MOSS)
+		main._slip_note(departure, "无违禁时请引 %d，不贵过塞钱 %d，且免查扣。" % [maxi(0, duty), bribe], UiTheme.MOSS)
 	else:
 		main._slip_note(departure, "违禁 %d 件：货引只护正货，舱底查出照扣；无引更有全舱之险。" % c, UiTheme.CINNABAR)
 		main._slip_note(departure, "请引 %d；违禁另算，请引不抵舱底。" % maxi(0, duty), UiTheme.TEXT_DIM)
