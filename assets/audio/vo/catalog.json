@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "license_url": "https://huggingface.co/openbmb/VoxCPM2",
   "note": "人物台词配音由 VoxCPM2 生成。模型与权重为 Apache-2.0。生成音频已标明为模型合成。",
-  "clip_count": 240,
+  "clip_count": 241,
   "clips": [
     {
       "id": "chen_wenlong_01",
@@ -1111,6 +1111,14 @@
       "path": "res://assets/audio/vo/pu_shougeng_03.ogg"
     },
     {
+      "id": "pu_shougeng_01b",
+      "character_id": "pu_shougeng",
+      "character_name": "蒲寿庚",
+      "line_index": 1,
+      "text": "兴化陈瓒非不忠义，如民何？",
+      "path": "res://assets/audio/vo/pu_shougeng_01b.ogg"
+    },
+    {
       "id": "wen_tianxiang_01",
       "character_id": "wen_tianxiang",
       "character_name": "文天祥",
@@ -1932,11 +1940,5 @@
     "张少保要船。蒲提举说，泉州的船蒲家说了算。您站哪边？": "customs_official_03",
     "一门百指沦胥尽——父亲算上了我没有？": "chen_zhongzi_02"
   },
-  "unmatched": [
-    {
-      "character_id": "pu_shougeng",
-      "text": "兴化陈瓒非不忠义，如民何？",
-      "reason": "与已录台词不是同一句，未对接"
-    }
-  ]
+  "unmatched": []
 }
