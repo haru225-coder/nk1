@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """文案洁净度检查：AI 腔禁用词 / 时代错置词 / 同文件完全重复长整句。
 
-依据：/workspace/oc/major-upgrade-design/HANA_DETAILS.md §1.4 禁用词表与 §4.1 验收口。
+依据：HANA_DETAILS.md §1.4 禁用词表与 §4.1 验收口。
 扫描范围：data/*.json 的全部字符串值（禁用词）；其中剧情/说明类文本字段做整句重复比对。
 
 用法：

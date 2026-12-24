@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "license_url": "https://huggingface.co/openbmb/VoxCPM2",
   "note": "人物台词配音由 VoxCPM2 生成。模型与权重为 Apache-2.0。生成音频已标明为模型合成。",
-  "clip_count": 241,
+  "clip_count": 262,
   "clips": [
     {
       "id": "chen_wenlong_01",
@@ -1933,12 +1933,181 @@
       "line_index": 3,
       "text": "天日昭昭，天日昭昭。",
       "path": "res://assets/audio/vo/yue_fei_03.ogg"
+    },
+    {
+      "id": "cs_narr_opening_debt",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 1,
+      "text": "债是真的。",
+      "path": "res://assets/audio/vo/cs_narr_opening_debt.ogg"
+    },
+    {
+      "id": "cs_chen_wenlong_zhongsu_poem",
+      "character_id": "chen_wenlong",
+      "character_name": "陈子龙",
+      "line_index": 4,
+      "text": "一门百指沦胥尽，\n唯有丹衷天地知。",
+      "path": "res://assets/audio/vo/cs_chen_wenlong_zhongsu_poem.ogg"
+    },
+    {
+      "id": "cs_narr_zhongsu_temple",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 2,
+      "text": "官船拜尚书，民船拜妈祖。",
+      "path": "res://assets/audio/vo/cs_narr_zhongsu_temple.ogg"
+    },
+    {
+      "id": "cs_narr_weigui_letter",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 3,
+      "text": "福州的信送到城下时，城里本就没有那个人。",
+      "path": "res://assets/audio/vo/cs_narr_weigui_letter.ogg"
+    },
+    {
+      "id": "cs_narr_weigui_no_god",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 4,
+      "text": "这个世界少了一位海神。也没有多出几条回来的船。",
+      "path": "res://assets/audio/vo/cs_narr_weigui_no_god.ogg"
+    },
+    {
+      "id": "cs_narr_seaghost_cable",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 5,
+      "text": "你砍断了自己的缆。",
+      "path": "res://assets/audio/vo/cs_narr_seaghost_cable.ogg"
+    },
+    {
+      "id": "cs_narr_seaghost_helm",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 6,
+      "text": "你在雾里把舵压到底。",
+      "path": "res://assets/audio/vo/cs_narr_seaghost_helm.ogg"
+    },
+    {
+      "id": "cs_narr_seaghost_fireship",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 7,
+      "text": "火船顺风来的时候，你没躲开。",
+      "path": "res://assets/audio/vo/cs_narr_seaghost_fireship.ogg"
+    },
+    {
+      "id": "cs_narr_less_god_more_ships",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 8,
+      "text": "世上少了一尊水部尚书，海上多了几条归船。",
+      "path": "res://assets/audio/vo/cs_narr_less_god_more_ships.ogg"
+    },
+    {
+      "id": "cs_narr_gangshou_still_here",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 9,
+      "text": "当年站错队的，名字已经不在册上了。你还在。",
+      "path": "res://assets/audio/vo/cs_narr_gangshou_still_here.ogg"
+    },
+    {
+      "id": "cs_narr_gangshou_never_heard",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 10,
+      "text": "他说没听过。",
+      "path": "res://assets/audio/vo/cs_narr_gangshou_never_heard.ogg"
+    },
+    {
+      "id": "cs_chen_mother_go_south",
+      "character_id": "chen_mother",
+      "character_name": "陈母",
+      "line_index": 4,
+      "text": "子龙，往南走吧。",
+      "path": "res://assets/audio/vo/cs_chen_mother_go_south.ogg"
+    },
+    {
+      "id": "cs_narr_sea_letter_channel",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 11,
+      "text": "往来的海船，却已认得这条水道。",
+      "path": "res://assets/audio/vo/cs_narr_sea_letter_channel.ogg"
+    },
+    {
+      "id": "cs_narr_ledger_only_manifest",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 12,
+      "text": "自此往来各港，只认货单，不叙私交。",
+      "path": "res://assets/audio/vo/cs_narr_ledger_only_manifest.ogg"
+    },
+    {
+      "id": "cs_narr_history_hidden_cove",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 13,
+      "text": "只在自己的边记里，留了一处能避开闲眼的湾。",
+      "path": "res://assets/audio/vo/cs_narr_history_hidden_cove.ogg"
+    },
+    {
+      "id": "cs_narr_south_sea_begin",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 14,
+      "text": "南海很大，这一纲只是开头。",
+      "path": "res://assets/audio/vo/cs_narr_south_sea_begin.ogg"
+    },
+    {
+      "id": "cs_narr_yashan_south_route",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 15,
+      "text": "往南还有航路。",
+      "path": "res://assets/audio/vo/cs_narr_yashan_south_route.ogg"
+    },
+    {
+      "id": "cs_narr_yashan_north_flag",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 16,
+      "text": "往北，只剩别人的旗。",
+      "path": "res://assets/audio/vo/cs_narr_yashan_north_flag.ogg"
+    },
+    {
+      "id": "cs_narr_pu_reg_open",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 17,
+      "text": "海路还通。",
+      "path": "res://assets/audio/vo/cs_narr_pu_reg_open.ogg"
+    },
+    {
+      "id": "cs_narr_pu_reg_ask_pu",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 18,
+      "text": "每过一道关，都要先问过蒲家。",
+      "path": "res://assets/audio/vo/cs_narr_pu_reg_ask_pu.ogg"
+    },
+    {
+      "id": "cs_narr_chengli_writeoff",
+      "character_id": "cutscene_narrator",
+      "character_name": "过场旁白",
+      "line_index": 19,
+      "text": "开春，涵江船家在泉州对账，说玉湖陈家那笔船钱，销了吧。",
+      "path": "res://assets/audio/vo/cs_narr_chengli_writeoff.ogg"
     }
   ],
   "aliases": {
     "要多少、走哪条水、几时回——这三句先说清，钱就是你的。": "chen_zan_01",
     "张少保要船。蒲提举说，泉州的船蒲家说了算。您站哪边？": "customs_official_03",
-    "一门百指沦胥尽——父亲算上了我没有？": "chen_zhongzi_02"
+    "一门百指沦胥尽——父亲算上了我没有？": "chen_zhongzi_02",
+    "一门百指沦胥尽，唯有丹衷天地知。": "cs_chen_wenlong_zhongsu_poem"
   },
   "unmatched": []
 }

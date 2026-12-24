@@ -14,24 +14,31 @@
     "bgm_tavern": "res://assets/audio/music/bgm_tavern.ogg",
     "bgm_story": "res://assets/audio/music/bgm_story.ogg",
     "bgm_yashan": "res://assets/audio/music/bgm_yashan.ogg",
-    "bgm_ending": "res://assets/audio/music/bgm_ending.ogg"
+    "bgm_ending": "res://assets/audio/music/bgm_ending.ogg",
+    "bgm_xinghua": "res://assets/audio/music/bgm_xinghua.ogg",
+    "bgm_xinghua_harbor": "res://assets/audio/music/bgm_xinghua_harbor.ogg",
+    "bgm_fuzhou": "res://assets/audio/music/bgm_fuzhou.ogg",
+    "bgm_zhangzhou": "res://assets/audio/music/bgm_zhangzhou.ogg",
+    "bgm_wenzhou": "res://assets/audio/music/bgm_wenzhou.ogg",
+    "bgm_penghu": "res://assets/audio/music/bgm_penghu.ogg",
+    "bgm_mingzhou": "res://assets/audio/music/bgm_mingzhou.ogg"
   },
   "ports": {
     "xinghua": {
       "name": "兴化",
-      "playback_track": "bgm_minzhe",
-      "playback_path": "res://assets/audio/music/bgm_minzhe.ogg",
-      "status": "shared-fallback",
-      "planned_bespoke_track": "bgm_xinghua",
-      "planned_bespoke_path": "res://assets/audio/music/bgm_xinghua.ogg"
+      "playback_track": "bgm_xinghua",
+      "playback_path": "res://assets/audio/music/bgm_xinghua.ogg",
+      "status": "dedicated",
+      "planned_bespoke_track": null,
+      "planned_bespoke_path": null
     },
     "xinghua_harbor": {
       "name": "兴化海口",
-      "playback_track": "bgm_minzhe",
-      "playback_path": "res://assets/audio/music/bgm_minzhe.ogg",
-      "status": "shared-fallback",
-      "planned_bespoke_track": "bgm_xinghua_harbor",
-      "planned_bespoke_path": "res://assets/audio/music/bgm_xinghua_harbor.ogg"
+      "playback_track": "bgm_xinghua_harbor",
+      "playback_path": "res://assets/audio/music/bgm_xinghua_harbor.ogg",
+      "status": "dedicated",
+      "planned_bespoke_track": null,
+      "planned_bespoke_path": null
     },
     "quanzhou": {
       "name": "泉州",
@@ -43,35 +50,35 @@
     },
     "fuzhou": {
       "name": "福州",
-      "playback_track": "bgm_minzhe",
-      "playback_path": "res://assets/audio/music/bgm_minzhe.ogg",
-      "status": "shared-fallback",
-      "planned_bespoke_track": "bgm_fuzhou",
-      "planned_bespoke_path": "res://assets/audio/music/bgm_fuzhou.ogg"
+      "playback_track": "bgm_fuzhou",
+      "playback_path": "res://assets/audio/music/bgm_fuzhou.ogg",
+      "status": "dedicated",
+      "planned_bespoke_track": null,
+      "planned_bespoke_path": null
     },
     "zhangzhou": {
       "name": "漳州",
-      "playback_track": "bgm_minzhe",
-      "playback_path": "res://assets/audio/music/bgm_minzhe.ogg",
-      "status": "shared-fallback",
-      "planned_bespoke_track": "bgm_zhangzhou",
-      "planned_bespoke_path": "res://assets/audio/music/bgm_zhangzhou.ogg"
+      "playback_track": "bgm_zhangzhou",
+      "playback_path": "res://assets/audio/music/bgm_zhangzhou.ogg",
+      "status": "dedicated",
+      "planned_bespoke_track": null,
+      "planned_bespoke_path": null
     },
     "wenzhou": {
       "name": "温州",
-      "playback_track": "bgm_minzhe",
-      "playback_path": "res://assets/audio/music/bgm_minzhe.ogg",
-      "status": "shared-fallback",
-      "planned_bespoke_track": "bgm_wenzhou",
-      "planned_bespoke_path": "res://assets/audio/music/bgm_wenzhou.ogg"
+      "playback_track": "bgm_wenzhou",
+      "playback_path": "res://assets/audio/music/bgm_wenzhou.ogg",
+      "status": "dedicated",
+      "planned_bespoke_track": null,
+      "planned_bespoke_path": null
     },
     "penghu": {
       "name": "澎湖",
-      "playback_track": "bgm_minzhe",
-      "playback_path": "res://assets/audio/music/bgm_minzhe.ogg",
-      "status": "shared-fallback",
-      "planned_bespoke_track": "bgm_penghu",
-      "planned_bespoke_path": "res://assets/audio/music/bgm_penghu.ogg"
+      "playback_track": "bgm_penghu",
+      "playback_path": "res://assets/audio/music/bgm_penghu.ogg",
+      "status": "dedicated",
+      "planned_bespoke_track": null,
+      "planned_bespoke_path": null
     },
     "ryukyu": {
       "name": "南岛海道北口",
@@ -83,11 +90,11 @@
     },
     "mingzhou": {
       "name": "明州",
-      "playback_track": "bgm_minzhe",
-      "playback_path": "res://assets/audio/music/bgm_minzhe.ogg",
-      "status": "shared-fallback",
-      "planned_bespoke_track": "bgm_mingzhou",
-      "planned_bespoke_path": "res://assets/audio/music/bgm_mingzhou.ogg"
+      "playback_track": "bgm_mingzhou",
+      "playback_path": "res://assets/audio/music/bgm_mingzhou.ogg",
+      "status": "dedicated",
+      "planned_bespoke_track": null,
+      "planned_bespoke_path": null
     },
     "jeju": {
       "name": "耽罗",
@@ -134,30 +141,30 @@
     "base": {
       "intensity_min": 0.0,
       "intensity_max": 0.25,
-      "live_path": null,
+      "live_path": "res://assets/audio/music/stems/combat_base.ogg",
       "planned_path": "res://assets/audio/music/stems/combat_base.ogg",
-      "status": "planned"
+      "status": "live"
     },
     "skirmish": {
       "intensity_min": 0.25,
       "intensity_max": 0.5,
-      "live_path": null,
+      "live_path": "res://assets/audio/music/stems/combat_skirmish.ogg",
       "planned_path": "res://assets/audio/music/stems/combat_skirmish.ogg",
-      "status": "planned"
+      "status": "live"
     },
     "broadside": {
       "intensity_min": 0.5,
       "intensity_max": 0.8,
-      "live_path": null,
+      "live_path": "res://assets/audio/music/stems/combat_broadside.ogg",
       "planned_path": "res://assets/audio/music/stems/combat_broadside.ogg",
-      "status": "planned"
+      "status": "live"
     },
     "yashan_climax": {
       "intensity_min": 0.8,
       "intensity_max": 1.0,
-      "live_path": null,
+      "live_path": "res://assets/audio/music/stems/combat_yashan_climax.ogg",
       "planned_path": "res://assets/audio/music/stems/combat_yashan_climax.ogg",
-      "status": "planned"
+      "status": "live"
     }
   },
   "storm_layers": {
@@ -171,16 +178,16 @@
     "squall": {
       "intensity_min": 0.33,
       "intensity_max": 0.66,
-      "live_path": "res://assets/audio/amb_rain.ogg",
+      "live_path": "res://assets/audio/music/stems/storm_squall.ogg",
       "planned_path": "res://assets/audio/music/stems/storm_squall.ogg",
       "status": "live"
     },
     "typhoon": {
       "intensity_min": 0.66,
       "intensity_max": 1.0,
-      "live_path": null,
+      "live_path": "res://assets/audio/music/stems/storm_typhoon.ogg",
       "planned_path": "res://assets/audio/music/stems/storm_typhoon.ogg",
-      "status": "planned"
+      "status": "live"
     }
   },
   "ambient_zones": {
