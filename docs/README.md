@@ -45,6 +45,22 @@
 - [坐地关系_P2设计_2026-09-05.md](坐地关系_P2设计_2026-09-05.md)：坐地关系 P2（P2-0 已落地，其余纸面；行号钉旧提交）
 - [终局系统化_2026-09-04.md](终局系统化_2026-09-04.md)：终局拆成系统与事件，不做线性幕串
 - [districts.md](districts.md)：城中各处数据契约（data/districts.json）、交互类型与存档、给别的港补城区时只加 JSON 和图
+- [scenes/INDEX.md](scenes/INDEX.md)：场景稿目录
+- [scenes/27-qz_spice-香料牙巷.md](scenes/27-qz_spice-香料牙巷.md)：场景稿 27，泉州香料牙巷
+- [scenes/28-xh_market-城南坊市.md](scenes/28-xh_market-城南坊市.md)：场景稿 28，兴化城南坊市
+- [scenes/29-gz_haishan-海山楼.md](scenes/29-gz_haishan-海山楼.md)：场景稿 29，广州海山楼
+- [scenes/30-gz_dan-珠江蛋排.md](scenes/30-gz_dan-珠江蛋排.md)：场景稿 30，广州珠江蛋排
+- [scenes/31-qz_shunji-顺济宫.md](scenes/31-qz_shunji-顺济宫.md)：场景稿 31，泉州顺济宫
+- [scenes/32-hk_hako-箱崎宫.md](scenes/32-hk_hako-箱崎宫.md)：场景稿 32，博多箱崎宫
+- [scenes/34-wz_shop-漆器铺.md](scenes/34-wz_shop-漆器铺.md)：场景稿 34，温州漆器铺
+- [scenes/37-xh_meizhou-湄洲渡.md](scenes/37-xh_meizhou-湄洲渡.md)：场景稿 37，兴化湄洲渡
+- [scenes/38-xh_yuhu-玉湖坊门.md](scenes/38-xh_yuhu-玉湖坊门.md)：场景稿 38，兴化玉湖坊门
+- [scenes/40-hk_joten-承天寺.md](scenes/40-hk_joten-承天寺.md)：场景稿 40，博多承天寺
+- [scenes/67-xh_smith-铁作.md](scenes/67-xh_smith-铁作.md)：场景稿 67，兴化铁作
+- [scenes/68-xh_chenghuang-城隍庙.md](scenes/68-xh_chenghuang-城隍庙.md)：场景稿 68，兴化城隍庙
+- [scenes/69-wz_tafang-江边塌房.md](scenes/69-wz_tafang-江边塌房.md)：场景稿 69，温州江边塌房
+- [scenes/70-wz_mochi-河边小卖.md](scenes/70-wz_mochi-河边小卖.md)：场景稿 70，温州河边小卖
+- [scenes/71-qz_houzhu-后渚码头.md](scenes/71-qz_houzhu-后渚码头.md)：场景稿 71，泉州后渚码头
 - [balance_w57.md](balance_w57.md)：按货市场深浅（lane bal2，goods.json depth_mul 二十九货逐条史由、改前改后 simulate_run 对照、砂金/宋钱期望）
 - [npc_cast.md](npc_cast.md)：城中七条常客 NPC 链（身份、旧事、到访顺序、分支收益、flags），与 `data/npcs.json`、`data/districts.json` 对照
 - [节令需求与季节行情.md](节令需求与季节行情.md)：Economy 季节需求（节令）行情层——月×货倍数表、price_at_rate 乘 seasonal_mul、Song-era 节令依据
