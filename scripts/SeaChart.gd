@@ -14,6 +14,7 @@ const _Landing := preload("res://scripts/combat/LandingRaid.gd")
 const _Notes := preload("res://scripts/ui/CombatNotes.gd")
 ## lane w54-audio：音效挂点表（启程 / 风涛 / 浅滩 / 靠港钟 / 海上沉没各一行挂点；开关 sfx_cues）
 const _SFX := preload("res://scripts/audio/SfxCues.gd")
+const _SeaState := preload("res://scripts/combat/SeaState.gd")
 
 var origin_port: String = ""
 var selected_port: String = ""
@@ -442,6 +443,8 @@ func _sync_map() -> void:
 	map.set_sealed(HeadingDraft.sealed_ids())
 	if selected_port == "":
 		map.clear_route()
+		if map.has_method("clear_route_preview"):
+			map.clear_route_preview()
 	else:
 		var plan := Voyage.plan(origin_port, selected_port, course_order)
 		var wf := float(plan.get("wind_factor", 1.0))
@@ -449,8 +452,113 @@ func _sync_map() -> void:
 		if not plan.get("wind_changes", false):
 			col = MapView.COL_ROUTE_FAIR if wf >= 1.15 else (MapView.COL_ROUTE_FOUL if wf <= 0.75 else MapView.COL_ROUTE_MIXED)
 		map.set_route(origin_port, selected_port, col, Voyage.is_known_route(origin_port, selected_port))
+		if map.has_method("set_route_preview"):
+			if sailing:
+				map.clear_route_preview()
+			else:
+				map.set_route_preview(_map_preview_lines(plan))
 	if compass:
 		compass.queue_redraw()
+
+
+func _map_preview_lines(plan: Dictionary) -> Array:
+	var lines: Array = []
+	var used := int(Fleet.used_capacity())
+	var cap := int(Fleet.total_capacity())
+	var free_cap := maxi(0, cap - used)
+	var per_day := maxi(0, int(Fleet.daily_supply_use()))
+	var need := per_day * 7
+	var supply_days := maxi(0, int(Fleet.supply_days()))
+	lines.append("载重　舱位 %d / %d 料　空 %d 料" % [used, cap, free_cap])
+	lines.append("水粮　足 %d 日　七日需各 %d　只计自家水手" % [supply_days, need])
+	var total_cost := 0.0
+	var total_rev := 0
+	var cargo_n := 0
+	var market_open := true
+	if Economy.has_method("is_market_open"):
+		var om = Economy.call("is_market_open", selected_port)
+		if om is bool:
+			market_open = om
+	var cargo_map = Fleet.cargo
+	if cargo_map is Dictionary:
+		for raw_id in cargo_map.keys():
+			var gid := str(raw_id)
+			var qty := int(Fleet.cargo_qty(gid))
+			if qty <= 0:
+				continue
+			cargo_n += 1
+			if Fleet.has_method("cargo_cost_of"):
+				var cf = Fleet.call("cargo_cost_of", gid, qty)
+				if (cf is int or cf is float) and not is_nan(float(cf)) and not is_inf(float(cf)):
+					total_cost += maxf(0.0, float(cf))
+			if Economy.has_method("estimate_sell_revenue"):
+				var rv = Economy.call("estimate_sell_revenue", selected_port, gid, qty)
+				if (rv is int or rv is float) and not is_nan(float(rv)) and not is_inf(float(rv)):
+					total_rev += int(round(float(rv)))
+	if not market_open:
+		lines.append("利钱　牙行闭门　货暂难售")
+	elif cargo_n <= 0:
+		lines.append("利钱　舱空　无货可售")
+	else:
+		var cost_int := int(round(total_cost))
+		var profit := total_rev - cost_int
+		var hold := clampi(int(plan.get("hold_tenths", 10)), 0, 10)
+		var spoil_cut := false
+		if Voyage.has_method("dampest_aboard") and Voyage.has_method("spoil_hold_chance"):
+			var damp = Voyage.call("dampest_aboard")
+			if damp is Dictionary and not damp.is_empty():
+				var rate_v = damp.get("rate", 0.0)
+				var qty_v = damp.get("qty", 0)
+				var safe_v = plan.get("safe_days", 0)
+				if (rate_v is int or rate_v is float) and (qty_v is int or qty_v is float) and (safe_v is int or safe_v is float):
+					var sp_v = Voyage.call("spoil_hold_chance", float(rate_v), int(qty_v), int(safe_v))
+					if (sp_v is int or sp_v is float) and float(sp_v) < 1.0 - 1e-9:
+						spoil_cut = true
+		var has_risk := hold < 10 or spoil_cut
+		var low := mini(-cost_int, profit) if has_risk else profit
+		if has_risk:
+			lines.append("利钱估　本钱 %d　卖估 %d　%s至%s" % [cost_int, total_rev, _profit_phrase(low), _profit_phrase(profit)])
+		else:
+			lines.append("利钱估　本钱 %d　卖估 %d　%s" % [cost_int, total_rev, _profit_phrase(profit)])
+		if hold < 10:
+			lines.append("风浪险　保货 %d/10　失手则本钱难回" % hold)
+		elif spoil_cut:
+			lines.append("风浪险　舱中会潮　久航有损")
+	var wd := str(plan.get("wind_desc", ""))
+	var wf := float(plan.get("wind_factor", 1.0))
+	if is_nan(wf) or is_inf(wf):
+		wf = 1.0
+	var wf_tenths := clampi(int(round(wf * 10.0)), 0, 20)
+	var expected := maxi(0, int(plan.get("expected_days", plan.get("days", 0))))
+	var storm_n := 0
+	if Voyage.has_method("event_weights") and Calendar.has_method("get_monsoon_strength"):
+		var ms = Calendar.call("get_monsoon_strength")
+		if ms is int or ms is float:
+			var wv = Voyage.call("event_weights", course_order, float(ms), true)
+			if wv is Dictionary:
+				var sw = wv.get("storm", 0.0)
+				if (sw is int or sw is float) and not is_nan(float(sw)) and not is_inf(float(sw)):
+					storm_n = maxi(0, int(round(float(expected) * maxf(0.0, float(sw)))))
+	var hold_line := clampi(int(plan.get("hold_tenths", 10)), 0, 10)
+	lines.append("风浪　%s　风势 %d 成　风涛约 %d 回　保货 %d/10" % [
+		wd if wd != "" else "未定", wf_tenths, storm_n, hold_line,
+	])
+	var now_line := _sea_state_now_line()
+	if now_line != "":
+		lines.append(now_line)
+	var bribe := _bribe_preview_amount()
+	var att := maxi(0, int(GameState.pu_attention))
+	var c := 0
+	if GameState.has_method("contraband_units"):
+		var cv = GameState.call("contraband_units")
+		if (cv is int or cv is float) and not is_nan(float(cv)) and not is_inf(float(cv)):
+			c = maxi(0, int(cv))
+	var ix := _inspection_preview_factor(origin_port)
+	if float(att) * ix > 50.0:
+		lines.append("市舶　留意过五十　全舱充公　塞钱不收")
+	else:
+		lines.append("市舶　无引塞钱 %d　留意 +%d" % [bribe, 20 + c * 2])
+	return lines
 
 
 ## 图上点港：与航向牌同一套规则——只有这一手风放出的向才能选；港已封的只给「港已封」（待拍板 20b）
@@ -1211,6 +1319,224 @@ func _course_detail_text(gold: String) -> String:
 			t += _ink(UiTheme.CINNABAR, "水粮 %d 日　遇事约 %d 日　半途必尽" % [supply_have, supply_mean]) + "\n"
 		else:
 			t += _ink(UiTheme.HONEY, "水粮够遇事约 %d　八成 %d　或断粮" % [supply_mean, supply_safe]) + "\n"
+	t += _supply_preview_text()
+	t += _profit_preview_text(plan)
+	t += _wind_sea_preview_text(plan)
+	return t
+
+
+func _bribe_preview_amount() -> int:
+	if GameState.has_method("bribe_cost"):
+		var v = GameState.call("bribe_cost")
+		if (v is int or v is float) and not is_nan(float(v)) and not is_inf(float(v)):
+			return maxi(0, int(round(float(v))))
+	var duty := 0.0
+	if GameState.has_method("customs_duty"):
+		var d = GameState.call("customs_duty")
+		if (d is int or d is float) and not is_nan(float(d)) and not is_inf(float(d)):
+			duty = float(d)
+	var contraband := 0
+	if GameState.has_method("contraband_units"):
+		var c = GameState.call("contraband_units")
+		if (c is int or c is float) and not is_nan(float(c)) and not is_inf(float(c)):
+			contraband = maxi(0, int(c))
+	return maxi(50, int(round(duty))) + contraband * 40
+
+
+func _inspection_preview_factor(port_id: String) -> float:
+	if Economy.has_method("inspection_factor"):
+		var v = Economy.call("inspection_factor", port_id)
+		if (v is int or v is float) and not is_nan(float(v)) and not is_inf(float(v)):
+			return maxf(0.0, float(v))
+	return 1.0
+
+
+func _supply_preview_text() -> String:
+	var used := int(Fleet.used_capacity())
+	var cap := int(Fleet.total_capacity())
+	var free_cap := maxi(0, cap - used)
+	var crew := maxi(0, int(Fleet.total_crew()))
+	var per_day := maxi(0, int(Fleet.daily_supply_use()))
+	var need := per_day * 7
+	var water := maxi(0, int(Fleet.water))
+	var food := maxi(0, int(Fleet.food))
+	var t := ""
+	t += _ink(UiTheme.TEXT_DIM, "载重　舱位 %d / %d 料　空 %d 料" % [used, cap, free_cap]) + "\n"
+	t += _ink(UiTheme.TEXT_DIM, "水粮　水 %d　粮 %d　足 %d 日　日耗各 %d" % [
+		water, food, maxi(0, int(Fleet.supply_days())), per_day,
+	]) + "\n"
+	t += _ink(UiTheme.MOSS if water >= need and food >= need else UiTheme.HONEY,
+		"远航七日　自家水手 %d 人　需水 %d　粮 %d" % [crew, need, need]) + "\n"
+	t += _ink(UiTheme.TEXT_DIM, "七日水粮只计自家水手；族船、搭客各自带粮。") + "\n"
+	return t
+
+
+func _profit_preview_text(plan: Dictionary) -> String:
+	var open_market := true
+	if Economy.has_method("is_market_open"):
+		var om = Economy.call("is_market_open", selected_port)
+		if om is bool:
+			open_market = om
+	if not open_market:
+		return _ink(UiTheme.HONEY, "到港利钱　牙行闭门，货暂难售。") + "\n"
+	var total_cost := 0.0
+	var total_rev := 0
+	var cargo_rows: Array = []
+	var cargo_map = Fleet.cargo
+	if cargo_map is Dictionary:
+		for raw_id in cargo_map.keys():
+			var gid := str(raw_id)
+			var qty := int(Fleet.cargo_qty(gid))
+			if qty <= 0:
+				continue
+			var cost_f := 0.0
+			if Fleet.has_method("cargo_cost_of"):
+				var cf = Fleet.call("cargo_cost_of", gid, qty)
+				if (cf is int or cf is float) and not is_nan(float(cf)) and not is_inf(float(cf)):
+					cost_f = maxf(0.0, float(cf))
+			var rev := 0
+			if Economy.has_method("estimate_sell_revenue"):
+				var rv = Economy.call("estimate_sell_revenue", selected_port, gid, qty)
+				if (rv is int or rv is float) and not is_nan(float(rv)) and not is_inf(float(rv)):
+					rev = int(round(float(rv)))
+			total_cost += cost_f
+			total_rev += rev
+			var gname := gid
+			if GameManager.has_method("get_good_name"):
+				gname = str(GameManager.call("get_good_name", gid))
+			cargo_rows.append({"name": gname, "qty": qty, "rev": rev, "cost": int(round(cost_f))})
+	if cargo_rows.is_empty():
+		return _ink(UiTheme.TEXT_DIM, "到港利钱　舱空，无货可售。") + "\n"
+	var cost_int := int(round(total_cost))
+	var profit := total_rev - cost_int
+	var hold := clampi(int(plan.get("hold_tenths", 10)), 0, 10)
+	var spoil_cut := false
+	if Voyage.has_method("dampest_aboard") and Voyage.has_method("good_perish_rate") and Voyage.has_method("spoil_hold_chance"):
+		var damp = Voyage.call("dampest_aboard")
+		if damp is Dictionary and not damp.is_empty():
+			var rate_v = damp.get("rate", 0.0)
+			var qty_v = damp.get("qty", 0)
+			var safe_v = plan.get("safe_days", 0)
+			if (rate_v is int or rate_v is float) and (qty_v is int or qty_v is float) and (safe_v is int or safe_v is float):
+				var sp_v = Voyage.call("spoil_hold_chance", float(rate_v), int(qty_v), int(safe_v))
+				if (sp_v is int or sp_v is float) and float(sp_v) < 1.0 - 1e-9:
+					spoil_cut = true
+	var high := profit
+	var has_risk := hold < 10 or spoil_cut
+	var low: int = mini(-cost_int, high) if has_risk else high
+	var range_text: String = "%s 至 %s" % [_profit_phrase(low), _profit_phrase(high)] if has_risk else _profit_phrase(high)
+	var color := UiTheme.MOSS if profit >= 0 else UiTheme.CINNABAR
+	var t := _ink(color, "到港利钱估　本钱 %d　卖估 %d　%s" % [cost_int, total_rev, range_text]) + "\n"
+	if cargo_rows.size() == 1:
+		var one: Dictionary = cargo_rows[0]
+		var one_profit := int(one["rev"]) - int(one["cost"])
+		t += _ink(UiTheme.TEXT_DIM, "舱货　%s %d 件　本钱 %d　卖估 %d　%s" % [
+			str(one["name"]), int(one["qty"]), int(one["cost"]), int(one["rev"]), _profit_phrase(one_profit),
+		]) + "\n"
+	elif cargo_rows.size() > 1:
+		var shown := cargo_rows.slice(0, 2)
+		var parts: Array = []
+		for one_raw in shown:
+			var one: Dictionary = one_raw
+			var one_profit := int(one["rev"]) - int(one["cost"])
+			parts.append("%s %d 件 %s" % [str(one["name"]), int(one["qty"]), _profit_phrase(one_profit)])
+		t += _ink(UiTheme.TEXT_DIM, "舱货　%s%s" % [
+			"　".join(parts), "　另 %d 味" % (cargo_rows.size() - 2) if cargo_rows.size() > 2 else "",
+		]) + "\n"
+	if hold < 10:
+		t += _ink(UiTheme.HONEY, "海路险　保货 %d/10，失手则本钱难回。" % hold) + "\n"
+	elif spoil_cut:
+		t += _ink(UiTheme.HONEY, "海路险　舱中会潮，久航有损。") + "\n"
+	var bribe := _bribe_preview_amount()
+	var att := maxi(0, int(GameState.pu_attention))
+	var c := 0
+	if GameState.has_method("contraband_units"):
+		var cv = GameState.call("contraband_units")
+		if (cv is int or cv is float) and not is_nan(float(cv)) and not is_inf(float(cv)):
+			c = maxi(0, int(cv))
+	var ix := _inspection_preview_factor(origin_port)
+	var over := float(att) * ix > 50.0
+	if c > 0:
+		t += _ink(UiTheme.CINNABAR, "违禁 %d 件　货引只护正货　舱底查出照扣" % c) + "\n"
+	if over:
+		t += _ink(UiTheme.CINNABAR, "出港　留意 %d × 缉私 %.1f 过五十　全舱充公有罚" % [att, ix]) + "\n"
+	else:
+		t += _ink(UiTheme.TEXT_DIM, "出港　无引塞钱 %d　留意 +%d　有引按舱抽解" % [bribe, 20 + c * 2]) + "\n"
+	return t
+
+
+func _profit_phrase(v: int) -> String:
+	if v < 0:
+		return "亏 %d" % -v
+	if v == 0:
+		return "平"
+	return "赚 %d" % v
+
+
+func _sea_state_now_line() -> String:
+	var state = _SeaState.active()
+	if state == null:
+		return ""
+	if not is_instance_valid(state):
+		return ""
+	var parts: Array = []
+	var snap_d: Dictionary = {}
+	if state.has_method("snapshot"):
+		var snap = state.call("snapshot")
+		if snap is Dictionary:
+			snap_d = snap
+	var wn := str(snap_d.get("wind_name", ""))
+	if wn != "":
+		parts.append("风 " + wn)
+	var ww := str(snap_d.get("wind_word", ""))
+	if ww != "":
+		parts.append(ww)
+	var cd := str(snap_d.get("current_desc", ""))
+	if cd != "":
+		parts.append("流 " + cd)
+	if parts.is_empty():
+		if state.has_method("wind_name"):
+			var wn2 = state.call("wind_name")
+			if wn2 is String and str(wn2).strip_edges() != "":
+				parts.append("风 " + str(wn2))
+		if state.has_method("wind_word"):
+			var ww2 = state.call("wind_word")
+			if ww2 is String and str(ww2).strip_edges() != "":
+				parts.append(str(ww2))
+		if state.has_method("current_desc"):
+			var cd2 = state.call("current_desc")
+			if cd2 is String and str(cd2).strip_edges() != "":
+				parts.append("流 " + str(cd2))
+	if parts.is_empty():
+		return ""
+	return "现海况　%s" % "　".join(parts)
+
+
+func _wind_sea_preview_text(plan: Dictionary) -> String:
+	var wd := str(plan.get("wind_desc", ""))
+	var wf := float(plan.get("wind_factor", 1.0))
+	if is_nan(wf) or is_inf(wf):
+		wf = 1.0
+	var wf_tenths := clampi(int(round(wf * 10.0)), 0, 20)
+	var expected := maxi(0, int(plan.get("expected_days", plan.get("days", 0))))
+	var storm_n := 0
+	if Voyage.has_method("event_weights") and Calendar.has_method("get_monsoon_strength"):
+		var ms = Calendar.call("get_monsoon_strength")
+		if ms is int or ms is float:
+			var wv = Voyage.call("event_weights", course_order, float(ms), true)
+			if wv is Dictionary:
+				var sw = wv.get("storm", 0.0)
+				if (sw is int or sw is float) and not is_nan(float(sw)) and not is_inf(float(sw)):
+					storm_n = maxi(0, int(round(float(expected) * maxf(0.0, float(sw)))))
+	var hold := clampi(int(plan.get("hold_tenths", 10)), 0, 10)
+	var t := _ink(UiTheme.TEXT_DIM, "风信　%s　风势 %d 成　风涛约 %d 回" % [
+		wd if wd != "" else "未定", wf_tenths, storm_n,
+	]) + "\n"
+	var now_line := _sea_state_now_line()
+	if now_line != "":
+		t += _ink(UiTheme.TEXT_DIM, "%s　保货 %d/10" % [now_line, hold]) + "\n"
+	else:
+		t += _ink(UiTheme.TEXT_DIM, "海况　按季风推演　保货 %d/10　风涛约 %d 回" % [hold, storm_n]) + "\n"
 	return t
 
 

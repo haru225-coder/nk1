@@ -145,7 +145,7 @@ func trade_cost_factor() -> float:
 func interpreter_edge(port_id: String) -> float:
 	if not (port_id in FOREIGN_PORTS):
 		return 0.0
-	return 0.024 * level_of("tongshi") + 0.02 * GameState.treasure_duty_bonus("tongshi")
+	return minf(0.087, 0.024 * level_of("tongshi") + 0.015 * GameState.treasure_duty_bonus("tongshi"))
 
 
 ## 医人：断粮减员概率的倍率，越低越好

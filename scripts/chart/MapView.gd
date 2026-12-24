@@ -48,6 +48,8 @@ var layer_lanes: Node2D
 var layer_route: Node2D
 var layer_ports: Node2D
 var layer_labels: Node2D
+var layer_preview: Node2D
+var route_preview_lines: PackedStringArray = PackedStringArray()
 
 ## 数据
 var ports: Array = []           # 已解锁港口定义
@@ -151,6 +153,7 @@ func _build_nodes() -> void:
 	layer_mat = _make_layer("Mat", _draw_mat)
 	layer_labels = _make_layer("Labels", _draw_labels)
 	layer_ports = _make_layer("Ports", _draw_ports)
+	layer_preview = _make_layer("Preview", _draw_preview)
 
 	ship = ShipMarker.new()
 	ship.visible = false
@@ -346,14 +349,37 @@ func set_route(from_id: String, to_id: String, color: Color, known: bool) -> voi
 	layer_route.queue_redraw()
 	layer_ports.queue_redraw()
 	layer_lanes.queue_redraw()
+	if layer_preview:
+		layer_preview.queue_redraw()
 
 
 func clear_route() -> void:
 	dest_id = ""
 	route_points = PackedVector2Array()
 	route_total = 0.0
+	route_preview_lines = PackedStringArray()
 	layer_route.queue_redraw()
 	layer_ports.queue_redraw()
+	if layer_preview:
+		layer_preview.queue_redraw()
+
+
+func set_route_preview(lines: Array) -> void:
+	route_preview_lines = PackedStringArray()
+	for raw in lines:
+		var s := str(raw).strip_edges()
+		if s != "":
+			route_preview_lines.append(s)
+	if layer_preview:
+		layer_preview.queue_redraw()
+
+
+func clear_route_preview() -> void:
+	if route_preview_lines.is_empty():
+		return
+	route_preview_lines = PackedStringArray()
+	if layer_preview:
+		layer_preview.queue_redraw()
 
 
 ## 两港之间的画线点列。sealanes 记了大圆穿陆港对的绕岸折线（key 字母序 "a|b"）；没记录的退回直线。
@@ -886,7 +912,7 @@ func _near_port(world: Vector2, radius: float) -> bool:
 
 
 func _redraw_all() -> void:
-	for l in [layer_paper, layer_coast, layer_flow, layer_lanes, layer_route, layer_mat, layer_labels, layer_ports]:
+	for l in [layer_paper, layer_coast, layer_flow, layer_lanes, layer_route, layer_mat, layer_labels, layer_ports, layer_preview]:
 		if l:
 			l.queue_redraw()
 
@@ -1299,6 +1325,47 @@ func _ensure_layout() -> void:
 		_port_label_texts[text] = true
 		_port_layout[pid] = {"p": p, "v": v, "r": r, "box": d["box"], "text": text, "sub": sub, "sub_w": sub_w,
 			"size_px": size_px, "sub_px": sub_px, "pos": v + best, "rect": best_rect}
+
+
+## 目的港航段预览：利钱估、风浪保货、水粮舱位与市舶风险，贴在露出的图带边上，避开 HUD 与底牌。
+func _draw_preview(ci: CanvasItem) -> void:
+	if route_preview_lines.is_empty() or dest_id == "" or camera == null or font == null:
+		return
+	var vp := get_viewport_rect().size
+	if vp.x <= 1.0 or vp.y <= 1.0:
+		return
+	var z := maxf(camera.zoom.x, 0.001)
+	var line_h := 18.0
+	var pad_x := 9.0
+	var pad_y := 8.0
+	var max_w := 0.0
+	for raw in route_preview_lines:
+		max_w = maxf(max_w, font.get_string_size(str(raw), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+	var box_w := clampf(max_w + pad_x * 2.0, 160.0, maxf(160.0, vp.x - 32.0))
+	var box_h := pad_y * 2.0 + line_h * float(route_preview_lines.size())
+	var pos := Vector2(16.0, inset_top + 12.0)
+	for r: Rect2 in hud_rects:
+		if r.intersects(Rect2(pos, Vector2(box_w, box_h))):
+			pos.y = maxf(pos.y, r.end.y + 8.0)
+	var band_bottom := vp.y - inset_bottom
+	if pos.y + box_h > band_bottom - 8.0:
+		pos.y = maxf(inset_top + 6.0, band_bottom - box_h - 8.0)
+	if pos.y < inset_top + 4.0:
+		pos.y = inset_top + 4.0
+	var tl := camera.position + (pos - vp * 0.5) / z
+	var sz := Vector2(box_w, box_h) / z
+	var panel := Rect2(tl, sz)
+	ci.draw_rect(panel, Color(COL_SHELL, 0.92), true)
+	ci.draw_rect(panel, Color(COL_INK, 0.55), false, _px(1.2))
+	ci.draw_line(panel.position, panel.position + Vector2(0.0, _px(14.0)), COL_CINNABAR, _px(2.0), true)
+	for i in range(route_preview_lines.size()):
+		var line := str(route_preview_lines[i])
+		var col := COL_INK
+		if line.find("充公") >= 0 or line.find("不收") >= 0 or line.find("闭门") >= 0 or line.find("有损") >= 0:
+			col = COL_CINNABAR
+		elif line.find("险") >= 0 or line.find("需") >= 0 or line.find("塞钱") >= 0:
+			col = COL_OCHRE
+		_text(ci, tl + Vector2(_px(pad_x), _px(pad_y + line_h * float(i) + 13.0)), line, 13, col)
 
 
 ## 目的地被顶匾 / 牌区挤到图带外时，在图带边上画朱砂箭头指向它并写名字（远程港对装不下时的指引）

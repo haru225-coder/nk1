@@ -10,7 +10,7 @@ extends RefCounted
 ## - 风压差：侧风把船往下风推，船走的航迹偏离船首向；帆越满、船身越高越轻，偏得越多。
 ## - 舵效：舵要有水流过才管用，转向角速度 ≈ 对水航速 / 转向半径，封顶 yaw_max；无速时只剩橹桨拨头（oar_yaw）。
 ##   满帆转向半径放大（船身吃风侧倾、舵压重），半帆转得最紧。舵工每级多贴风 2°、转向半径小 5%。
-## - 海流：整片水在动，对地速度 = 对水速度 + 流速；帆向、舵效都按对水算，流只改航迹（流压差）。
+## - 海流：整片水在动，对地速度 = 对水速度 + 流速；顺流沿船首向额外加一点推力、逆流拖慢，转向也随顺逆流略快略慢。
 ##
 ## 逐帧（一船一份实例；本件不挂 class_name，调用方 const ManeuverModel := preload("res://scripts/combat/ManeuverModel.gd")）：
 ##   var helm = ManeuverModel.new("fu_ship_medium", sail_level, helmsman_level)
@@ -68,6 +68,16 @@ const WEATHER_REACH := 0.18
 const GRAPPLE_REL_MAX := 420.0
 ## 相对航速压够距：1.1 − 相对航速 / GRAPPLE_REL_SOFT，夹在 0.55–1.1
 const GRAPPLE_REL_SOFT := 650.0
+## 顺风 / 顶风对帆速的增减（参考风力、正顺 / 正顶时）：顺风 +15%、顶风 −25%
+const WIND_RUN_BONUS := 0.15
+const WIND_HEAD_PENALTY := 0.25
+## 顺风 / 顶风对转向角速度的增减（参考风力、正顺 / 正顶时）
+const WIND_TURN_BONUS := 0.10
+const WIND_TURN_HEAD_PENALTY := 0.20
+## 海流沿船首向的附加推力 / 转向修正：参考流速 42 px/s（同 SeaState.CURRENT_CAP）
+const CURRENT_REF := 42.0
+const CURRENT_ASSIST_K := 0.30
+const CURRENT_TURN_K := 0.25
 
 ## 船型机动参数（id 同 data/ships.json）：
 ##   hull 船速系数（× V_REF）· radius 半帆时的最小转向半径 px · yaw_max 最大转向角速度 rad/s ·
@@ -121,6 +131,11 @@ var pinch_eff := -1.0
 var facing := Vector2.UP
 var ground := Vector2.ZERO
 var drift := Vector2.ZERO
+## 上一步实际用的顺逆风 / 顺逆流乘数与附加推力（读数 / 探针）
+var wind_speed_factor_last := 1.0
+var wind_turn_factor_last := 1.0
+var current_assist_last := 0.0
+var current_turn_factor_last := 1.0
 
 
 func _init(ship_type_id := "", sail_lv := 1, helmsman_level := 0) -> void:
@@ -140,10 +155,12 @@ func turn_radius_min(gear: int) -> float:
 	return float(profile["radius"]) * float(GEAR_TURN[clampi(gear, 0, 2)]) * (1.0 - HELMSMAN_RADIUS * helmsman)
 
 
-## 本船在某对水航速、帆档下能转多快（rad/s）：舵效 = 航速 / 转向半径，封顶 yaw_max，无速时剩橹桨拨头
-func turn_rate_cap(speed: float, gear: int, oar_mod := 1.0) -> float:
+## 本船在某对水航速、帆档下能转多快（rad/s）：舵效 = 航速 / 转向半径，封顶 yaw_max，无速时剩橹桨拨头；
+## wind_theta / wind_speed 给了再乘顺逆风转向修正（横风为 1）
+func turn_rate_cap(speed: float, gear: int, oar_mod := 1.0, wind_theta := 90.0, wind_speed := WIND_REF) -> float:
 	var by_rudder := absf(speed) / maxf(turn_radius_min(gear), 1.0)
-	return minf(float(profile["yaw_max"]), maxf(by_rudder, float(profile["oar_yaw"]) * oar_mod))
+	var cap := minf(float(profile["yaw_max"]), maxf(by_rudder, float(profile["oar_yaw"]) * oar_mod))
+	return cap * wind_turn_mul(wind_theta, wind_speed)
 
 
 ## 推进一帧。heading：船首单位向量（Vector2.UP.rotated(rotation)）；helm_input：−1 左舵 … 1 右舵；
@@ -168,12 +185,18 @@ func step(heading: Vector2, helm_input: float, gear: int, wind_to: Vector2, wind
 	sail_state = sail_word(theta, pinch)
 	var trim_mod := clampf(float(mods.get("trim", 1.0)), 0.5, 1.5)
 	var helm_mod := clampf(float(mods.get("helm", 1.0)), 0.5, 1.5)
-	# 帆推：帆向曲线 × 帆档 × 风力（开方：风大一倍船速多四成）；摇橹划桨与帆推取大的
+	# 帆推：帆向曲线 × 帆档 × 风力（开方：风大一倍船速多四成）× 顺逆风修正；摇橹划桨与帆推取大的
+	var dir_mul := wind_speed_mul(theta, w)
+	wind_speed_factor_last = dir_mul
 	var drive := V_REF * float(profile["hull"]) * (1.0 + SAIL_LV_SPEED * (sail_level - 1)) * polar(theta, pinch) \
-			* float(GEAR_SAIL[g]) * sail_mod * trim_mod * wind_mul(w)
+			* float(GEAR_SAIL[g]) * sail_mod * trim_mod * wind_mul(w) * dir_mul
 	var fwd_target := maxf(drive, float(profile["oar"]) * row)
 	# 船身受风：顺风往前推，顶风往回顶（帆不吃风时船会倒退）
 	fwd_target += float(profile["windage"]) * w * wt.dot(h)
+	# 顺流附加推力 / 逆流附加阻力（流压差另由 ground 叠加整股流速）
+	var cur_assist := current_assist(current, h)
+	current_assist_last = cur_assist
+	fwd_target += cur_assist
 	fwd_target *= hull_mod
 	# 舵压重时掉速
 	var yaw_max := maxf(float(profile["yaw_max"]), 0.01)
@@ -185,9 +208,12 @@ func step(heading: Vector2, helm_input: float, gear: int, wind_to: Vector2, wind
 	var lat_target := (float(profile["leeway"]) * float(GEAR_SAIL[g]) * sail_mod + float(profile["windage"])) * w * wt.dot(r)
 	v_lat += (lat_target - v_lat) * (1.0 - exp(-LAT_RESPONSE * dt))
 	# 舵效：对水航速 / 转向半径，封顶 yaw_max；无速时橹桨拨头；顶风区里挂着帆还能拨帆过风
-	var yaw_cap := turn_rate_cap(v_fwd, g, oar_mod)
+	var cur_turn := current_turn_mul(current, h)
+	current_turn_factor_last = cur_turn
+	var yaw_cap := turn_rate_cap(v_fwd, g, oar_mod, theta, w) * cur_turn
+	wind_turn_factor_last = wind_turn_mul(theta, w)
 	if theta < pinch and g > 0:
-		yaw_cap = maxf(yaw_cap, TACK_YAW * float(GEAR_SAIL[g]) * sail_mod * wind_mul(w) * float(profile["yaw_max"]))
+		yaw_cap = maxf(yaw_cap, TACK_YAW * float(GEAR_SAIL[g]) * sail_mod * wind_mul(w) * dir_mul * float(profile["yaw_max"]) * cur_turn)
 	var yaw_target := clampf(helm_input, -1.0, 1.0) * yaw_cap * rudder_mod * helm_mod
 	# 舵失灵自偏：随对水航速按比例（满速 V_REF 时即 yaw_drift）
 	yaw_target += float(mods.get("yaw_drift", 0.0)) * clampf(v_fwd / V_REF, -1.0, 1.0)
@@ -235,6 +261,10 @@ func snapshot() -> Dictionary:
 		"ground": ground,
 		"speed_ground": ground.length(),
 		"current": drift,
+		"wind_speed_mul": wind_speed_factor_last,
+		"wind_turn_mul": wind_turn_factor_last,
+		"current_assist": current_assist_last,
+		"current_turn_mul": current_turn_factor_last,
 	}
 
 
@@ -295,14 +325,95 @@ static func wind_mul(wind_speed: float) -> float:
 	return clampf(sqrt(maxf(wind_speed, 0.0) / WIND_REF), 0.0, 1.2)
 
 
+## 顺逆风的来向余弦：+1 正顺风（θ=180）、0 正横（θ=90）、−1 正顶风（θ=0）
+static func wind_align(theta_deg: float) -> float:
+	return clampf(-cos(deg_to_rad(theta_deg)), -1.0, 1.0)
+
+
+## 顺 / 逆风对帆速的乘数（参考风力）：顺风到 1.15、横风 1.0、顶风 0.75；风力越强差越大
+static func wind_speed_mul(theta_deg: float, wind_speed: float) -> float:
+	var a := wind_align(theta_deg)
+	var wr := clampf(wind_speed / WIND_REF, 0.0, 1.6)
+	if a >= 0.0:
+		return 1.0 + WIND_RUN_BONUS * a * wr
+	return 1.0 + WIND_HEAD_PENALTY * a * wr
+
+
+static func wind_speed_factor(theta_deg: float, wind_speed: float) -> float:
+	return wind_speed_mul(theta_deg, wind_speed)
+
+
+## 顺 / 逆风对转向角速度的乘数：顺风略增、顶风转钝，横风为 1
+static func wind_turn_mul(theta_deg: float, wind_speed: float) -> float:
+	var a := wind_align(theta_deg)
+	var wr := clampf(wind_speed / WIND_REF, 0.0, 1.6)
+	if a >= 0.0:
+		return 1.0 + WIND_TURN_BONUS * a * wr
+	return 1.0 + WIND_TURN_HEAD_PENALTY * a * wr
+
+
+static func wind_turn_factor(theta_deg: float, wind_speed: float) -> float:
+	return wind_turn_mul(theta_deg, wind_speed)
+
+
+## 流在船首向上的投影（px/s，正则顺流、负则逆流）
+static func current_along(current: Vector2, heading: Vector2) -> float:
+	if heading.length_squared() <= 0.0:
+		return 0.0
+	return current.dot(heading.normalized())
+
+
+## 顺逆流附加推力（px/s）：按投影乘 CURRENT_ASSIST_K，顺流助航、逆流拖慢
+static func current_assist(current: Vector2, heading: Vector2) -> float:
+	return current_along(current, heading) * CURRENT_ASSIST_K
+
+
+## 顺逆流对舵效的修正：顺流舵水更急略灵、逆流略钝，夹在 0.75–1.25
+static func current_turn_mul(current: Vector2, heading: Vector2) -> float:
+	var ratio := current_along(current, heading) / maxf(CURRENT_REF, 1.0)
+	return clampf(1.0 + CURRENT_TURN_K * ratio, 0.75, 1.25)
+
+
 ## 某船型在某帆向、帆档、风力下的定常对水航速（px/s，不计转向掉速与流）：AI 挑航向、探针对照用
+## 帆向曲线 × 帆档 × 风力 × 顺逆风修正，船身受风另按风来向加减
 static func sail_speed(type_id: String, theta_deg: float, gear: int, wind_speed: float, sail_lv := 1, helmsman_level := 0) -> float:
 	var p := profile_of(type_id)
 	var pinch := pinch_of(p, sail_lv, helmsman_level)
 	var drive := V_REF * float(p["hull"]) * (1.0 + SAIL_LV_SPEED * (maxi(1, sail_lv) - 1)) * polar(theta_deg, pinch) \
-			* float(GEAR_SAIL[clampi(gear, 0, 2)]) * wind_mul(wind_speed)
+			* float(GEAR_SAIL[clampi(gear, 0, 2)]) * wind_mul(wind_speed) * wind_speed_mul(theta_deg, wind_speed)
 	# 船身受风：θ = 180 顺推、θ = 0 顶推
 	return drive - float(p["windage"]) * maxf(wind_speed, 0.0) * cos(deg_to_rad(theta_deg))
+
+
+## 计入顺逆流附加推力的定常航速（px/s）：用于探针 / AI / 状态条直接量顺流逆流之差
+static func effective_sail_speed(type_id: String, heading: Vector2, gear: int, wind_to: Vector2, wind_speed: float,
+		current := Vector2.ZERO, sail_lv := 1, helmsman_level := 0) -> float:
+	var theta_deg := angle_off_wind(heading, wind_to)
+	return sail_speed(type_id, theta_deg, gear, wind_speed, sail_lv, helmsman_level) + current_assist(current, heading)
+
+
+## 一组可量化读数：顺逆风帆速乘数、转向乘数、顺逆流附加推力与合速，探针 / AI 直接读
+static func wind_current_effects(type_id: String, heading: Vector2, gear: int, wind_to: Vector2, wind_speed: float,
+		current := Vector2.ZERO, sail_lv := 1, helmsman_level := 0) -> Dictionary:
+	var theta_deg := angle_off_wind(heading, wind_to)
+	var water_speed := sail_speed(type_id, theta_deg, gear, wind_speed, sail_lv, helmsman_level)
+	var assist := current_assist(current, heading)
+	return {
+		"theta_deg": theta_deg,
+		"sail_state": sail_word(theta_deg, pinch_of(profile_of(type_id), sail_lv, helmsman_level)),
+		"wind_speed_mul": wind_speed_mul(theta_deg, wind_speed),
+		"wind_turn_mul": wind_turn_mul(theta_deg, wind_speed),
+		"water_speed": water_speed,
+		"current_along": current_along(current, heading),
+		"current_assist": assist,
+		"current_turn_mul": current_turn_mul(current, heading),
+		"effective_speed": water_speed + assist,
+		"tailwind_mul": wind_speed_mul(180.0, wind_speed),
+		"beamwind_mul": wind_speed_mul(90.0, wind_speed),
+		"headwind_mul": wind_speed_mul(0.0, wind_speed),
+		"tailwind_turn_mul": wind_turn_mul(180.0, wind_speed),
+		"headwind_turn_mul": wind_turn_mul(0.0, wind_speed),
+	}
 
 
 ## 航速系数：某船首向在此风下满帆能走几成（最佳帆向、参考风力为 1，顶风为 0；船型按缺省参数）。

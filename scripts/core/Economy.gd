@@ -188,7 +188,7 @@ func price_at_rate(port_id: String, good_id: String, rate: float, is_buy: bool) 
 	var role := get_role(port_id, good_id)
 	var mod: float = ROLE_MOD.get(role, 1.0)
 	var edge := Crew.interpreter_edge(port_id)
-	var v := base * mod * rate * _war_price_mul(port_id, good_id) * seasonal_mul(good_id, Calendar.month)
+	var v := base * mod * _shock_effective_rate(port_id, good_id, rate) * _war_price_mul(port_id, good_id) * seasonal_mul(good_id, Calendar.month)
 	var ie := invest_edge(port_id)
 	if role == "origin":
 		v *= (1.0 - ie)
@@ -693,3 +693,450 @@ func pu_discount_note(port_id: String) -> String:
 	if not pu_discount_paused(port_id):
 		return ""
 	return str(PU_PAUSE_NOTE.get(war_status(port_id), ""))
+
+
+const SHOCK_PRODUCT_MIN := 0.55
+const SHOCK_PRODUCT_MAX := 1.85
+const MARKET_SHOCKS_PATH := "res://data/market_shocks.json"
+
+var _shocks_loaded: bool = false
+var _shock_rows: Array = []
+
+
+func _load_market_shocks() -> Array:
+	if _shocks_loaded:
+		return _shock_rows
+	_shocks_loaded = true
+	_shock_rows = []
+	if not FileAccess.file_exists(MARKET_SHOCKS_PATH):
+		return _shock_rows
+	var f := FileAccess.open(MARKET_SHOCKS_PATH, FileAccess.READ)
+	if f == null:
+		return _shock_rows
+	var parsed = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return _shock_rows
+	var raw = (parsed as Dictionary).get("shocks", [])
+	if typeof(raw) != TYPE_ARRAY:
+		return _shock_rows
+	var rows: Array = []
+	for item in raw:
+		if typeof(item) == TYPE_DICTIONARY:
+			rows.append(item)
+	_shock_rows = rows
+	return _shock_rows
+
+
+func _ym_total(year: int, month: int) -> int:
+	return year * 12 + (month - 1)
+
+
+func _from_ym_total(total: int) -> Vector2i:
+	return Vector2i(floori(float(total) / 12.0), posmod(total, 12) + 1)
+
+
+func _war_status_at(port_id: String, year: int, month: int) -> String:
+	var war: Dictionary = _port_def(port_id).get("war", {})
+	if war.is_empty():
+		return "loyal"
+	var now := "%04d-%02d" % [year, month]
+	var best_date := ""
+	var best := "loyal"
+	for ym in war.keys():
+		var k := str(ym)
+		if k <= now and k > best_date:
+			best_date = k
+			best = str(war.get(ym, "loyal"))
+	return best
+
+
+func _shock_span_months(shock: Dictionary) -> int:
+	var days := maxi(1, int(shock.get("duration_days", 30)))
+	return maxi(1, int(ceil(float(days) / 30.0)))
+
+
+func _shock_trigger(shock: Dictionary) -> Dictionary:
+	var raw = shock.get("trigger", {})
+	if typeof(raw) != TYPE_DICTIONARY:
+		return {}
+	return raw as Dictionary
+
+
+func _shock_active_window(shock: Dictionary, year: int, month: int) -> bool:
+	var tr := _shock_trigger(shock)
+	if tr.is_empty():
+		return false
+	if year < int(tr.get("year_min", 0)) or year > int(tr.get("year_max", 9999)):
+		return false
+	var months = tr.get("months", [])
+	if typeof(months) != TYPE_ARRAY:
+		return false
+	var cur := _ym_total(year, month)
+	var span := _shock_span_months(shock)
+	for raw_m in months:
+		var sm := int(raw_m)
+		if sm < 1 or sm > 12:
+			continue
+		var sy := year
+		if sm > month:
+			sy -= 1
+		var diff := cur - _ym_total(sy, sm)
+		if diff >= 0 and diff < span:
+			return true
+	return false
+
+
+func _shock_matches_war(shock: Dictionary, war_state: String) -> bool:
+	var tr := _shock_trigger(shock)
+	if tr.is_empty():
+		return true
+	var raw = tr.get("war_any", [])
+	if typeof(raw) != TYPE_ARRAY or (raw as Array).is_empty():
+		return true
+	for item in raw:
+		if str(item) == war_state:
+			return true
+	return false
+
+
+func _shock_targets_for_port(shock: Dictionary, port_id: String) -> Array:
+	var out: Array = []
+	var raw_targets = shock.get("targets", [])
+	if typeof(raw_targets) != TYPE_ARRAY:
+		return out
+	for raw_t in raw_targets:
+		if typeof(raw_t) != TYPE_DICTIONARY:
+			continue
+		var t: Dictionary = raw_t
+		var ports = t.get("ports", [])
+		if typeof(ports) == TYPE_ARRAY and not (ports as Array).is_empty():
+			var has_port := false
+			for raw_p in ports:
+				if str(raw_p) == port_id:
+					has_port = true
+					break
+			if not has_port:
+				continue
+		var goods = t.get("goods", [])
+		if typeof(goods) != TYPE_ARRAY:
+			continue
+		var mul := float(t.get("mul", 1.0))
+		for raw_g in goods:
+			var gid := str(raw_g)
+			if gid != "":
+				out.append({"good_id": gid, "mul": mul})
+	return out
+
+
+func _shock_ports_ready(shock: Dictionary, year: int, month: int) -> Array:
+	var out: Array = []
+	var raw_targets = shock.get("targets", [])
+	if typeof(raw_targets) != TYPE_ARRAY:
+		return out
+	var tr := _shock_trigger(shock)
+	var war_raw = tr.get("war_any", [])
+	var war_any: Array = war_raw if typeof(war_raw) == TYPE_ARRAY else []
+	for raw_t in raw_targets:
+		if typeof(raw_t) != TYPE_DICTIONARY:
+			continue
+		var t: Dictionary = raw_t
+		var ports = t.get("ports", [])
+		if typeof(ports) != TYPE_ARRAY:
+			continue
+		for raw_p in ports:
+			var pid := str(raw_p)
+			if pid == "" or pid in out:
+				continue
+			if not war_any.is_empty():
+				var ws := _war_status_at(pid, year, month)
+				if not (ws in war_any):
+					continue
+			out.append(pid)
+	return out
+
+
+func _shock_category(shock: Dictionary) -> String:
+	var sid := str(shock.get("id", ""))
+	if sid.find("sea_ban") >= 0:
+		return "sea_ban"
+	if sid.find("siege") >= 0:
+		return "siege"
+	if sid.find("war") >= 0 or sid.find("fallen") >= 0:
+		return "war"
+	if sid.find("monsoon") >= 0 or sid.find("winter_wind") >= 0 or sid.find("champa") >= 0:
+		return "monsoon"
+	return "harvest"
+
+
+func _shock_base_entry(shock: Dictionary) -> Dictionary:
+	var tr := _shock_trigger(shock)
+	var targets = shock.get("targets", [])
+	return {
+		"id": str(shock.get("id", "")),
+		"title": str(shock.get("title", "")),
+		"category": _shock_category(shock),
+		"preview_days": int(shock.get("preview_days", 30)),
+		"preview_line": str(shock.get("preview_line", "")),
+		"duration_days": int(shock.get("duration_days", 30)),
+		"cooldown_days": int(shock.get("cooldown_days", 0)),
+		"trigger": tr.duplicate(true),
+		"all_targets": (targets as Array).duplicate(true) if typeof(targets) == TYPE_ARRAY else [],
+	}
+
+
+func _shock_entry_for_port(shock: Dictionary, port_id: String, hits: Array) -> Dictionary:
+	var multipliers := {}
+	var good_ids: Array = []
+	for raw_h in hits:
+		if typeof(raw_h) != TYPE_DICTIONARY:
+			continue
+		var h: Dictionary = raw_h
+		var gid := str(h.get("good_id", ""))
+		if gid == "":
+			continue
+		var mul := float(h.get("mul", 1.0))
+		if not multipliers.has(gid):
+			good_ids.append(gid)
+			multipliers[gid] = mul
+		else:
+			multipliers[gid] = float(multipliers[gid]) * mul
+	var raw_targets = shock.get("targets", [])
+	var pub_targets: Array = []
+	if typeof(raw_targets) == TYPE_ARRAY:
+		for raw_t in raw_targets:
+			if typeof(raw_t) != TYPE_DICTIONARY:
+				continue
+			var t: Dictionary = raw_t
+			var ports = t.get("ports", [])
+			if typeof(ports) == TYPE_ARRAY and not (ports as Array).is_empty():
+				var has_port := false
+				for raw_p in ports:
+					if str(raw_p) == port_id:
+						has_port = true
+						break
+				if not has_port:
+					continue
+			var matched_goods: Array = []
+			var goods = t.get("goods", [])
+			if typeof(goods) == TYPE_ARRAY:
+				for raw_g in goods:
+					var gid := str(raw_g)
+					if multipliers.has(gid):
+						matched_goods.append(gid)
+			if not matched_goods.is_empty():
+				pub_targets.append({"ports": [port_id], "goods": matched_goods, "mul": float(t.get("mul", 1.0))})
+	var entry := _shock_base_entry(shock)
+	entry["port_id"] = port_id
+	entry["targets"] = pub_targets
+	entry["goods"] = multipliers
+	entry["multipliers"] = multipliers.duplicate()
+	entry["good_ids"] = good_ids
+	return entry
+
+
+func get_active_shocks(port_id: String, year: int = -1, month: int = -1, war_state: String = "") -> Array:
+	if year < 1:
+		year = Calendar.year
+	if month < 1:
+		month = Calendar.month
+	var ws := war_state
+	if ws == "":
+		ws = _war_status_at(port_id, year, month)
+	var out: Array = []
+	for raw in _load_market_shocks():
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var shock: Dictionary = raw
+		if not _shock_active_window(shock, year, month):
+			continue
+		if not _shock_matches_war(shock, ws):
+			continue
+		var hits := _shock_targets_for_port(shock, port_id)
+		if hits.is_empty():
+			continue
+		out.append(_shock_entry_for_port(shock, port_id, hits))
+	return out
+
+
+func shock_price_mul(port_id: String, good_id: String, year: int = -1, month: int = -1, war_state: String = "") -> float:
+	if year < 1:
+		year = Calendar.year
+	if month < 1:
+		month = Calendar.month
+	var ws := war_state
+	if ws == "":
+		ws = _war_status_at(port_id, year, month)
+	var product := 1.0
+	for raw in _load_market_shocks():
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var shock: Dictionary = raw
+		if not _shock_active_window(shock, year, month):
+			continue
+		if not _shock_matches_war(shock, ws):
+			continue
+		for raw_h in _shock_targets_for_port(shock, port_id):
+			if typeof(raw_h) != TYPE_DICTIONARY:
+				continue
+			var h: Dictionary = raw_h
+			if str(h.get("good_id", "")) == good_id:
+				product *= float(h.get("mul", 1.0))
+	return clampf(product, SHOCK_PRODUCT_MIN, SHOCK_PRODUCT_MAX)
+
+
+func _shock_effective_rate(port_id: String, good_id: String, rate: float) -> float:
+	if not CombatSwitches.on("war_prices"):
+		return rate
+	if not is_market_open(port_id):
+		return rate
+	var mul := shock_price_mul(port_id, good_id, Calendar.year, Calendar.month, war_status(port_id))
+	return clampf(rate * mul, RATE_MIN, RATE_MAX)
+
+
+func _shock_active_for_any_port(shock: Dictionary, year: int, month: int) -> bool:
+	if not _shock_active_window(shock, year, month):
+		return false
+	return not _shock_ports_ready(shock, year, month).is_empty()
+
+
+func _shock_entry_upcoming(shock: Dictionary, ready_ports: Array) -> Dictionary:
+	var raw_targets = shock.get("targets", [])
+	var pub_targets: Array = []
+	var goods_map := {}
+	var good_ids: Array = []
+	if typeof(raw_targets) == TYPE_ARRAY:
+		for raw_t in raw_targets:
+			if typeof(raw_t) != TYPE_DICTIONARY:
+				continue
+			var t: Dictionary = raw_t
+			var matched_ports: Array = []
+			var ports = t.get("ports", [])
+			if typeof(ports) == TYPE_ARRAY:
+				for raw_p in ports:
+					var pid := str(raw_p)
+					if pid in ready_ports and not (pid in matched_ports):
+						matched_ports.append(pid)
+			if matched_ports.is_empty():
+				continue
+			var matched_goods: Array = []
+			var goods = t.get("goods", [])
+			if typeof(goods) == TYPE_ARRAY:
+				for raw_g in goods:
+					var gid := str(raw_g)
+					if gid == "":
+						continue
+					matched_goods.append(gid)
+					if not goods_map.has(gid):
+						goods_map[gid] = float(t.get("mul", 1.0))
+						good_ids.append(gid)
+			pub_targets.append({"ports": matched_ports, "goods": matched_goods, "mul": float(t.get("mul", 1.0))})
+	var entry := _shock_base_entry(shock)
+	entry["ports"] = ready_ports.duplicate()
+	entry["targets"] = pub_targets
+	entry["goods"] = goods_map
+	entry["multipliers"] = goods_map.duplicate()
+	entry["good_ids"] = good_ids
+	return entry
+
+
+func get_upcoming_shocks(year: int = -1, month: int = -1, days_ahead: int = 30) -> Array:
+	if year < 1:
+		year = Calendar.year
+	if month < 1:
+		month = Calendar.month
+	if days_ahead <= 0:
+		return []
+	var out: Array = []
+	var lookahead := maxi(1, int(ceil(float(days_ahead) / 30.0)))
+	var cur_total := _ym_total(year, month)
+	var seen := {}
+	for off in range(1, lookahead + 1):
+		var ym := _from_ym_total(cur_total + off)
+		var ty := ym.x
+		var tm := ym.y
+		for raw in _load_market_shocks():
+			if typeof(raw) != TYPE_DICTIONARY:
+				continue
+			var shock: Dictionary = raw
+			var sid := str(shock.get("id", ""))
+			if sid == "" or seen.has(sid):
+				continue
+			if _shock_active_for_any_port(shock, year, month):
+				continue
+			var tr := _shock_trigger(shock)
+			if tr.is_empty():
+				continue
+			if ty < int(tr.get("year_min", 0)) or ty > int(tr.get("year_max", 9999)):
+				continue
+			var months = tr.get("months", [])
+			if typeof(months) != TYPE_ARRAY:
+				continue
+			var has_month := false
+			for raw_m in months:
+				if int(raw_m) == tm:
+					has_month = true
+					break
+			if not has_month:
+				continue
+			var ready_ports := _shock_ports_ready(shock, ty, tm)
+			if ready_ports.is_empty():
+				continue
+			seen[sid] = true
+			var entry := _shock_entry_upcoming(shock, ready_ports)
+			entry["start_year"] = ty
+			entry["start_month"] = tm
+			entry["year"] = ty
+			entry["month"] = tm
+			entry["months_ahead"] = off
+			entry["days_ahead"] = off * 30
+			entry["starts_in_days"] = off * 30
+			out.append(entry)
+	return out
+
+
+func route_profit_estimate(from_port: String = "", to_port: String = "", good_id: String = "", qty: int = 1) -> Dictionary:
+	var n := maxi(1, qty)
+	var empty := {
+		"ok": false, "valid": false, "from_port": from_port, "to_port": to_port,
+		"good_id": good_id, "qty": n, "amount": n,
+		"buy_price": 0, "sell_price": 0, "buy_cost": 0, "cost": 0,
+		"sell_revenue": 0, "revenue": 0, "profit": 0, "net_profit": 0,
+		"estimated_profit": 0, "profit_per_unit": 0,
+		"margin": 0.0, "profit_margin": 0.0,
+	}
+	if from_port == "" or to_port == "" or good_id == "":
+		return empty
+	if from_port == to_port or _port_def(from_port).is_empty() or _port_def(to_port).is_empty():
+		return empty
+	if not is_traded(from_port, good_id) or not is_traded(to_port, good_id):
+		return empty
+	var unit_buy := buy_price(from_port, good_id)
+	var unit_sell := sell_price(to_port, good_id)
+	var cost := estimate_buy_cost(from_port, good_id, n)
+	var revenue := estimate_sell_revenue(to_port, good_id, n)
+	var profit := revenue - cost
+	var margin := float(profit) / float(cost) if cost > 0 else 0.0
+	var unit_profit := int(round(float(profit) / float(n)))
+	var from_mul := shock_price_mul(from_port, good_id, Calendar.year, Calendar.month, war_status(from_port))
+	var to_mul := shock_price_mul(to_port, good_id, Calendar.year, Calendar.month, war_status(to_port))
+	var slack := maxi(1, int(round(float(maxi(1, abs(profit))) * 0.15)))
+	var low := profit - slack
+	var high := profit + slack
+	return {
+		"ok": true, "valid": true,
+		"from_port": from_port, "to_port": to_port, "from": from_port, "to": to_port,
+		"origin": from_port, "destination": to_port,
+		"good_id": good_id, "good": good_id, "qty": n, "amount": n,
+		"from_name": str(_port_def(from_port).get("name", from_port)),
+		"to_name": str(_port_def(to_port).get("name", to_port)),
+		"good_name": str(_good_def(good_id).get("name", good_id)),
+		"buy_price": unit_buy, "sell_price": unit_sell,
+		"buy_cost": cost, "cost": cost,
+		"sell_revenue": revenue, "revenue": revenue,
+		"profit": profit, "net_profit": profit, "estimated_profit": profit,
+		"profit_per_unit": unit_profit,
+		"margin": margin, "profit_margin": margin,
+		"profit_min": low, "profit_max": high, "profit_low": low, "profit_high": high,
+		"profit_range": [low, high],
+		"from_shock_mul": from_mul, "to_shock_mul": to_mul,
+	}

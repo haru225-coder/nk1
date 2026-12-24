@@ -962,6 +962,14 @@ func customs_duty(port_id: String = "") -> int:
 	return maxi(20, int(round(total)))
 
 
+## 无引塞钱基数（Hana Wave 2 终审 EA6-1 B + EA6-4 定稿：与抽解挂钩 + 违禁按件重罚）
+const BRIBE_DUTY_K := 1.0
+
+
+func bribe_cost() -> int:
+	return maxi(50, int(round(customs_duty() * BRIBE_DUTY_K))) + contraband_units() * 40
+
+
 ## 办理正规货引。返回 {ok, msg}
 func apply_for_permit() -> Dictionary:
 	var duty := customs_duty()
@@ -1017,7 +1025,7 @@ func customs_inspection() -> Dictionary:
 		add_money(-fine)
 		return result
 
-	var bribe := 50 + contraband * 10
+	var bribe := bribe_cost()
 	if money >= bribe:
 		result["passed"] = true
 		result["msg"] = "【惊险过关】没有货引，蒲氏眼下还未留意到你。塞了 %d 钱给小吏，强行出港。" % bribe

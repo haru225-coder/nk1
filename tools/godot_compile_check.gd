@@ -71,6 +71,7 @@ const SCRIPTS := [
 	"res://scripts/ui/GuildExamPage.gd",
 	# Lane main8 Main.gd 第八刀拆出的市舶司页
 	"res://scripts/ui/MaritimeOfficePage.gd",
+	"res://scripts/ui/CompanionDeckPage.gd",
 	# Lane treas1 牙行侧柜唐物铺
 	"res://scripts/ui/TreasureShop.gd",
 	# Lane main9 Main.gd 第九刀拆出的住处 / 寺观页

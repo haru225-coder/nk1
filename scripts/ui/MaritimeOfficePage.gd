@@ -7,6 +7,10 @@ extends RefCounted
 ## 留在 Main 的：泉州对峙征船名册 _setup_quanzhou_standoff、_duty_per_hundred（smoke 直调）、_add_npc_button、工席小件、离开钮，经 main 取；这里不存状态。
 ## 门禁 check_symbols 经 MAIN_SPLITS 把这里的函数体拼回 Main 再做源码断言（main. 前缀去掉即搬走前的原文）。
 
+const BRIBE_DUTY_K := 1.0
+const LAUNDER_COST := 50
+const LAUNDER_RELIEF := 15
+
 
 static func setup_yamen(main: Control, port_id: String) -> void:
 	main.scene_title.text = "%s・市舶司" % GameManager.get_port_name(port_id)
@@ -29,6 +33,73 @@ static func setup_yamen(main: Control, port_id: String) -> void:
 	main._slip_note(permit, "蒲家留意 %d　%s" % [GameState.pu_attention, main._attention_desc()])
 	if Economy.pu_discount_note(port_id) != "":  # 站了蒲家、泉州被围或封港：八折暂停（lane oc-pusiege）
 		main._slip_note(permit, Economy.pu_discount_note(port_id), UiTheme.HONEY)
+
+	var departure: VBoxContainer = main._slip_body()
+	var bribe := maxi(50, int(round(duty * BRIBE_DUTY_K))) + maxi(0, contraband) * 40
+	if GameState.has_method("bribe_cost"):
+		var bv = GameState.call("bribe_cost")
+		if (bv is int or bv is float) and not is_nan(float(bv)) and not is_inf(float(bv)):
+			bribe = maxi(0, int(round(float(bv))))
+	var att := maxi(0, int(GameState.pu_attention))
+	var c := maxi(0, contraband)
+	var inspect_port := port_id.strip_edges()
+	if inspect_port == "":
+		inspect_port = str(GameState.last_port)
+	var ix := 1.0
+	if Economy.has_method("inspection_factor"):
+		var iv = Economy.call("inspection_factor", inspect_port)
+		if (iv is int or iv is float) and not is_nan(float(iv)) and not is_inf(float(iv)):
+			ix = maxf(0.0, float(iv))
+	var over := float(att) * ix > 50.0
+	var rise := 20 + c * 2
+	main._slip_title(departure, "出港账", "无引对照")
+	main._slip_note(departure, "无引塞钱 %d　查验后留意 +%d" % [bribe, rise], UiTheme.HONEY)
+	if over:
+		main._slip_note(departure, "留意 %d × 缉私 %.1f，已过五十。" % [att, ix], UiTheme.CINNABAR)
+		var money := maxi(0, int(GameState.money))
+		var fine := mini(mini(500, maxi(50, int(money * 0.4))), money)
+		main._slip_note(departure, "无引出港：全舱充公，罚钱 %d；过线时塞钱不收。" % fine, UiTheme.CINNABAR)
+	else:
+		main._slip_note(departure, "留意 %d × 缉私 %.1f，未过五十。" % [att, ix], UiTheme.TEXT_DIM)
+		main._slip_note(departure, "查验时塞钱 %d，拿不出便不放行。" % bribe, UiTheme.TEXT_DIM)
+	if c <= 0:
+		main._slip_note(departure, "无违禁：请引 %d，不贵过塞钱 %d，且免查扣。" % [maxi(0, duty), bribe], UiTheme.MOSS)
+	else:
+		main._slip_note(departure, "违禁 %d 件：货引只护正货，舱底查出照扣；无引更有全舱之险。" % c, UiTheme.CINNABAR)
+		main._slip_note(departure, "请引 %d；违禁另算，请引不抵舱底。" % maxi(0, duty), UiTheme.TEXT_DIM)
+	var departure_row: HFlowContainer = main._slip_row(departure)
+	if att > 0 and int(GameState.money) >= LAUNDER_COST:
+		var launder_cb := func() -> void:
+			main._on_npc_bribe("市舶司小吏")
+			main.load_scene(main.current_scene_id)
+		var launder: Button = main._slip_chip(departure_row, "疏通　%d" % LAUNDER_COST, launder_cb, true)
+		launder.tooltip_text = "花钱疏通：付 %d，蒲家留意减 %d。" % [LAUNDER_COST, LAUNDER_RELIEF]
+	else:
+		var launder_stamp: Button = main._slip_stamp(departure_row, "疏通　%d" % LAUNDER_COST)
+		launder_stamp.tooltip_text = "付 %d，蒲家留意减 %d；留意已空或现钱不足。" % [LAUNDER_COST, LAUNDER_RELIEF]
+	var bribe_stamp: Button = main._slip_stamp(departure_row, "塞钱　%d" % bribe)
+	if over:
+		bribe_stamp.tooltip_text = "留意乘缉私已过五十，出港直接查扣，此数不收。"
+	else:
+		bribe_stamp.tooltip_text = "无引出港查验时小吏索要此数；请领货引则按舱抽解。"
+
+	var fleet_slip: VBoxContainer = main._slip_body()
+	var used := int(Fleet.used_capacity())
+	var cap := int(Fleet.total_capacity())
+	var free_cap := maxi(0, cap - used)
+	var crew := maxi(0, int(Fleet.total_crew()))
+	var per_day := maxi(0, int(Fleet.daily_supply_use()))
+	var days := maxi(0, int(Fleet.supply_days()))
+	var water := maxi(0, int(Fleet.water))
+	var food := maxi(0, int(Fleet.food))
+	var need := per_day * 7
+	main._slip_title(fleet_slip, "船队", "载重水粮")
+	main._slip_note(fleet_slip, "舱位 %d / %d 料　空 %d 料" % [used, cap, free_cap], UiTheme.TEXT_DIM)
+	main._slip_note(fleet_slip, "水手 %d　日耗水粮各 %d" % [crew, per_day], UiTheme.TEXT_DIM)
+	main._slip_note(fleet_slip, "今水 %d　粮 %d　足 %d 日" % [water, food, days], UiTheme.TEXT_DIM)
+	var week_ok := water >= need and food >= need
+	main._slip_note(fleet_slip, "七日需水 %d　粮 %d　%s" % [need, need, "已足" if week_ok else "未足"], UiTheme.MOSS if week_ok else UiTheme.HONEY)
+	main._slip_note(fleet_slip, "七日水粮只计自家水手；族船与搭客各自带粮。", UiTheme.TEXT_DIM)
 
 	main._setup_reporting()
 	# 本地 main：泉州对峙期（1276-77）征船名册三选一，非对峙期内部自行返回
@@ -156,3 +227,4 @@ static func attention_desc() -> String:
 	elif a >= 25:
 		return "偶有闲话传出"
 	return "尚无人留意"
+

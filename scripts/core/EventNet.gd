@@ -2,9 +2,9 @@ class_name EventNet
 extends RefCounted
 ## 动态事件网调度器：读 data/event_net.json，每次抵港最多出一条事件。
 ##
-## 状态只放在本实例里，由调用方经 to_dict()/from_dict() 写进存档 event_net 分区。
-## 本模块不碰 autoload，也不结算奖励；pick_event 返回的事件里 choices.effects
-## 交给接入方按 meta.effect_keys 分派到 GameState/Economy/Districts/Companions。
+## 状态默认放在本实例里，可经 to_dict()/from_dict() 或 GameState.flags 的
+## nk1_evnet_ 保留前缀读写；pick_event 返回的事件里 choices.effects 可用
+## settle_effects() 按 meta.effect_keys 结算到 GameState/Economy/伙伴，接入方也可自行分派。
 ##
 ## state 可带字段（缺省按空处理）：
 ##   chapter：章序；flags：旗标字典或旗标名数组；port：当前港 id；
@@ -22,6 +22,8 @@ const MONSOON_OF_MONTH := {
 	"sw": [5, 6, 7, 8],
 	"calm": [3, 4, 9],
 }
+## 调度状态另存进 GameState.flags 的保留前缀里（只写 true 布尔旗标，经 SaveLoad 旗标归一览原样过档）。
+const PERSIST_PREFIX := "nk1_evnet_"
 
 var events: Array = []
 var meta: Dictionary = {}
@@ -82,6 +84,8 @@ func begin_port_arrival() -> void:
 
 
 func can_trigger(ev: Dictionary, state: Dictionary) -> bool:
+	if ev.is_empty():
+		return false
 	return _eligible(ev, state, _state_turn(state), _flag_set(state.get("flags", {})))
 
 
@@ -207,6 +211,359 @@ func from_dict(data) -> void:
 			var group := str(g)
 			if group != "":
 				mutex_used[group] = ""
+
+
+# ── 持久化：调度状态编进 GameState.flags 的保留前缀 ───────────────────────
+# SaveLoad 只认布尔旗标、没有 event_net 分区，故用 nk1_evnet_ 前缀旗标逐条记
+# 版本 / 回合 / 已触发（按下标保序）/ 冷却到期 / 互斥组。读写只动本前缀，
+# 其余旗标（剧情、结局、return_to_port 等）一概原样保留。
+
+## 生成带去重前缀的旗标副本（不改入参 existing）。
+func to_flags(existing: Dictionary = {}) -> Dictionary:
+	var out: Dictionary = existing.duplicate(true)
+	for key in out.keys():
+		if str(key).begins_with(PERSIST_PREFIX):
+			out.erase(key)
+	out[PERSIST_PREFIX + "v1"] = true
+	out[PERSIST_PREFIX + "turn__" + str(current_turn)] = true
+	for i in range(triggered.size()):
+		out[PERSIST_PREFIX + "seen__%d__%s" % [i, str(triggered[i])]] = true
+	for event_id in cooldowns.keys():
+		out[PERSIST_PREFIX + "cd__%s__%d" % [str(event_id), int(cooldowns[event_id])]] = true
+	for group in mutex_used.keys():
+		out[PERSIST_PREFIX + "mx__%s__%s" % [str(group), str(mutex_used[group])]] = true
+	return out
+
+
+## 从旗标字典解出调度状态；只读保留前缀，非字典当空状态。
+func from_flags(flags: Variant) -> void:
+	cooldowns = {}
+	triggered = []
+	mutex_used = {}
+	current_turn = 0
+	port_arrival_triggered = 0
+	if typeof(flags) != TYPE_DICTIONARY:
+		return
+	var src: Dictionary = flags
+	var seen_rows: Array = []
+	for key in src.keys():
+		var flag_name := str(key)
+		if not flag_name.begins_with(PERSIST_PREFIX):
+			continue
+		var val = src[key]
+		if typeof(val) == TYPE_BOOL and not bool(val):
+			continue
+		var rest := flag_name.substr(PERSIST_PREFIX.length())
+		if rest == "v1":
+			continue
+		if rest.begins_with("turn__"):
+			current_turn = int(rest.substr(6))
+		elif rest.begins_with("seen__"):
+			var tail := rest.substr(6)
+			var cut := tail.find("__")
+			if cut > 0:
+				var idx := int(tail.substr(0, cut))
+				var event_id := tail.substr(cut + 2)
+				if event_id != "":
+					seen_rows.append([idx, event_id])
+		elif rest.begins_with("cd__"):
+			var tail := rest.substr(4)
+			var cut := tail.rfind("__")
+			if cut > 0:
+				var event_id := tail.substr(0, cut)
+				var expiry := int(tail.substr(cut + 2))
+				if event_id != "":
+					cooldowns[event_id] = expiry
+		elif rest.begins_with("mx__"):
+			var tail := rest.substr(4)
+			var cut := tail.rfind("__")
+			if cut > 0:
+				var group := tail.substr(0, cut)
+				var event_id := tail.substr(cut + 2)
+				if group != "":
+					mutex_used[group] = event_id
+	seen_rows.sort_custom(func(a, b): return int(a[0]) < int(b[0]))
+	for row in seen_rows:
+		triggered.append(str(row[1]))
+
+
+## 从 GameState.flags 读回调度状态；无 GameState（纯单测）返回 false，实例留空。
+func load_persistent() -> bool:
+	var gs := _autoload_node("GameState")
+	if gs == null:
+		return false
+	var raw = gs.get("flags")
+	if typeof(raw) != TYPE_DICTIONARY:
+		return false
+	from_flags(raw)
+	return true
+
+
+## 把当前调度状态写回 GameState.flags，保留全部无关旗标；无 GameState 返回 false。
+func save_persistent() -> bool:
+	var gs := _autoload_node("GameState")
+	if gs == null:
+		return false
+	var raw = gs.get("flags")
+	if typeof(raw) != TYPE_DICTIONARY:
+		raw = {}
+		gs.set("flags", raw)
+	var flags: Dictionary = raw
+	var merged := to_flags(flags)
+	flags.clear()
+	flags.merge(merged, true)
+	return true
+
+
+func encode_persistent_flags(existing: Dictionary = {}) -> Dictionary:
+	return to_flags(existing)
+
+
+func decode_persistent_flags(flags: Variant) -> void:
+	from_flags(flags)
+
+
+func load_state() -> bool:
+	return load_persistent()
+
+
+func save_state() -> bool:
+	return save_persistent()
+
+
+# ── 事件后果结算：按 meta.effect_keys 回写 GameState / Economy / Districts / 伙伴 ──
+# 动态解析 autoload，不在解析期引用 GameState/Economy/Calendar 单例名；
+# 无 autoload 的纯单测下也不崩，回执照常带 applied / messages / companion.line。
+
+## 结算一份 choices[i].effects，返回回执：
+## {applied:[...], flags:[...], market:[命中港/货], hot_zone:[记录],
+##  companion:{id,favor,line,previous,applied}, fame:{...}, line:"", messages:[...], event_id}
+func settle_effects(effects: Variant, main: Control = null, event_id: String = "") -> Dictionary:
+	var receipt := {
+		"applied": [], "flags": [], "market": [], "hot_zone": [],
+		"companion": {}, "fame": {}, "line": "", "messages": [], "event_id": event_id,
+	}
+	if typeof(effects) != TYPE_DICTIONARY:
+		return receipt
+	var eff: Dictionary = effects
+	var gs := _autoload_node("GameState")
+	var economy := _autoload_node("Economy")
+	var calendar := _autoload_node("Calendar")
+	var applied: Array = []
+
+	if eff.has("money"):
+		var amount := int(eff["money"])
+		if gs != null and gs.has_method("add_money"):
+			gs.call("add_money", amount)
+		applied.append("money")
+	if eff.has("fame"):
+		var amount := int(eff["fame"])
+		if gs != null and gs.has_method("add_fame"):
+			var raw_fame = gs.call("add_fame", amount)
+			if typeof(raw_fame) == TYPE_DICTIONARY:
+				receipt["fame"] = raw_fame
+				if bool((raw_fame as Dictionary).get("promoted", false)):
+					var title_row = (raw_fame as Dictionary).get("title", {})
+					if typeof(title_row) == TYPE_DICTIONARY:
+						var title_name := str((title_row as Dictionary).get("name", ""))
+						var msg := "市舶司案册改题「%s」。" % title_name
+						(receipt["messages"] as Array).append(msg)
+						if main != null and is_instance_valid(main) and main.has_method("log_msg"):
+							main.call("log_msg", msg)
+		applied.append("fame")
+	for stat_key in ["network", "merchant_credit", "martial", "sea_tendency",
+			"scholar_tendency", "hometown_tendency", "pu_attention"]:
+		if not eff.has(stat_key):
+			continue
+		var floor_zero: bool = stat_key == "pu_attention"
+		_bump_stat(gs, stat_key, int(eff[stat_key]), floor_zero)
+		applied.append(stat_key)
+	if eff.has("has_customs_permit"):
+		if gs != null:
+			gs.set("has_customs_permit", bool(eff["has_customs_permit"]))
+		applied.append("has_customs_permit")
+
+	if eff.has("flag"):
+		var raw_flag = eff["flag"]
+		var flag_names: Array = raw_flag if typeof(raw_flag) == TYPE_ARRAY else [raw_flag]
+		var stored_flags: Array = []
+		for raw_name in flag_names:
+			var flag_name := str(raw_name).strip_edges()
+			if flag_name == "":
+				continue
+			if gs != null:
+				if gs.has_method("set_flag"):
+					gs.call("set_flag", flag_name)
+				else:
+					var raw_flags = gs.get("flags")
+					if typeof(raw_flags) == TYPE_DICTIONARY:
+						(raw_flags as Dictionary)[flag_name] = true
+			stored_flags.append(flag_name)
+		if not stored_flags.is_empty():
+			receipt["flags"] = stored_flags
+			applied.append("flag")
+
+	for note_key in ["note", "ledger_note"]:
+		if not eff.has(note_key):
+			continue
+		var note_text := str(eff[note_key]).strip_edges()
+		if note_text != "" and gs != null and gs.has_method("add_ledger_note"):
+			gs.call("add_ledger_note", note_text)
+		if note_text != "":
+			applied.append(note_key)
+
+	if eff.has("market"):
+		var hits := _settle_market(eff["market"], economy)
+		if not hits.is_empty() or _has_market_rows(eff["market"]):
+			receipt["market"] = hits
+			applied.append("market")
+	if eff.has("hot_zone"):
+		var zones := _settle_hot_zones(eff["hot_zone"], event_id, gs, calendar)
+		if not zones.is_empty():
+			receipt["hot_zone"] = zones
+			applied.append("hot_zone")
+	if eff.has("companion"):
+		var comp := _settle_companion(eff["companion"], gs)
+		if not comp.is_empty():
+			receipt["companion"] = comp
+			receipt["line"] = str(comp.get("line", ""))
+			if str(comp.get("id", "")) != "":
+				applied.append("companion")
+			if str(comp.get("line", "")) != "":
+				(receipt["messages"] as Array).append(str(comp["line"]))
+
+	receipt["applied"] = applied
+	if main != null and is_instance_valid(main) and main.has_method("update_status_panel"):
+		main.call("update_status_panel")
+	return receipt
+
+
+func apply_effects(effects: Variant, main: Control = null, event_id: String = "") -> Dictionary:
+	return settle_effects(effects, main, event_id)
+
+
+func _autoload_node(node_name: String) -> Node:
+	var loop: MainLoop = Engine.get_main_loop()
+	if loop == null or not (loop is SceneTree):
+		return null
+	var tree := loop as SceneTree
+	if tree.root == null:
+		return null
+	return tree.root.get_node_or_null(NodePath(node_name))
+
+
+func _bump_stat(gs: Node, stat_key: String, delta: int, floor_zero := false) -> void:
+	if gs == null:
+		return
+	var prev = gs.get(stat_key)
+	var cur := int(prev) if typeof(prev) in [TYPE_INT, TYPE_FLOAT] else 0
+	var next := cur + delta
+	if floor_zero:
+		next = maxi(0, next)
+	gs.set(stat_key, next)
+
+
+func _has_market_rows(raw: Variant) -> bool:
+	if typeof(raw) == TYPE_ARRAY:
+		return not (raw as Array).is_empty()
+	return typeof(raw) == TYPE_DICTIONARY and not (raw as Dictionary).is_empty()
+
+
+func _settle_market(raw: Variant, economy: Node) -> Array:
+	var out: Array = []
+	var rows: Array = []
+	if typeof(raw) == TYPE_ARRAY:
+		rows = raw
+	elif typeof(raw) == TYPE_DICTIONARY:
+		rows = [raw]
+	for row in rows:
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		var entry: Dictionary = row
+		if economy != null and economy.has_method("apply_news_market"):
+			var hit = economy.call("apply_news_market", entry)
+			if typeof(hit) == TYPE_ARRAY:
+				out.append_array(hit)
+			else:
+				out.append(str(entry.get("good_id", "")))
+		else:
+			out.append(str(entry.get("good_id", "")))
+	return out
+
+
+func _settle_hot_zones(raw: Variant, event_id: String, gs: Node, calendar: Node) -> Array:
+	var out: Array = []
+	var rows: Array = []
+	if typeof(raw) == TYPE_ARRAY:
+		rows = raw
+	elif typeof(raw) == TYPE_DICTIONARY:
+		rows = [raw]
+	if rows.is_empty():
+		return out
+	var today := 0
+	if calendar != null and calendar.has_method("absolute_day"):
+		today = int(calendar.call("absolute_day"))
+	for row in rows:
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		var spec: Dictionary = row
+		var district := str(spec.get("district", "")).strip_edges()
+		if district == "":
+			continue
+		var port := str(spec.get("port", "")).strip_edges()
+		var turns := maxi(0, int(spec.get("turns", 0)))
+		var until := today + turns
+		var record := {
+			"port": port, "district": district, "turns": turns,
+			"label": str(spec.get("label", "")), "event_id": event_id, "expires_day": until,
+		}
+		if gs != null:
+			var registry := {}
+			if gs.has_meta("event_net_hot_zones"):
+				var old_reg = gs.get_meta("event_net_hot_zones")
+				if typeof(old_reg) == TYPE_DICTIONARY:
+					registry = (old_reg as Dictionary).duplicate(true)
+			registry["%s|%s" % [port, district]] = record
+			gs.set_meta("event_net_hot_zones", registry)
+			var raw_districts = gs.get("districts")
+			if typeof(raw_districts) == TYPE_DICTIONARY:
+				var districts: Dictionary = raw_districts
+				if typeof(districts.get("cool", null)) != TYPE_DICTIONARY:
+					districts["cool"] = {}
+				var cool: Dictionary = districts["cool"]
+				cool["evnet_hz_" + district] = until
+		out.append(record)
+	return out
+
+
+func _settle_companion(raw: Variant, gs: Node) -> Dictionary:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return {}
+	var spec: Dictionary = raw
+	var comp_id := str(spec.get("id", "")).strip_edges()
+	if comp_id == "":
+		return {}
+	var favor := int(spec.get("favor", 0))
+	var line := str(spec.get("line", ""))
+	var info := {"id": comp_id, "favor": favor, "line": line, "applied": false, "previous": 0}
+	if gs == null:
+		return info
+	var block := {}
+	if gs.has_meta("companions_v5"):
+		var old_block = gs.get_meta("companions_v5")
+		if typeof(old_block) == TYPE_DICTIONARY:
+			block = (old_block as Dictionary).duplicate(true)
+	var raw_bond = block.get("bond_flags", {})
+	if typeof(raw_bond) != TYPE_DICTIONARY:
+		raw_bond = {}
+	var bond: Dictionary = raw_bond
+	var prev := int(bond.get(comp_id, 0))
+	bond[comp_id] = favor
+	block["bond_flags"] = bond
+	gs.set_meta("companions_v5", block)
+	info["previous"] = prev
+	info["applied"] = true
+	return info
 
 
 func _event_by_id(event_id: String) -> Dictionary:
@@ -506,3 +863,282 @@ func _as_array(raw) -> Array:
 			out.append(str(x))
 		return out
 	return []
+
+
+## 动态事件册页：与章节册页同占 main._chapter_host，但自己吃下确认/取消，
+## 免得未聚焦按钮时 ui_accept 冒到 Main 被当成章节册页确认。
+class EventSheet extends Control:
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+
+
+static func maybe_trigger_on_port(main: Control, port_id: String, wait_for_banner: bool) -> void:
+	if not is_instance_valid(main) or not main.is_inside_tree():
+		return
+	if not wait_for_banner:
+		_trigger_event_net_now(main, port_id, str(main.current_scene_id))
+		return
+	if main.has_meta("_event_net_pending") and bool(main.get_meta("_event_net_pending")):
+		return
+	main.set_meta("_event_net_pending", true)
+	var tree: SceneTree = main.get_tree()
+	if tree == null:
+		main.set_meta("_event_net_pending", false)
+		return
+	var expected_scene := str(main.current_scene_id)
+	# 2.75 秒：盖过抵港挂签 2.65 秒自退，留一拍余量。
+	tree.create_timer(2.75).timeout.connect(func(): _trigger_event_net_now(main, port_id, expected_scene))
+
+
+static func _trigger_event_net_now(main: Control, port_id: String, expected_scene: String) -> void:
+	if not is_instance_valid(main) or not main.is_inside_tree():
+		return
+	if main.has_meta("_event_net_pending"):
+		main.set_meta("_event_net_pending", false)
+	if expected_scene != "" and str(main.current_scene_id) != expected_scene:
+		return
+	if GameManager.get_port_by_id(port_id).is_empty():
+		return
+	if _event_net_overlay_active(main):
+		return
+	var net := EventNet.new()
+	if net.events.is_empty():
+		return
+	net.load_persistent()
+	net.begin_port_arrival()
+	var turn: int = Calendar.absolute_day()
+	net.tick_turn(turn)
+	var state := _event_net_state(port_id, turn)
+	var ev := net.pick_event(state)
+	if ev.is_empty():
+		return
+	_present_event_net(main, port_id, net, ev, turn)
+
+
+static func _event_net_overlay_active(main: Control) -> bool:
+	if GameState.is_ended() or GameState.siege_open():
+		return true
+	if main._chapter_host != null and is_instance_valid(main._chapter_host):
+		return true
+	if main._save_host != null and is_instance_valid(main._save_host):
+		return true
+	if main._codex != null and is_instance_valid(main._codex):
+		return true
+	if main._chars_wire != null and is_instance_valid(main._chars_wire):
+		return true
+	if main._vision_stage != null and is_instance_valid(main._vision_stage):
+		return true
+	if main._companion_preview != null and is_instance_valid(main._companion_preview):
+		return true
+	if main._ledger_layer != null and is_instance_valid(main._ledger_layer) and main._ledger_layer.visible:
+		return true
+	if main._cg_dialogue:
+		return true
+	if main.investigation_mode.visible or main.npc_mode.visible or main.title_mode.visible:
+		return true
+	if main._shore_kind_now != "port":
+		return true
+	return false
+
+
+static func _event_net_state(port_id: String, turn: int) -> Dictionary:
+	var companions: Array = []
+	if GameState.has_meta("companions_v5"):
+		var raw_block = GameState.get_meta("companions_v5")
+		if typeof(raw_block) == TYPE_DICTIONARY:
+			var active = (raw_block as Dictionary).get("active_ids", [])
+			if typeof(active) == TYPE_ARRAY:
+				for cid in active:
+					var sid := str(cid)
+					if sid != "" and not (sid in companions):
+						companions.append(sid)
+	var cargo: Dictionary = {}
+	for gid in Fleet.cargo.keys():
+		var stack = Fleet.cargo[gid]
+		if typeof(stack) == TYPE_DICTIONARY:
+			cargo[str(gid)] = int((stack as Dictionary).get("qty", 0))
+		else:
+			cargo[str(gid)] = int(stack)
+	return {
+		"chapter": GameState.chapter,
+		"flags": GameState.flags.duplicate(true),
+		"port": port_id,
+		"year": Calendar.year,
+		"month": Calendar.month,
+		"turn": turn,
+		"money": GameState.money,
+		"fame": GameState.fame,
+		"debt": GameState.debt,
+		"pu_attention": GameState.pu_attention,
+		"has_customs_permit": GameState.has_customs_permit,
+		"identity": str(GameState.identity),
+		"cargo": cargo,
+		"companions": companions,
+	}
+
+
+static func _present_event_net(main: Control, port_id: String, net: EventNet, ev: Dictionary, turn: int) -> bool:
+	if not is_instance_valid(main) or _event_net_overlay_active(main):
+		return false
+	if main._chapter_host != null and is_instance_valid(main._chapter_host):
+		return false
+	var event_id := str(ev.get("id", ""))
+	if event_id == "":
+		return false
+	var host := EventSheet.new()
+	host.name = "EventNetSheet"
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var dim := ColorRect.new()
+	dim.color = UiTheme.DIM
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	host.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(center)
+
+	var sheet_w := 640
+	var sheet := PanelContainer.new()
+	sheet.add_theme_stylebox_override("panel", UiTheme.panel())
+	sheet.custom_minimum_size = Vector2(sheet_w, 0)
+	center.add_child(sheet)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 22)
+	margin.add_theme_constant_override("margin_right", 22)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	sheet.add_child(margin)
+
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(sheet_w - 44, 0)
+	col.add_theme_constant_override("separation", 10)
+	margin.add_child(col)
+
+	var kicker := Label.new()
+	kicker.text = "抵港见闻"
+	UiTheme.style_section_label(kicker)
+	if UiTheme.IS_JUANBEN:
+		kicker.add_theme_font_size_override("font_size", 16)
+		kicker.add_theme_font_override("font", UiTheme.body_spaced(2))
+	col.add_child(kicker)
+
+	var head := Label.new()
+	head.text = str(ev.get("title", ""))
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UiTheme.style_heading(head)
+	col.add_child(head)
+
+	var summary_text := str(ev.get("summary", ""))
+	var body_w := sheet_w - 80
+	var body_h := 72
+	if main.has_method("_chapter_body_height"):
+		body_h = clampi(int(main.call("_chapter_body_height", summary_text, body_w)), 60, 260)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(body_w, body_h)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	var body_label := Label.new()
+	body_label.text = summary_text
+	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_label.custom_minimum_size = Vector2(body_w, 0)
+	body_label.add_theme_font_override("font", UiTheme.font())
+	body_label.add_theme_font_size_override("font_size", UiTheme.SIZE_BODY)
+	body_label.add_theme_color_override("font_color", UiTheme.TEXT)
+	body_label.add_theme_constant_override("line_spacing", UiTheme.LINE_BODY)
+	scroll.add_child(body_label)
+	col.add_child(UiTheme.fade_scroll(scroll, 24))
+
+	var choices_box := VBoxContainer.new()
+	choices_box.add_theme_constant_override("separation", 8)
+	col.add_child(choices_box)
+	var first_btn: Button = null
+	var raw_choices = ev.get("choices", [])
+	if typeof(raw_choices) == TYPE_ARRAY:
+		for raw_choice in raw_choices:
+			if typeof(raw_choice) != TYPE_DICTIONARY:
+				continue
+			var choice: Dictionary = raw_choice
+			var label := str(choice.get("label", ""))
+			if label == "":
+				continue
+			var btn := Button.new()
+			btn.text = label
+			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			choices_box.add_child(btn)
+			UiTheme.style_button(btn, false)
+			btn.pressed.connect(func(): _on_event_choice(main, host, net, ev, choice, body_label, choices_box, turn))
+			if first_btn == null:
+				first_btn = btn
+	if first_btn == null:
+		host.free()
+		return false
+
+	main.add_child(host)
+	main._chapter_host = host
+	UiTheme.pop_in(sheet)
+	net.mark_triggered(event_id, turn)
+	net.save_persistent()
+	first_btn.call_deferred("grab_focus")
+	return true
+
+
+static func _on_event_choice(
+	main: Control, host: Control, net: EventNet, ev: Dictionary, choice: Dictionary,
+	body_label: Label, choices_box: VBoxContainer, turn: int
+) -> void:
+	if not is_instance_valid(main) or not is_instance_valid(host):
+		return
+	if host.has_meta("_event_chosen") and bool(host.get_meta("_event_chosen")):
+		return
+	host.set_meta("_event_chosen", true)
+	var event_id := str(ev.get("id", ""))
+	var effects = choice.get("effects", {})
+	var receipt: Dictionary = net.settle_effects(effects, main, event_id)
+	var lines: Array = []
+	var result_text := str(choice.get("result", ""))
+	if result_text != "":
+		lines.append(result_text)
+	var comp_line := str(receipt.get("line", ""))
+	if comp_line != "" and not (comp_line in result_text):
+		lines.append(comp_line)
+	var raw_msgs = receipt.get("messages", [])
+	if typeof(raw_msgs) == TYPE_ARRAY:
+		for raw_msg in raw_msgs:
+			var msg := str(raw_msg)
+			if msg != "" and msg != comp_line and not (msg in result_text) and not (msg in lines):
+				lines.append(msg)
+	var shown_text := "\n".join(lines) if not lines.is_empty() else "此事已了。"
+	if is_instance_valid(body_label):
+		body_label.text = shown_text
+	if main.has_method("log_msg"):
+		main.log_msg("【%s】%s" % [str(ev.get("title", "")), shown_text])
+	if is_instance_valid(choices_box):
+		for child in choices_box.get_children():
+			child.queue_free()
+		var done := Button.new()
+		done.text = "记下了"
+		done.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		choices_box.add_child(done)
+		UiTheme.style_button(done, true)
+		done.pressed.connect(func(): _close_event_sheet(main, host))
+		done.call_deferred("grab_focus")
+	if main.has_method("update_status_panel"):
+		main.update_status_panel()
+
+
+static func _close_event_sheet(main: Control, host: Control) -> void:
+	if not is_instance_valid(host):
+		return
+	if is_instance_valid(main) and main._chapter_host == host:
+		main._chapter_host = null
+	host.queue_free()
+	if is_instance_valid(main) and main.has_method("update_status_panel"):
+		main.update_status_panel()

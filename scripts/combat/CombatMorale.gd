@@ -34,6 +34,7 @@
 extends RefCounted
 
 const _SELF := preload("res://scripts/combat/CombatMorale.gd")
+const _Roster := preload("res://scripts/companions/CompanionRoster.gd")
 const DATA_PATH := "res://data/combat_morale.json"
 ## 船节点 meta 键（挂件写 snapshot()）；挂件自己进的 group
 const META_KEY := &"nk1_combat_morale"
@@ -125,10 +126,18 @@ var _live := false
 var _calm_for := 999.0
 var _once_done: Dictionary = {}
 var _notes: Array = []
+## 随船伙伴（只有我方、且确有在船伙伴时才生效；无伙伴时以下字段全为默认，旧路径不变）
+var companion_ids: Array = []
+var companion_morale_bonus := 0.0
+var companion_steady := false
+var companion_scout_bonus := 0.0
+var companion_archer_mul := 1.0
+var companion_dive_mul := 1.0
+var _steady_once_done := false
 
 
 ## opts：side（player / enemy）、name、type（ships.json 船型，定风气）、temper（直接指定风气）、morale、crew、
-## hull、hull_max（缺省 = hull）、command（0–1）、lead、yiren
+## hull、hull_max（缺省 = hull）、command（0–1）、lead、yiren；companion_ids / active_ids 可显式传入在船伙伴
 func _init(opts: Dictionary = {}) -> void:
 	_d = data()
 	_live = is_live()
@@ -145,6 +154,8 @@ func _init(opts: Dictionary = {}) -> void:
 	hull = maxf(0.0, float(opts.get("hull", 0.0)))
 	hull_max = maxf(hull, float(opts.get("hull_max", hull)))
 	yiren = maxi(0, int(opts.get("yiren", 0)))
+	if side == SIDE_PLAYER:
+		_apply_companion_opts(opts)
 	# 开战那一刻最差也只是思退：航行士气本就见底的船，挨了第一下才溃，不开局就跑
 	state = _band_state(value) if _live else STEADY
 
@@ -329,7 +340,7 @@ static func create(opts: Dictionary = {}) -> _SELF:
 
 
 ## 我方一页：fleet 是 Fleet autoload（或同形对象），ship 是海战场景的旗舰（Ship），可空。只读不写。
-static func for_player(fleet: Object, ship: Object = null, martial := 50.0, yiren_level := 0) -> _SELF:
+static func for_player(fleet: Object, ship: Object = null, martial := 50.0, yiren_level := 0, companion_ids: Array = []) -> _SELF:
 	var fs: Dictionary = {}
 	if fleet != null and fleet.has_method("flagship"):
 		var v: Variant = fleet.call("flagship")
@@ -340,11 +351,14 @@ static func for_player(fleet: Object, ship: Object = null, martial := 50.0, yire
 		crew_n = int(fleet.call("total_crew"))
 	var h := _prop_f(ship, "hull_hp", float(fs.get("durability", 100.0)))
 	var hm := _prop_f(ship, "max_hp", float(fs.get("max_durability", h)))
-	return new({
+	var player_opts := {
 		"side": SIDE_PLAYER, "name": str(fs.get("name", "")), "type": str(fs.get("type", "")),
 		"morale": _prop_f(fleet, "morale", 60.0), "crew": crew_n, "hull": h, "hull_max": hm,
 		"command": clampf(martial / 100.0, 0.0, 1.0), "lead": true, "yiren": yiren_level,
-	})
+	}
+	if not companion_ids.is_empty():
+		player_opts["companion_ids"] = companion_ids
+	return new(player_opts)
 
 
 ## 敌船一页：ship 是 PirateShip（或同形对象），读 ship_type / ship_name / enemy_morale / crew / hull_hp / captain_force。
@@ -372,6 +386,338 @@ static func _prop_s(o: Object, prop: String, fallback: String) -> String:
 	return fallback if v == null or str(v).strip_edges() == "" else str(v)
 
 
+# ── 随船伙伴（null 安全；无在船伙伴时不参与任何算式） ──────
+
+static func _global_node(node_name: String) -> Node:
+	var loop := Engine.get_main_loop()
+	if loop is SceneTree:
+		return (loop as SceneTree).root.get_node_or_null(node_name)
+	return null
+
+
+static func _parse_companion_ids(val) -> Array:
+	var out: Array = []
+	if val is Array:
+		for item in val:
+			if item is String:
+				var s := str(item)
+				if s != "" and not out.has(s):
+					out.append(s)
+			elif item is Dictionary:
+				var id := str((item as Dictionary).get("id", ""))
+				if id != "" and not out.has(id):
+					out.append(id)
+	elif val is Dictionary:
+		var d: Dictionary = val
+		for key in ["active_ids", "companion_ids"]:
+			if d.has(key):
+				return _parse_companion_ids(d[key])
+	return _clean_companion_ids(out)
+
+
+static func _clean_companion_ids(ids: Array) -> Array:
+	var out: Array = []
+	if not _Roster.get_all().is_empty():
+		for item in ids:
+			var cid := str(item)
+			if cid == "" or out.has(cid):
+				continue
+			if _Roster.get_by_id(cid).is_empty():
+				continue
+			out.append(cid)
+	return out
+
+
+## 在船伙伴：优先显式传入；否则按 GameState 方法 / 元数据 companions_v5、SaveLoad 缓存顺序只读。
+static func resolve_companion_ids(explicit = []) -> Array:
+	var got = _parse_companion_ids(explicit)
+	if not got.is_empty():
+		return got
+	if explicit is Array and not (explicit as Array).is_empty():
+		return got
+	if explicit is Dictionary and not (explicit as Dictionary).is_empty():
+		return got
+	var gs := _global_node("GameState")
+	if gs != null:
+		for m in ["get_active_companion_ids", "active_companion_ids", "get_active_companions", "active_companions", "companion_active_ids"]:
+			if gs.has_method(m):
+				var v := _parse_companion_ids(gs.call(m))
+				if not v.is_empty() or _list_like(gs.call(m)):
+					return v
+		for p in ["active_companion_ids", "active_companions", "companion_active_ids"]:
+			var v2 = gs.get(p)
+			if _list_like(v2):
+				return _parse_companion_ids(v2)
+		var meta = gs.get_meta("companions_v5", {})
+		if meta is Dictionary:
+			var mlist = _parse_companion_ids((meta as Dictionary).get("active_ids", []))
+			if not mlist.is_empty():
+				return mlist
+	var sl := _global_node("SaveLoad")
+	if sl != null:
+		var cache = sl.get("_companions_v5_cache")
+		if cache is Dictionary:
+			var clist = _parse_companion_ids((cache as Dictionary).get("active_ids", []))
+			if not clist.is_empty():
+				return clist
+	return []
+
+
+static func _list_like(val) -> bool:
+	return val is Array or (val is Dictionary and ((val as Dictionary).has("active_ids") or (val as Dictionary).has("companion_ids")))
+
+
+## 汇总在船伙伴的被动：稳气、押阵 / 从位士气、射手压白刃、潜水减损、斥候弃战。
+static func companion_profile(ids: Array) -> Dictionary:
+	var prof := {
+		"ids": [], "steady": false, "morale_bonus": 0.0, "enemy_melee_mul": 1.0,
+		"dive_loss_mul": 1.0, "flee_bonus": 0.0, "navy": false,
+	}
+	if ids.is_empty():
+		return prof
+	var clean := _clean_companion_ids(ids)
+	prof["ids"] = clean
+	var steady := false
+	var bonus := 0.0
+	var melee_mul := 1.0
+	var dive_mul := 1.0
+	var flee_bonus := 0.0
+	var navy := false
+	for cid in clean:
+		var rec: Dictionary = _Roster.get_by_id(str(cid))
+		if rec.is_empty():
+			continue
+		var duty = rec.get("duty", {})
+		var battle: Array = []
+		if duty is Dictionary and (duty as Dictionary).get("battle") is Array:
+			for b in (duty as Dictionary).get("battle", []):
+				if b is String:
+					battle.append(str(b))
+		var traits: Array = []
+		if rec.get("traits") is Array:
+			for t in rec.get("traits", []):
+				if t is String:
+					traits.append(str(t))
+		var hook = rec.get("combat_hook", null)
+		var has_hook := hook is Dictionary and not (hook as Dictionary).is_empty()
+		var h: Dictionary = hook if has_hook else {}
+		var combat_notes: Array = []
+		if rec.get("niche") is Array:
+			for n in rec.get("niche", []):
+				if n is Dictionary and (str((n as Dictionary).get("kind", "")) == "combat" or str((n as Dictionary).get("slot", "")) != ""):
+					var note := str((n as Dictionary).get("note", ""))
+					if note != "":
+						combat_notes.append(note)
+		var has_shenu := battlefield_has(battle, "shenu")
+		var has_chihou := battlefield_has(battle, "chihou")
+		var is_steady := false
+		if has_hook and h.has("morale_steady"):
+			is_steady = bool(h["morale_steady"])
+		else:
+			is_steady = bool(rec.get("p1", false)) or not battle.is_empty() or not combat_notes.is_empty()
+		if is_steady:
+			steady = true
+		if battle.has("yazhen"):
+			bonus = maxf(bonus, 3.0)
+			navy = true
+		elif battle.has("chihou") or battle.has("chuanzhang"):
+			bonus = maxf(bonus, 2.0)
+			navy = true
+		elif has_shenu:
+			navy = true
+		if traits.has("shuizhan"):
+			navy = true
+		# 射手 / 弓弩：仅射手位（或旧条目的战斗短句 / 显式钩子）生效；多员取最强，不叠乘。
+		var bow_hit := has_shenu or _notes_have(combat_notes, ["敌方白刃", "吹筒", "弓弩", "标枪"])
+		if has_hook and (h.has("enemy_melee_mul") or h.has("enemy_melee_factor") or h.has("bow_mul")):
+			var hm = h.get("enemy_melee_mul", h.get("enemy_melee_factor", h.get("bow_mul", 1.0)))
+			if (hm is float or hm is int) and float(hm) > 0.0:
+				melee_mul = minf(melee_mul, float(hm))
+				bow_hit = false
+		if bow_hit:
+			var parsed := _archer_enemy_mul(rec, traits, combat_notes)
+			melee_mul = minf(melee_mul, parsed)
+		# 斥候位潜水 / 泅水：白刃失利水手折损 ×0.75；其他战位不带。
+		var dive_trait := traits.has("qianshui") or traits.has("yinshui")
+		var dive_hit := has_chihou and (dive_trait \
+			or (_notes_have(combat_notes, ["潜水", "泅水"]) and _notes_have(combat_notes, ["白刃失利", "折损"])))
+		if has_hook and (h.has("dive_loss_mul") or h.has("loss_mul") or h.has("sailor_loss_mul")):
+			var dm = h.get("dive_loss_mul", h.get("loss_mul", h.get("sailor_loss_mul", 1.0)))
+			if (dm is float or dm is int) and float(dm) > 0.0:
+				dive_mul = minf(dive_mul, float(dm))
+				dive_hit = false
+		if dive_hit:
+			var dmul := _note_mul(combat_notes, ["潜水", "泅水"], 0.75)
+			dive_mul = minf(dive_mul, dmul)
+		# 斥候位：斥候特技且航术 ≥40 才加弃战掷骰 +0.05（封顶 0.9）；显式钩子直接采信。
+		var explicit_scout := false
+		if has_hook and (h.get("flee_bonus") is float or h.get("flee_bonus") is int):
+			var hf := float(h["flee_bonus"])
+			if hf > 0.0:
+				flee_bonus = maxf(flee_bonus, hf)
+				explicit_scout = true
+		elif has_hook and (h.get("scout_bonus") is float or h.get("scout_bonus") is int):
+			var hs := float(h["scout_bonus"])
+			if hs > 0.0:
+				flee_bonus = maxf(flee_bonus, hs)
+				explicit_scout = true
+		if not explicit_scout and has_chihou:
+			var hang := _attr_of(rec, "hang", 0.0)
+			var scout_ok := (traits.has("chihou") and hang >= 40.0) \
+				or _notes_have(combat_notes, ["斥候", "弃战"])
+			if scout_ok:
+				flee_bonus = maxf(flee_bonus, 0.05)
+				navy = true
+	prof["steady"] = steady
+	prof["morale_bonus"] = bonus
+	prof["enemy_melee_mul"] = melee_mul
+	prof["dive_loss_mul"] = dive_mul
+	prof["flee_bonus"] = flee_bonus
+	prof["navy"] = navy
+	return prof
+
+
+static func battlefield_has(battle: Array, slot: String) -> bool:
+	for b in battle:
+		if str(b) == slot:
+			return true
+	return false
+
+
+static func _notes_have(notes: Array, needles: Array) -> bool:
+	for n in notes:
+		var s := str(n)
+		for needle in needles:
+			if s.find(str(needle)) >= 0:
+				return true
+	return false
+
+
+static func _note_mul(notes: Array, needles: Array, fallback: float) -> float:
+	var best := fallback
+	var found := false
+	for n in notes:
+		var s := str(n)
+		var hit := false
+		for needle in needles:
+			if s.find(str(needle)) >= 0:
+				hit = true
+				break
+		if not hit:
+			continue
+		var idx := s.find("×")
+		if idx < 0:
+			idx = s.find("x")
+		if idx < 0:
+			continue
+		var num := ""
+		var i := idx + 1
+		while i < s.length():
+			var c := s.unicode_at(i)
+			if (c >= 48 and c <= 57) or c == 46:
+				num += s.substr(i, 1)
+				i += 1
+			elif num == "":
+				i += 1
+			else:
+				break
+		if num != "" and float(num) > 0.0:
+			if not found:
+				best = float(num)
+				found = true
+			else:
+				best = minf(best, float(num))
+	return best
+
+
+static func _attr_of(rec: Dictionary, key: String, fallback: float = 0.0) -> float:
+	var attrs = rec.get("attrs", {})
+	if attrs is Dictionary and (attrs as Dictionary).has(key):
+		var v = (attrs as Dictionary)[key]
+		if v is float or v is int:
+			return float(v)
+	var raw = rec.get(key, null)
+	if raw is float or raw is int:
+		return float(raw)
+	return fallback
+
+
+static func _archer_enemy_mul(rec: Dictionary, traits: Array, combat_notes: Array) -> float:
+	var parsed := _note_mul(combat_notes, ["敌方白刃", "吹筒", "弓弩", "标枪"], 0.0)
+	if parsed > 0.0 and parsed <= 1.0:
+		return parsed
+	var wu := _attr_of(rec, "wu", 0.0)
+	if traits.has("chuitong"):
+		return 0.95 if wu >= 50.0 else 1.0
+	if traits.has("biaoqiang"):
+		return 0.97
+	if traits.has("gongnu"):
+		return 0.95 if wu >= 60.0 else 0.97
+	return 0.95 if wu >= 60.0 else 0.97
+
+
+func _apply_companion_opts(opts: Dictionary) -> void:
+	var explicit := false
+	var raw = null
+	for key in ["companion_ids", "active_ids", "active_companions", "companions"]:
+		if opts.has(key):
+			explicit = true
+			raw = opts[key]
+			break
+	var ids: Array = _parse_companion_ids(raw) if explicit else resolve_companion_ids([])
+	if ids.is_empty():
+		return
+	var prof := companion_profile(ids)
+	companion_ids = (prof.get("ids", []) as Array).duplicate()
+	companion_steady = bool(prof.get("steady", false))
+	companion_scout_bonus = float(prof.get("flee_bonus", 0.0))
+	companion_archer_mul = float(prof.get("enemy_melee_mul", 1.0))
+	companion_dive_mul = float(prof.get("dive_loss_mul", 1.0))
+	companion_morale_bonus = float(prof.get("morale_bonus", 0.0))
+	if companion_morale_bonus > 0.0:
+		start_value = clampf(start_value + companion_morale_bonus, 0.0, 100.0)
+		value = start_value
+
+
+## 一次稳气：仅我方、仅在船伙伴可稳气且未用过时；把士气托回原档位下沿，不多加全局系数。
+func _companion_steady_guard(before_state: String) -> bool:
+	if not _live or side != SIDE_PLAYER or not companion_steady or _steady_once_done or state == STRUCK:
+		return false
+	_steady_once_done = true
+	var floor_v := _band_floor(before_state)
+	if value < floor_v:
+		value = floor_v
+	return true
+
+
+func companion_steady_used() -> bool:
+	return _steady_once_done
+
+
+func companion_flee_bonus() -> float:
+	return companion_scout_bonus if side == SIDE_PLAYER else 0.0
+
+
+func companion_enemy_melee_mul() -> float:
+	return companion_archer_mul if side == SIDE_PLAYER else 1.0
+
+
+func companion_loss_mul() -> float:
+	return companion_dive_mul if side == SIDE_PLAYER else 1.0
+
+
+func companion_summary() -> Dictionary:
+	return {
+		"ids": companion_ids.duplicate(),
+		"steady": companion_steady,
+		"steady_used": _steady_once_done,
+		"morale_bonus": companion_morale_bonus,
+		"enemy_melee_mul": companion_archer_mul,
+		"dive_loss_mul": companion_dive_mul,
+		"flee_bonus": companion_scout_bonus,
+	}
+
+
 # ── 事件 ──────────────────────────────────────────────
 
 ## 压士气。风气（shock_mult）与号令（shock_relief）打折；返回实扣。
@@ -379,8 +725,11 @@ func shock(amount: float, _cause := "") -> float:
 	if not _live or state == STRUCK or amount <= 0.0:
 		return 0.0
 	var before := value
+	var before_state := state
 	value = clampf(value - amount * _stress_mult(), 0.0, 100.0)
 	_calm_for = 0.0
+	if _companion_steady_guard(before_state):
+		_note("steady_again")
 	_evaluate(before - value)
 	return before - value
 
@@ -456,6 +805,8 @@ func grapple(as_attacker := false) -> void:
 	grappled = true
 	grappled_as_attacker = as_attacker
 	if as_attacker:
+		if _companion_steady_guard(state):
+			_note("steady_again")
 		lift(_n("lift", "boarder_elan") * _temper_n("elan", 1.0), "board")
 	else:
 		shock(_n("shock", "grappled"), "grappled")
@@ -783,12 +1134,21 @@ func hud_text() -> String:
 
 
 func snapshot() -> Dictionary:
-	return {
+	var out := {
 		"side": side, "name": ship_name, "temper": temper, "value": int(round(value)), "start": int(round(start_value)),
 		"state": state, "label": label(), "fire": fire_factor(), "melee": melee_factor(), "sail": sail_factor(),
 		"pressure": pressure(), "causes": pressure_causes(), "board_chance": board_chance(),
 		"routing": is_routing(), "struck": has_struck(), "escaped": escaped, "captain_down": captain_down, "live": _live,
 	}
+	if not companion_ids.is_empty():
+		out["companion_ids"] = companion_ids.duplicate()
+		out["companion_morale_bonus"] = companion_morale_bonus
+		out["companion_steady"] = companion_steady
+		out["companion_steady_used"] = _steady_once_done
+		out["companion_enemy_melee_mul"] = companion_archer_mul
+		out["companion_dive_loss_mul"] = companion_dive_mul
+		out["companion_flee_bonus"] = companion_scout_bonus
+	return out
 
 
 ## 战后回写航行士气的建议值（调用方决定写不写 Fleet.morale）：战中涨落按 carry.ratio 带回，溃过、降过另扣
@@ -1279,6 +1639,10 @@ class Tracker extends Node:
 			var voyage := _root_node("Voyage")
 			if voyage != null and voyage.has_method("flee_success_chance"):
 				chance = float(voyage.call("flee_success_chance"))
+			if _player != null:
+				var bonus := _player.companion_flee_bonus()
+				if bonus > 0.0:
+					chance = minf(0.9, chance + bonus)
 			dat["flee_ok"] = rng.randf() < chance * _SELF._num("rout", "flee_factor", 1.0)
 		_verdict_sent = true
 		verdict.emit(str(out["outcome"]), dat)

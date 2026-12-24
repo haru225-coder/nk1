@@ -1,10 +1,105 @@
 {
   "meta": {
     "title": "敌舰船名池",
-    "note": "按阵营与角色分组。单场最多 8 艘，各池条数均不少于 8（旗舰池另有冗余），生成时仍会跨池查重并加番号兜底。角色：flagship 旗舰 / boarder 接舷 / harasser 游击。factions 的键是标准阵营 id，aliases 供调用方传中文名或旧称。"
+    "note": "按势力与角色分组；海区（sea_regions）、船级（ship_classes）另备薄池，取名时叠在势力池前，缺位自动回落。单场最多 8 艘，各势力主池条数均不少于 8，生成时仍会跨池查重并加番号兜底。角色：flagship 旗舰 / boarder 接舷 / harasser 游击（skirmisher 同 harasser）。factions 的键是标准阵营 id，aliases 供调用方传中文名或旧称。"
   },
   "max_ships": 8,
   "roles": ["flagship", "boarder", "harasser"],
+  "role_aliases": {"skirmisher": "harasser", "harass": "harasser", "board": "boarder", "flag": "flagship"},
+  "sea_regions": {
+    "minyue": {
+      "name": "闽粤",
+      "aliases": ["minyue", "fujian", "quanzhou", "闽海", "闽粤", "泉州", "刺桐", "兴化"],
+      "roles": {
+        "flagship": ["闽海楼船", "刺桐大舶", "兴化巨舰"],
+        "boarder": ["闽海跳帮船", "刺桐钩船", "湄洲哨船", "兴化快哨"],
+        "harasser": ["湄洲轻舟", "闽海走舸", "刺桐快艇", "兴化游哨"],
+        "generic": ["闽海小哨", "刺桐小舟"]
+      }
+    },
+    "donghai": {
+      "name": "东海",
+      "aliases": ["donghai", "east_sea", "浙海", "东海", "明州", "庆元", "舟山"],
+      "roles": {
+        "flagship": ["镇海楼船", "明州大舰", "定海神舟"],
+        "boarder": ["东海哨船", "明州快船", "镇海钩船"],
+        "harasser": ["舟山快艇", "东海游艇", "明州轻舟"],
+        "generic": ["浙海小哨", "东海哨艇"]
+      }
+    },
+    "nanhai": {
+      "name": "南海",
+      "aliases": ["nanhai", "south_sea", "nanyang", "yashan", "南海", "崖山", "南洋", "占城", "广州"],
+      "roles": {
+        "flagship": ["南海楼船", "崖山巨舰", "占城宝舶"],
+        "boarder": ["南海跳帮船", "崖山哨船", "番禺快船"],
+        "harasser": ["南海轻帆", "崖山快艇", "占城游舸"],
+        "generic": ["南海小哨", "崖山小舟"]
+      }
+    },
+    "duima": {
+      "name": "对马",
+      "aliases": ["duima", "tsushima", "wokou", "对马", "倭海", "松浦", "玄界"],
+      "roles": {
+        "flagship": ["对马黑帆船", "松浦大寇船", "玄界巨舶"],
+        "boarder": ["对马跳帮船", "松浦钩船", "玄界快船"],
+        "harasser": ["对马快舟", "玄界轻哨", "松浦走舸"],
+        "generic": ["对马小艇", "倭海小哨"]
+      }
+    }
+  },
+  "ship_classes": {
+    "pirate_boat": {
+      "name": "海寇快船",
+      "aliases": ["pirate_boat", "快船", "海寇快船", "haikou_boat"],
+      "roles": {
+        "flagship": ["黑帆大寇船"],
+        "boarder": ["跳帮快船", "钩索快艇", "急桨快船"],
+        "harasser": ["轻舟哨艇", "水鬼快艇", "浪里快艇"],
+        "generic": ["海寇快舟", "寇船小哨"]
+      }
+    },
+    "sea_falcon": {
+      "name": "元军海鹘",
+      "aliases": ["sea_falcon", "yuan_patrol", "patrol", "海鹘", "哨船"],
+      "roles": {
+        "flagship": ["镇海海鹘", "威远海鹘"],
+        "boarder": ["巡海快船", "水军箭船", "巡哨艍船"],
+        "harasser": ["轻捷哨船", "游奕快船", "飞哨快船"],
+        "generic": ["巡海水哨", "元军小哨"]
+      }
+    },
+    "fu_ship_medium": {
+      "name": "福船",
+      "aliases": ["fu_ship_medium", "fu", "福船", "大福船"],
+      "roles": {
+        "flagship": ["刺桐大福船", "横海大福船"],
+        "boarder": ["福船跳帮队", "福船护舶"],
+        "harasser": ["福船游哨", "轻帆快舶"],
+        "generic": ["福船辅哨"]
+      }
+    },
+    "patrol_boat": {
+      "name": "巡哨艇",
+      "aliases": ["patrol_boat", "small_patrol", "巡哨艇", "小哨船"],
+      "roles": {
+        "flagship": ["巡海楼船"],
+        "boarder": ["沿江哨艇", "巡江快船"],
+        "harasser": ["短桨哨艇", "探水哨船"],
+        "generic": ["巡江小艇"]
+      }
+    },
+    "fire_ship": {
+      "name": "火船",
+      "aliases": ["fire_ship", "火船", "火舸"],
+      "roles": {
+        "flagship": ["火攻大舶"],
+        "boarder": ["火船死士"],
+        "harasser": ["引火快舟"],
+        "generic": ["火船"]
+      }
+    }
+  },
   "factions": {
     "yuan": {
       "name": "元军水师",

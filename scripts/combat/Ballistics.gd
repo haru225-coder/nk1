@@ -139,6 +139,15 @@ const MORALE_SPREAD_K := 0.4
 const ROLL_WIND_LO := 60.0
 const ROLL_WIND_HI := 200.0
 const ROLL_SPREAD_K := 0.6
+## 顺风 / 顶风射程修正幅度：参考风力、正顺 / 正顶时约 +15% / −15%（各武器按 wind_k 微调）
+const WIND_RANGE_K := 0.15
+const WIND_RANGE_K_REF := 0.10
+## 高浪对远射的额外散布：浪越大、距离越远，长程命中掉得越明显
+const WAVE_FAR_SPREAD_K := 0.35
+## 能见度基准（步，同 combat_sea_state.json weather clear）：雾里有效射程缩到约六成
+const VISIBILITY_REF_BU := 600.0
+const VISIBILITY_MIN_FACTOR := 0.55
+const VISIBILITY_SPREAD_K := 0.35
 
 const CANNONBALL_SCENE := "res://scenes/Cannonball.tscn"
 const SEA_STATE_PATH := "res://scripts/combat/SeaState.gd"
@@ -172,6 +181,70 @@ static func is_lob(id: String) -> bool:
 
 static func is_heavy(id: String) -> bool:
 	return bool(weapon(id).get("heavy", false))
+
+
+# ── 风 / 浪 / 能见度修正（纯函数，供探针与 AI 单独量）────────────
+
+## 顺风增程 / 顶风减程 / 横风不改射程。wind 可传「吹向单位向量 × 风力 / WIND_REF」（volley_mods 口径），
+## 也可传原始风速向量（px/s）；aim_dir 为瞄准方向。参考风力正顺约 +15%，正顶约 −15%。
+static func wind_range_factor(wind: Vector2, aim_dir: Vector2, wind_k := WIND_RANGE_K_REF) -> float:
+	if wind.length_squared() <= 0.000001 or aim_dir.length_squared() <= 0.000001:
+		return 1.0
+	var wl := wind.length()
+	var ratio := wl / WIND_REF if wl > 3.0 else wl
+	ratio = clampf(ratio, 0.0, 1.6)
+	var align := aim_dir.normalized().dot(wind / wl)
+	var k := WIND_RANGE_K * clampf(wind_k / WIND_RANGE_K_REF, 0.35, 1.3)
+	return clampf(1.0 + k * align * ratio, 0.55, 1.35)
+
+
+## 以吹向单位向量与风力（px/s 或同量纲）直接算射程修正
+static func wind_range_factor_for(wind_to: Vector2, wind_speed: float, aim_dir: Vector2, wind_k := WIND_RANGE_K_REF) -> float:
+	if wind_to.length_squared() <= 0.000001 or aim_dir.length_squared() <= 0.000001:
+		return 1.0
+	var scaled := wind_to.normalized() * clampf(wind_speed / WIND_REF, 0.0, 1.6)
+	return wind_range_factor(scaled, aim_dir, wind_k)
+
+
+## 浪涌对散布的放大：sea_roll 0..1；短程略有影响，长程按浪高明显放大
+static func wave_spread_factor(sea_roll: float, dist: float, max_range: float) -> float:
+	var roll := clampf(sea_roll, 0.0, 1.0)
+	if roll <= 0.0:
+		return 1.0
+	var far := clampf(dist / maxf(max_range, 1.0), 0.0, 1.0)
+	return 1.0 + ROLL_SPREAD_K * roll * (0.35 + 0.65 * far)
+
+
+## 能见度对有效射程的乘数：晴 600 步为 1，雾 / 夜按比例缩到约六成，最低 0.55
+static func visibility_range_factor(visibility_bu: float) -> float:
+	if visibility_bu < 0.0:
+		return 1.0
+	var v := clampf(visibility_bu / VISIBILITY_REF_BU, 0.0, 1.0)
+	return clampf(VISIBILITY_MIN_FACTOR + (1.0 - VISIBILITY_MIN_FACTOR) * v, VISIBILITY_MIN_FACTOR, 1.0)
+
+
+static func _roll_of(mods: Dictionary) -> float:
+	if mods.has("sea_roll"):
+		return clampf(float(mods["sea_roll"]), 0.0, 1.0)
+	var ss := sea_state()
+	if ss != null and ss.has_method("roll_factor"):
+		return clampf(float(ss.call("roll_factor")), 0.0, 1.0)
+	if mods.get("wind", null) is Vector2:
+		var wl := (mods["wind"] as Vector2).length()
+		var raw := wl * WIND_REF if wl <= 3.0 else wl
+		return clampf((raw - ROLL_WIND_LO) / (ROLL_WIND_HI - ROLL_WIND_LO), 0.0, 1.0)
+	return 0.0
+
+
+static func _visibility_of(mods: Dictionary) -> float:
+	if mods.has("visibility_bu"):
+		return float(mods["visibility_bu"])
+	if mods.has("visibility"):
+		return float(mods["visibility"])
+	var ss := sea_state()
+	if ss != null and ss.has_method("visibility_bu"):
+		return float(ss.call("visibility_bu"))
+	return -1.0
 
 
 # ── 舷角 ──────────────────────────────────────────────
@@ -208,19 +281,48 @@ static func bearing_factor(id: String, off_beam_rad: float) -> float:
 
 
 ## 有效射程随舷角：正横最远，偏向船首船尾缩到六成（舷角外为 0）。
-static func effective_range(id: String, off_beam_rad := 0.0) -> float:
+## 可选风 / 能见度 / 浪涌修正：顺风增程、顶风减程、雾里缩程、大浪略减实用射程（不传按旧值）。
+static func effective_range(id: String, off_beam_rad := 0.0, wind = Vector2.ZERO, aim_dir := Vector2.ZERO,
+		sea_roll := 0.0, visibility_bu := -1.0) -> float:
+	if wind is Dictionary:
+		var md: Dictionary = wind
+		var md_wind = md.get("wind", Vector2.ZERO)
+		var md_aim = md.get("aim_dir", aim_dir if aim_dir is Vector2 else Vector2.ZERO)
+		return effective_range(id, off_beam_rad, md_wind, md_aim,
+			float(md.get("sea_roll", sea_roll)), float(md.get("visibility_bu", md.get("visibility", visibility_bu))))
 	var bf := bearing_factor(id, off_beam_rad)
 	if bf <= 0.0:
 		return 0.0
-	return float(weapon(id).get("eff_range", 300.0)) * (0.6 + 0.4 * bf)
+	var r := float(weapon(id).get("eff_range", 300.0)) * (0.6 + 0.4 * bf)
+	if wind is Vector2 and aim_dir is Vector2:
+		r *= wind_range_factor(wind, aim_dir, float(weapon(id).get("wind_k", WIND_RANGE_K_REF)))
+	if visibility_bu >= 0.0:
+		r *= visibility_range_factor(visibility_bu)
+	if sea_roll > 0.0:
+		r *= 1.0 - 0.12 * clampf(sea_roll, 0.0, 1.0)
+	return r
 
 
-## 最远够得着的射距（同上随舷角缩）。
-static func max_reach(id: String, off_beam_rad := 0.0) -> float:
+## 最远够得着的射距（同上随舷角缩，另可叠风 / 能见度 / 浪涌修正）。
+static func max_reach(id: String, off_beam_rad := 0.0, wind = Vector2.ZERO, aim_dir := Vector2.ZERO,
+		sea_roll := 0.0, visibility_bu := -1.0) -> float:
+	if wind is Dictionary:
+		var md: Dictionary = wind
+		var md_wind = md.get("wind", Vector2.ZERO)
+		var md_aim = md.get("aim_dir", aim_dir if aim_dir is Vector2 else Vector2.ZERO)
+		return max_reach(id, off_beam_rad, md_wind, md_aim,
+			float(md.get("sea_roll", sea_roll)), float(md.get("visibility_bu", md.get("visibility", visibility_bu))))
 	var bf := bearing_factor(id, off_beam_rad)
 	if bf <= 0.0:
 		return 0.0
-	return float(weapon(id).get("max_range", 500.0)) * (0.6 + 0.4 * bf)
+	var r := float(weapon(id).get("max_range", 500.0)) * (0.6 + 0.4 * bf)
+	if wind is Vector2 and aim_dir is Vector2:
+		r *= wind_range_factor(wind, aim_dir, float(weapon(id).get("wind_k", WIND_RANGE_K_REF)))
+	if visibility_bu >= 0.0:
+		r *= visibility_range_factor(visibility_bu)
+	if sea_roll > 0.0:
+		r *= 1.0 - 0.12 * clampf(sea_roll, 0.0, 1.0)
+	return r
 
 
 ## 远距衰减：有效射程以内 1，到最大射程降到 far_mult，再远按 far_mult。
@@ -294,13 +396,29 @@ static func plan_shot(id: String, origin: Vector2, aim: Vector2, mods := {}, rng
 	var range_mult := float(mods.get("range_mult", 1.0))
 	var wind: Vector2 = mods.get("wind", Vector2.ZERO)
 	var wind_k := float(w.get("wind_k", 0.0))
+	var max_r := maxf(1.0, float(w.get("max_range", 500.0)))
 	# 顺风远、顶风近；横风把矢往下风推
-	range_mult *= 1.0 + wind_k * dir.dot(wind)
-	var reach := float(w.get("max_range", 500.0)) * (0.6 + 0.4 * bear) * maxf(0.2, range_mult)
+	var wind_factor := wind_range_factor(wind, dir, wind_k)
+	range_mult *= wind_factor
+	var sea_roll := _roll_of(mods)
+	var vis := _visibility_of(mods)
+	if vis >= 0.0:
+		range_mult *= visibility_range_factor(vis)
+	if sea_roll > 0.0:
+		range_mult *= 1.0 - 0.12 * sea_roll
+	var reach := max_r * (0.6 + 0.4 * bear) * maxf(0.2, range_mult)
 	var min_r := float(w.get("min_range", 0.0))
 	var short := d_req > reach
 	var d_aim := clampf(d_req, min_r, maxf(min_r, reach))
+	var far_frac := clampf(d_aim / max_r, 0.0, 1.0)
 	var spread_mult := maxf(0.1, float(mods.get("spread_mult", 1.0))) * (1.0 + 0.75 * (1.0 - bear))
+	if sea_roll > 0.0:
+		if not bool(mods.get("sea_roll_applied", false)):
+			spread_mult *= 1.0 + ROLL_SPREAD_K * sea_roll * (0.35 + 0.65 * far_frac)
+		else:
+			spread_mult *= 1.0 + WAVE_FAR_SPREAD_K * sea_roll * far_frac
+	if vis >= 0.0:
+		spread_mult *= 1.0 + VISIBILITY_SPREAD_K * (1.0 - clampf(vis / VISIBILITY_REF_BU, 0.0, 1.0)) * far_frac
 	var sig_lat := float(w.get("spread", 0.03)) * d_aim * spread_mult
 	var sig_rng := float(w.get("range_err", 0.05)) * d_aim * sqrt(spread_mult)
 	var lead_err := maxf(0.0, float(mods.get("lead_err", 0.0)))
@@ -323,6 +441,8 @@ static func plan_shot(id: String, origin: Vector2, aim: Vector2, mods := {}, rng
 		"kind": str(w.get("kind", "shot")), "amount": float(w.get("amount", 25.0)), "fx": str(w.get("fx", "")),
 		"quality": clampf(float(mods.get("quality", 1.0)), 0.0, 2.0),
 		"side": int(mods.get("side", 0)), "slot": float(mods.get("slot", 0.0)),
+		"wind_factor": wind_factor, "wind_align": dir.dot(wind),
+		"sea_roll": sea_roll, "visibility_bu": vis, "spread_mult": spread_mult,
 	}
 
 
@@ -418,12 +538,30 @@ static func segment_hits_hull(node: Node2D, p0: Vector2, p1: Vector2, margin := 
 ## target_ab 为目标船体 Vector2(半长, 半宽)。平射：打远了照样穿过船身，只怕落近（落近 FREEBOARD 以内钉在船舷上）；
 ## 抛射：前后左右都得落在船上。纵散大于横散，所以顺着船长打（目标对着船首船尾）反比打横着的船易中。
 static func hit_chance(id: String, dist: float, off_beam_rad := 0.0, target_ab := Vector2(139.0, 51.0),
-		aspect := PI / 2.0, mods := {}) -> float:
+		aspect := PI / 2.0, mods := {}, aim_dir := Vector2.ZERO) -> float:
 	var w := weapon(id)
 	var bear := bearing_factor(id, off_beam_rad)
 	if bear <= 0.0 or dist <= 0.0:
 		return 0.0
-	var reach := float(w.get("max_range", 500.0)) * (0.6 + 0.4 * bear) * float(mods.get("range_mult", 1.0))
+	var range_mult := float(mods.get("range_mult", 1.0))
+	var mx := maxf(1.0, float(w.get("max_range", 500.0)))
+	var wind: Vector2 = mods.get("wind", Vector2.ZERO)
+	var aim_vec := Vector2.ZERO
+	if aim_dir is Vector2:
+		aim_vec = aim_dir
+	elif mods.get("aim_dir", null) is Vector2:
+		aim_vec = mods["aim_dir"]
+	if wind.length_squared() > 0.000001 and aim_vec.length_squared() > 0.000001:
+		range_mult *= wind_range_factor(wind, aim_vec, float(w.get("wind_k", WIND_RANGE_K_REF)))
+	elif mods.has("wind_align"):
+		range_mult *= clampf(1.0 + WIND_RANGE_K * clampf(float(mods["wind_align"]), -1.6, 1.6), 0.55, 1.35)
+	var vis := _visibility_of(mods)
+	if vis >= 0.0:
+		range_mult *= visibility_range_factor(vis)
+	var roll := _roll_of(mods)
+	if roll > 0.0:
+		range_mult *= 1.0 - 0.12 * roll
+	var reach := mx * (0.6 + 0.4 * bear) * maxf(0.2, range_mult)
 	var sa := absf(sin(aspect))
 	var ca := absf(cos(aspect))
 	var half_w := sqrt(pow(target_ab.x * sa, 2.0) + pow(target_ab.y * ca, 2.0))
@@ -431,7 +569,15 @@ static func hit_chance(id: String, dist: float, off_beam_rad := 0.0, target_ab :
 	if dist > reach + half_d:
 		return 0.0
 	var d_aim := minf(dist, reach)
+	var far_frac := clampf(d_aim / mx, 0.0, 1.0)
 	var spread_mult := maxf(0.1, float(mods.get("spread_mult", 1.0))) * (1.0 + 0.75 * (1.0 - bear))
+	if roll > 0.0:
+		if not bool(mods.get("sea_roll_applied", false)):
+			spread_mult *= 1.0 + ROLL_SPREAD_K * roll * (0.35 + 0.65 * far_frac)
+		else:
+			spread_mult *= 1.0 + WAVE_FAR_SPREAD_K * roll * far_frac
+	if vis >= 0.0:
+		spread_mult *= 1.0 + VISIBILITY_SPREAD_K * (1.0 - clampf(vis / VISIBILITY_REF_BU, 0.0, 1.0)) * far_frac
 	var sig_lat := maxf(0.5, float(w.get("spread", 0.03)) * d_aim * spread_mult)
 	var lead_err := float(mods.get("lead_err", 0.0))
 	sig_lat = sqrt(sig_lat * sig_lat + lead_err * lead_err)
@@ -486,12 +632,26 @@ static func volley_mods(shooter: Node, battery = null, extra := {}) -> Dictionar
 	var wind_vel := _wind_of(shooter)
 	if wind_vel.length_squared() > 0.0001:
 		mods["wind"] = wind_vel.normalized() * clampf(wind_vel.length() / WIND_REF, 0.0, 1.5)
-	var roll := float(extra.get("sea_roll", clampf((wind_vel.length() - ROLL_WIND_LO) / (ROLL_WIND_HI - ROLL_WIND_LO), 0.0, 1.0)))
-	spread_mult *= 1.0 + ROLL_SPREAD_K * clampf(roll, 0.0, 1.0)
+	var ss := sea_state()
+	var roll_default := clampf((wind_vel.length() - ROLL_WIND_LO) / (ROLL_WIND_HI - ROLL_WIND_LO), 0.0, 1.0)
+	if ss != null and ss.has_method("roll_factor"):
+		roll_default = clampf(float(ss.call("roll_factor")), 0.0, 1.0)
+	var roll := clampf(float(extra.get("sea_roll", roll_default)), 0.0, 1.0)
+	spread_mult *= 1.0 + ROLL_SPREAD_K * roll
 	var dm := damage_model_of(shooter)
 	if dm != null and dm.has_method("spread_factor"):
 		spread_mult *= maxf(1.0, float(dm.call("spread_factor")))
 	mods["spread_mult"] = spread_mult
+	mods["sea_roll"] = roll
+	mods["sea_roll_applied"] = true
+	if ss != null:
+		if ss.has_method("sea_grade"):
+			mods["sea_grade"] = int(ss.call("sea_grade"))
+		if ss.has_method("wave_height_m"):
+			mods["wave_height_m"] = float(ss.call("wave_height_m"))
+	var vis := _visibility_of(extra)
+	if vis >= 0.0:
+		mods["visibility_bu"] = vis
 	for k in extra:
 		mods[k] = extra[k]
 	return mods

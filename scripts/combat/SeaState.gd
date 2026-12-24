@@ -3,6 +3,7 @@ extends RefCounted
 ## 海战海况（lane combat02）：风（来向 / 风力 / 阵风 / 风向缓转）+ 流（季风海流、定向洋流、潮流）。
 ## WorldMap 开战时按月令季风与海域建一份（setup），逐物理帧 step(dt)；ManeuverModel 拿它的读数算帆向、风压差与流压差。
 ## 本件只存数、只演化：不碰节点、不读 autoload——季风方位 / 强度由调用方从 Calendar 取来传入，探针可以直接 new 一份。
+## 若 Engine 主场景树里已有 AudioDirector（或带同名 setter 的节点），仅在风浪变化时按名调用 set_storm_intensity，无则静默。
 ##
 ## 方位与 Calendar 同一口径：方位角 0 = 正北、90 = 正东（顺时针）；风按「吹向」存（Calendar.NE_MONSOON_BEARING = 225
 ## 即东北风吹向西南）。海战场面 −y 为北、+x 为东，吹向单位向量 = (sin b, −cos b)，与 Ship.wind_vector 同义
@@ -50,6 +51,23 @@ const FORECAST_S := 30.0
 const FORECAST_DT := 0.5
 ## 潮时相位绝对值小于它算平潮（潮流几近停）
 const SLACK := 0.3
+## 海况浪档（同 data/combat_sea_state.json wind_levels.sea）：0 平 / 1 微浪 / 2 中浪 / 3 大浪 / 4 狂涛
+const SEA_NAMES := ["平", "微浪", "中浪", "大浪", "狂涛"]
+## 各浪档的估计浪高（米，仅作读数 / 摇荡折算用）
+const SEA_WAVE_M := [0.2, 0.6, 1.5, 3.2, 6.5]
+## 天气能见度（步，同 data/combat_sea_state.json weather）：寻常海战固定晴
+const WEATHER_TABLE := {
+	"clear": {"name": "晴", "visibility_bu": 600.0},
+	"overcast": {"name": "阴", "visibility_bu": 450.0},
+	"rain": {"name": "雨", "visibility_bu": 250.0},
+	"fog": {"name": "雾", "visibility_bu": 80.0},
+	"night": {"name": "夜", "visibility_bu": 120.0},
+}
+## 港湾水域能见度上限（步）：岸影与山口遮眼，同 waters.id = harbor 的 300 步
+const HARBOR_VISIBILITY_BU := 300.0
+## 风浪喂风暴强度层：风力 60 以下算静，到 130 逼近台风层；雷暴大风至少记 0.72
+const STORM_GALE_FLOOR := 0.72
+const YASHAN_BATTLE_PATH := "res://scripts/combat/YashanBattle.gd"
 
 ## 海域流况。keys：sea_name 里认的港名字样（SeaChart._battle_sea_name 写「泉州外海」「澎湖外海」……）。
 ## season：季风吹出的顺岸海流 {ne 东北季风 / sw 西南季风: [流向方位, 流速]}，转换期没有；
@@ -102,12 +120,26 @@ var _rng := RandomNumberGenerator.new()
 var _veer_path := PackedFloat32Array()
 var _gust_path := PackedFloat32Array()
 var _forecast_i := 0.0
+## 本场水域名（setup 传进来的海名，认港湾 / 崖山用）
+var waters_name := ""
+## 天气与能见度（步）；_visibility_override >= 0 时以覆盖值为准
+var weather := "clear"
+var _visibility_bu := 600.0
+var _visibility_override := -1.0
+## 指定浪高（米）覆盖观测；负值按风力推浪档
+var _wave_override := -1.0
+## 已喂给 AudioDirector 的风暴强度，避免逐帧重复喂同一档
+var _storm_sent := -1.0
+## 本场是不是崖山港湾（若认出，风浪步进顺带推进崖山各阶段音频）
+var _yashan_audio := false
 
 
 ## 按月令季风与海域定本场海况。monsoon_bearing：Calendar.wind_bearing_of(月)（吹向方位，转换期 −1）；
 ## monsoon_strength：Calendar.monsoon_strength_of(月)（0.3–1.0）；base_strength：参考风力（WorldMap.base_wind_strength）；
 ## sea_name：pending_battle.sea_name；rng_seed < 0 随机，给定则可复现。
 func setup(monsoon_bearing: float, monsoon_strength: float, base_strength: float, sea_name := "", rng_seed := -1) -> void:
+	if _yashan_audio:
+		_end_yashan_audio()
 	if rng_seed >= 0:
 		_rng.seed = rng_seed
 	else:
@@ -130,9 +162,19 @@ func setup(monsoon_bearing: float, monsoon_strength: float, base_strength: float
 	#（盛季 80 × 1.0 × 上浮 1.12 ≤ 90）照这个线记不出来；剧情 pending_battle 递的「gale_wind 定场」、
 	# 本探针逼出的「举年择月」才召得出来。force_wind 是剧情 / 探针定场，不动 gale（探针另走 derive 推演的盘档）。
 	gale = wind_mean >= GALE_SEED_WIND and float(monsoon_strength) >= 0.9 and base_strength >= GALE_BASE_WIND
+	waters_name = sea_name
+	weather = "fog" if sea_name.find("崖山") >= 0 else "clear"
+	_visibility_override = -1.0
+	_wave_override = -1.0
+	_visibility_bu = _visibility_for(weather, sea_name)
+	_yashan_audio = sea_name.find("崖山") >= 0
 	_setup_current(sea_name)
 	_preroll_forecast()
 	_apply_wind()
+	_storm_sent = -1.0
+	_push_storm_audio(true)
+	if _yashan_audio:
+		_yashan_audio_call("begin_battle_audio", [0.0])
 
 
 ## 剧情 / 探针定风：bearing_to 为吹向方位（度），strength 为风力（封顶 WIND_CAP）；缓转与阵风照常叠在上面。
@@ -146,12 +188,45 @@ func force_wind(bearing_to: float, strength: float) -> void:
 	gale = gale or wind_mean >= GALE_SEED_WIND
 	_preroll_forecast()
 	_apply_wind()
+	_push_storm_audio(true)
+
+
+## 动态改风：给剧情 / 天气事件 / 探针改风用（同 force_wind，另把天气变化也带进风暴层）
+func set_wind(bearing_to: float, strength: float) -> void:
+	force_wind(bearing_to, strength)
+	_push_storm_audio(true)
 
 
 ## 定流：flow 为流速向量（px/s，封顶 CURRENT_CAP），kind 为叫法
 func force_current(flow: Vector2, kind := "季风流") -> void:
 	current = flow.limit_length(CURRENT_CAP)
 	current_kind = kind
+
+
+## 动态改流：同 force_current，给剧情 / 潮流事件改流用
+func set_current(flow: Vector2, kind := "季风流") -> void:
+	force_current(flow, kind)
+
+
+## 动态改天气：weather_id 取 clear / overcast / rain / fog / night；同时重算能见度并喂风暴层
+func set_weather(weather_id: String) -> void:
+	weather = weather_id if WEATHER_TABLE.has(weather_id) else "clear"
+	_visibility_override = -1.0
+	_visibility_bu = _visibility_for(weather, waters_name)
+	_push_storm_audio(true)
+
+
+## 动态改浪高（米）：负值取消覆盖、回到按风力推浪档
+func set_wave_height(wave_m: float) -> void:
+	_wave_override = wave_m
+	_push_storm_audio(true)
+
+
+## 定能见度（步）：负值取消覆盖、回到按天气 / 水域推
+func set_visibility(bu: float) -> void:
+	_visibility_override = bu
+	_visibility_bu = _calc_visibility(weather, waters_name) if bu < 0.0 else maxf(0.0, bu)
+	_push_storm_audio(true)
 
 
 ## 推进 dt 秒：风向缓转、阵风起落（Ornstein–Uhlenbeck，向本场主风回拉）；流一场之内不变。
@@ -165,6 +240,10 @@ func step(dt: float) -> void:
 	_veer = _path_at(_veer_path, _forecast_i)
 	_gust = _path_at(_gust_path, _forecast_i)
 	_apply_wind()
+	if _yashan_audio:
+		_yashan_audio_call("advance_audio", [dt])
+	else:
+		_push_storm_audio()
 
 
 ## s 秒后的吹向方位（度）。两个端点用同一时刻的 _veer（step 每物理帧写下、_apply_wind 用过的那个），
@@ -224,12 +303,166 @@ func current_desc() -> String:
 	return "%s　流向%s" % [current_kind, dir8(bearing_of(current))]
 
 
+# ── 浪高 / 能见度 / 天气 / 风暴层 ─────────────────────────────
+
+## 风级（floor(风力 / 20)，封顶八级），与 data/combat_sea_state.json wind_level_rule 同口径
+func wind_level() -> int:
+	return mini(8, int(floor(maxf(0.0, wind_speed) / 20.0)))
+
+
+## 浪档 0 平 / 1 微浪 / 2 中浪 / 3 大浪 / 4 狂涛（同 wind_levels.sea）
+func sea_grade() -> int:
+	if _wave_override >= 0.0:
+		if _wave_override < 0.4:
+			return 0
+		if _wave_override < 1.0:
+			return 1
+		if _wave_override < 2.4:
+			return 2
+		if _wave_override < 4.8:
+			return 3
+		return 4
+	var wl := wind_level()
+	if wl <= 1:
+		return 0
+	if wl <= 3:
+		return 1
+	if wl == 4:
+		return 2
+	if wl <= 6:
+		return 3
+	return 4
+
+
+## 浪档名：「平」「微浪」「中浪」「大浪」「狂涛」
+func sea_word() -> String:
+	return str(SEA_NAMES[clampi(sea_grade(), 0, SEA_NAMES.size() - 1)])
+
+
+## 浪档名（别名，口径同 data 的 sea_name）
+func sea_name() -> String:
+	return sea_word()
+
+
+func sea_state_name() -> String:
+	return sea_word()
+
+
+## 估计浪高（米）：有指定覆盖取覆盖，否则按浪档取 SEA_WAVE_M
+func wave_height_m() -> float:
+	if _wave_override >= 0.0:
+		return maxf(0.0, _wave_override)
+	return float(SEA_WAVE_M[clampi(sea_grade(), 0, SEA_WAVE_M.size() - 1)])
+
+
+func wave_height() -> float:
+	return wave_height_m()
+
+
+## 横摇强度 0..1（ballistics / 音频 / 状态条共用）：按浪高相对狂涛折算
+func roll_factor() -> float:
+	return clampf(wave_height_m() / 6.5, 0.0, 1.0)
+
+
+func sea_roll() -> float:
+	return roll_factor()
+
+
+## 当前能见度（步）：指定覆盖优先，否则按天气与水域
+func visibility_bu() -> float:
+	return _visibility_bu
+
+
+func visibility() -> float:
+	return _visibility_bu
+
+
+func weather_name() -> String:
+	return str(WEATHER_TABLE.get(weather, {}).get("name", weather))
+
+
+## 喂给 AudioDirector.set_storm_intensity 的风暴强度 0..1
+func storm_intensity() -> float:
+	return storm_intensity_for(wind_speed, gale, weather, wave_height_m())
+
+
+static func storm_intensity_for(p_wind_speed: float, p_gale := false, p_weather := "", wave_m := -1.0) -> float:
+	var w := maxf(0.0, p_wind_speed)
+	var base := 0.0
+	if w <= 80.0:
+		base = lerpf(0.05, 0.30, clampf((w - WIND_FLOOR) / (80.0 - WIND_FLOOR), 0.0, 1.0))
+	elif w <= 110.0:
+		base = lerpf(0.30, 0.58, clampf((w - 80.0) / 30.0, 0.0, 1.0))
+	else:
+		base = lerpf(0.58, 0.95, clampf((w - 110.0) / 20.0, 0.0, 1.0))
+	if p_weather == "rain":
+		base += 0.08
+	elif p_weather == "night" or p_weather == "fog":
+		base += 0.04
+	if p_gale:
+		base = maxf(base, STORM_GALE_FLOOR)
+	if wave_m >= 0.0:
+		base += clampf(wave_m / 6.5, 0.0, 1.0) * 0.12
+	return clampf(base, 0.0, 1.0)
+
+
+## 风相对某船首向的关系：along 为顺风余弦（+1 正顺 / −1 正顶），word 顺风 / 侧风 / 顶风
+func wind_relation_to(heading: Vector2) -> Dictionary:
+	var h := heading.normalized() if heading.length_squared() > 0.0 else Vector2.ZERO
+	var wt := wind_to.normalized() if wind_to.length_squared() > 0.0 else Vector2.ZERO
+	var along := h.dot(wt) if h != Vector2.ZERO and wt != Vector2.ZERO else 0.0
+	var word := "静风"
+	if wind_speed >= 5.0:
+		if along > 0.25:
+			word = "顺风"
+		elif along < -0.25:
+			word = "顶风"
+		else:
+			word = "侧风"
+	return {
+		"heading": h,
+		"wind_to": wt,
+		"wind_speed": wind_speed,
+		"along": along,
+		"word": word,
+		"wind_name": wind_name(),
+		"wind_word": wind_word(),
+	}
+
+
+## 流相对某船首向的关系：along 为顺流分量（px/s，正顺负逆），word 顺流 / 横流 / 逆流 / 平流
+func current_relation_to(heading: Vector2) -> Dictionary:
+	var h := heading.normalized() if heading.length_squared() > 0.0 else Vector2.ZERO
+	var speed := current.length()
+	var along := h.dot(current) if h != Vector2.ZERO else 0.0
+	var ratio := along / maxf(speed, 0.001) if speed >= 0.001 else 0.0
+	var word := "平流"
+	if speed >= 3.0:
+		if ratio > 0.35:
+			word = "顺流"
+		elif ratio < -0.35:
+			word = "逆流"
+		else:
+			word = "横流"
+	return {
+		"heading": h,
+		"current": current,
+		"speed": speed,
+		"along": along,
+		"ratio": ratio,
+		"word": word,
+		"kind": current_kind,
+		"desc": current_desc(),
+	}
+
+
 ## 全部读数（HUD / AI / 探针）
 func snapshot() -> Dictionary:
 	return {
 		"wind_to": wind_to,
 		"wind_speed": wind_speed,
 		"wind_mean": wind_mean,
+		"wind_level": wind_level(),
 		"wind_bearing_to": bearing_of(wind_to),
 		"wind_name": wind_name(),
 		"wind_word": wind_word(),
@@ -241,6 +474,15 @@ func snapshot() -> Dictionary:
 		"current_kind": current_kind,
 		"current_desc": current_desc(),
 		"tide_phase": tide_phase,
+		"sea_grade": sea_grade(),
+		"sea_name": sea_word(),
+		"wave_height_m": wave_height_m(),
+		"roll_factor": roll_factor(),
+		"weather": weather,
+		"weather_name": weather_name(),
+		"visibility_bu": visibility_bu(),
+		"storm_intensity": storm_intensity(),
+		"waters_name": waters_name,
 	}
 
 
@@ -253,11 +495,60 @@ static func bind_active(s) -> void:
 ## 只清 s 这一份（别的场次已换上新的就不动；s 为空不动）
 static func clear_active(s) -> void:
 	if s != null and is_same(_active, s):
+		if s.has_method("_end_yashan_audio"):
+			s.call("_end_yashan_audio")
 		_active = null
 
 
 static func active():
 	return _active
+
+
+# ── 音频桥（无 autoload 符号依赖；无 AudioDirector / headless 时静默）──
+
+## 风向 / 浪高 / 天气变了才喂一次风暴层；level 与上次相差不足 0.025 不重复喂
+func _push_storm_audio(force := false) -> void:
+	var level := storm_intensity()
+	if not force and absf(level - _storm_sent) < 0.025:
+		return
+	_storm_sent = level
+	var ad = _audio_director()
+	if ad != null:
+		ad.call("set_storm_intensity", level)
+
+
+static func _audio_director():
+	var ml := Engine.get_main_loop()
+	if ml == null or not (ml is SceneTree):
+		return null
+	var root := (ml as SceneTree).root
+	if root == null:
+		return null
+	var direct := root.get_node_or_null("AudioDirector")
+	if direct != null and direct.has_method("set_storm_intensity"):
+		return direct
+	for c in root.get_children():
+		if c != null and c.has_method("set_storm_intensity"):
+			return c
+	return null
+
+
+func _yashan_audio_call(method_name: String, args: Array) -> void:
+	if not ResourceLoader.exists(YASHAN_BATTLE_PATH):
+		return
+	var scr = load(YASHAN_BATTLE_PATH)
+	if not (scr is Script):
+		return
+	for md in (scr as Script).get_script_method_list():
+		if str(md.get("name", "")) == method_name:
+			scr.callv(method_name, args)
+			return
+
+
+func _end_yashan_audio() -> void:
+	if _yashan_audio:
+		_yashan_audio = false
+		_yashan_audio_call("end_battle_audio", [])
 
 
 # ── 方位换算 ──────────────────────────────────────────────
@@ -361,6 +652,22 @@ func _setup_current(sea_name: String) -> void:
 			best = v.length()
 			current_kind = str(p[1])
 	current = current.limit_length(CURRENT_CAP)
+
+
+## 天气 + 水域 → 能见度（步）：崖山港湾按 waters 档 300 步；寻常港湾封顶 300；外海按天气表
+static func _visibility_for(weather_id: String, sea_name := "") -> float:
+	if sea_name.find("崖山") >= 0:
+		return HARBOR_VISIBILITY_BU
+	var base := 600.0
+	if WEATHER_TABLE.has(weather_id):
+		base = float(WEATHER_TABLE[weather_id]["visibility_bu"])
+	if sea_name.find("港") >= 0 or sea_name.find("湾") >= 0:
+		base = minf(base, HARBOR_VISIBILITY_BU)
+	return base
+
+
+static func _calc_visibility(weather_id: String, sea_name := "") -> float:
+	return _visibility_for(weather_id, sea_name)
 
 
 ## 一股流：方位上下摆 10°、流速上下浮两成

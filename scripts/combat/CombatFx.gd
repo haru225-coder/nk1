@@ -74,28 +74,104 @@ static func apply_ship_sprite(sprite: Sprite2D, path: String) -> void:
 	if tex != null:
 		sprite.texture = tex
 
-## 顿帧：短时压低 time_scale，结束后复原。叠加以最后一次为准。
-static var _hitstop_token := 0
+## 观感总开关与三项分开关（静态、可随时切；默认全开）。headless 下所有屏幕 / 镜头钩子自动静默，不依赖 DisplayServer。
+static var enabled: bool = true
+static var hitstop_enabled: bool = true
+static var shake_enabled: bool = true
+static var tracer_enabled: bool = true
+static var _hitstop_token: int = 0
+static var _shake_cam_ref: WeakRef = null
+static var _shake_base: Vector2 = Vector2.ZERO
+static var _shake_tw_ref: WeakRef = null
 
 
-static func hitstop(host: Node, duration := 0.07, scale := 0.18) -> void:
+static func set_enabled(on: bool) -> bool:
+	enabled = on
+	if not enabled:
+		cancel_hitstop()
+		cancel_shake()
+	return enabled
+
+
+static func set_fx_enabled(on: bool) -> bool:
+	return set_enabled(on)
+
+
+static func set_hitstop_enabled(on: bool) -> bool:
+	hitstop_enabled = on
+	if not hitstop_enabled:
+		cancel_hitstop()
+	return hitstop_enabled
+
+
+static func set_shake_enabled(on: bool) -> bool:
+	shake_enabled = on
+	if not shake_enabled:
+		cancel_shake()
+	return shake_enabled
+
+
+static func set_tracer_enabled(on: bool) -> bool:
+	tracer_enabled = on
+	return tracer_enabled
+
+
+## 一次改多项：键 enabled / hitstop / shake / tracer（缺的保持原值）
+static func configure(opts: Dictionary) -> void:
+	if opts.has("enabled"):
+		set_enabled(bool(opts["enabled"]))
+	if opts.has("hitstop"):
+		set_hitstop_enabled(bool(opts["hitstop"]))
+	if opts.has("shake"):
+		set_shake_enabled(bool(opts["shake"]))
+	if opts.has("tracer"):
+		set_tracer_enabled(bool(opts["tracer"]))
+
+
+static func reset_config() -> void:
+	enabled = true
+	hitstop_enabled = true
+	shake_enabled = true
+	tracer_enabled = true
+	cancel_hitstop()
+	cancel_shake()
+
+
+static func fx_config() -> Dictionary:
+	return {"enabled": enabled, "hitstop": hitstop_enabled, "shake": shake_enabled, "tracer": tracer_enabled}
+
+
+## 取消当前顿帧并复原时间倍率（关闭开关 / 场景切换时防卡在慢速）
+static func cancel_hitstop() -> void:
+	_hitstop_token += 1
+	if Engine.time_scale != 1.0:
+		Engine.time_scale = 1.0
+
+
+## 顿帧：短时压低 time_scale，结束后复原。叠加以最后一次为准；关闭 / headless / 宿主无效时静默返回。
+static func hitstop(host: Node, duration := 0.07, scale := 0.18) -> bool:
+	if not enabled or not hitstop_enabled:
+		return false
+	if duration <= 0.0:
+		return false
 	if host == null or not is_instance_valid(host) or not host.is_inside_tree():
-		return
+		return false
 	if Kit.is_headless():
-		return
+		return false
 	_hitstop_token += 1
 	var token := _hitstop_token
 	Engine.time_scale = clampf(scale, 0.05, 1.0)
 	var tree := host.get_tree()
 	if tree == null:
 		Engine.time_scale = 1.0
-		return
+		return false
 	# 用真实秒（不受 time_scale 影响）计时
 	var timer := tree.create_timer(duration, true, false, true)
 	timer.timeout.connect(func() -> void:
 		if token == _hitstop_token:
 			Engine.time_scale = 1.0
 	)
+	return true
 
 
 ## 海战里挂在世界坐标上的字（敌船意图签、本船损伤短注、飘字）与镜头震幅原是按旗舰镜头 zoom 1.5 定的尺寸。
@@ -118,6 +194,8 @@ static func world_text_k(node: Node) -> float:
 ## dir 给了就顺着它推（本船挨打：顺来力；齐射：反舷后坐），另带一点横向抖；没给按旧式随机方向。
 ## zoom_kick：镜头往里一收（× 1 + zoom_kick，封顶 8 %），Ship 按航速缩放镜头时约 1 s 缓回——重的一下有「沉」感。
 static func punch_camera(ship: Node, intensity := 6.0, dir := Vector2.ZERO, zoom_kick := 0.0) -> void:
+	if not enabled or not shake_enabled:
+		return
 	if ship == null or not is_instance_valid(ship):
 		return
 	if Kit.is_headless():
@@ -136,6 +214,120 @@ static func punch_camera(ship: Node, intensity := 6.0, dir := Vector2.ZERO, zoom
 		cam.offset = Vector2(randf_range(-intensity, intensity), randf_range(-intensity, intensity))
 	if zoom_kick > 0.0:
 		cam.zoom *= 1.0 + clampf(zoom_kick, 0.0, 0.08)
+
+
+## 震屏衰减曲线：t ∈ [0, 1]，初段有力、末段贴回（平方收束）。
+static func shake_decay(t: float) -> float:
+	var x := clampf(t, 0.0, 1.0)
+	return (1.0 - x) * (1.0 - x)
+
+
+## 任意时刻的震幅（elapsed / duration 按 shake_decay 收束）
+static func shake_amplitude(elapsed: float, duration: float, intensity := 5.0) -> float:
+	if duration <= 0.0:
+		return 0.0
+	return maxf(0.0, intensity) * shake_decay(elapsed / duration)
+
+
+static func _camera_of(host: Node) -> Camera2D:
+	if host == null or not is_instance_valid(host):
+		return null
+	if host is Camera2D:
+		return host as Camera2D
+	var c = host.get("camera")
+	if c is Camera2D and is_instance_valid(c):
+		return c as Camera2D
+	var n := host.get_node_or_null("Camera2D")
+	if n is Camera2D:
+		return n as Camera2D
+	var own = host.get("ship")
+	if own is Node and is_instance_valid(own):
+		var oc = (own as Node).get("camera")
+		if oc is Camera2D and is_instance_valid(oc):
+			return oc as Camera2D
+	return null
+
+
+## 中途关掉震屏：停掉补间并把镜头偏移还回震前
+static func cancel_shake() -> void:
+	if _shake_tw_ref != null:
+		var tw = _shake_tw_ref.get_ref()
+		if tw is Tween and is_instance_valid(tw) and (tw as Tween).is_valid():
+			(tw as Tween).kill()
+		_shake_tw_ref = null
+	if _shake_cam_ref != null:
+		var cam = _shake_cam_ref.get_ref()
+		if cam is Camera2D and is_instance_valid(cam):
+			(cam as Camera2D).offset = _shake_base
+		_shake_cam_ref = null
+
+
+## 带衰减曲线的镜头微震：按世界字号反缩放，dir 给了顺向推、没给则绕圈；headless / 关开关静默跳过。
+static func screen_shake(host: Node, intensity := 5.0, dir := Vector2.ZERO, duration := 0.2, zoom_kick := 0.0) -> void:
+	if not enabled or not shake_enabled:
+		return
+	if host == null or not is_instance_valid(host):
+		return
+	if Kit.is_headless():
+		return
+	if intensity <= 0.0 and zoom_kick <= 0.0:
+		return
+	var cam := _camera_of(host)
+	if cam == null or not cam.is_inside_tree():
+		return
+	var amp := maxf(0.0, intensity) * world_text_k(host)
+	if zoom_kick > 0.0:
+		cam.zoom *= 1.0 + clampf(zoom_kick, 0.0, 0.08)
+	# 旗舰的镜头偏移由 Ship._cam_shake 合成（保住 V0928-9 的让位分账）：给它加一记脉冲，由原有 5/s 衰减收回
+	var rig: Node = host
+	if rig.get("_cam_shake") == null and cam.get_parent() != null:
+		if cam.get_parent().get("_cam_shake") != null:
+			rig = cam.get_parent()
+	var existing = rig.get("_cam_shake")
+	if existing is Vector2:
+		var impulse_dir := dir.normalized() if dir.length_squared() > 0.0001 else Vector2(0.72, -0.69).normalized()
+		rig.set("_cam_shake", (existing as Vector2) + impulse_dir * amp * 0.55)
+		return
+	if amp <= 0.0:
+		return
+	cancel_shake()
+	_shake_base = cam.offset
+	_shake_cam_ref = weakref(cam)
+	var d := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.ZERO
+	var phase := randf() * TAU
+	var dur := maxf(0.04, duration)
+	var tw := cam.create_tween()
+	_shake_tw_ref = weakref(tw)
+	tw.tween_method(func(t: float) -> void:
+		if not is_instance_valid(cam):
+			return
+		var k := shake_decay(t)
+		if d == Vector2.ZERO:
+			cam.offset = _shake_base + Vector2(cos(phase + t * 34.0), sin(phase + t * 29.0)) * amp * k
+		else:
+			cam.offset = _shake_base + d * amp * k + d.orthogonal() * (amp * 0.26 * k * sin(phase + t * 30.0))
+	, 0.0, 1.0, dur).set_trans(Tween.TRANS_LINEAR)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(cam):
+			cam.offset = _shake_base
+		if _shake_cam_ref != null and _shake_cam_ref.get_ref() == cam:
+			_shake_cam_ref = null
+			_shake_tw_ref = null
+	)
+
+
+## 舷炮出手：一记短促反座微震（side -1 左舷 / +1 右舷）
+static func cannon_fire_shake(host: Node, intensity := 4.0, dir := Vector2.ZERO) -> void:
+	if not enabled or not shake_enabled:
+		return
+	screen_shake(host, intensity, dir, 0.16, 0.0)
+
+
+## 接舷相撞 / 跳帮踏板的短震
+static func boarding_shake(host: Node, intensity := 4.5, dir := Vector2.ZERO) -> void:
+	if not enabled or not shake_enabled:
+		return
+	screen_shake(host, intensity, dir, 0.18, 0.0)
 
 
 ## 命中轻重 0.2–1.2：按弹种给底（箭轻、砲石重、霹雳炮最重）；有杀伤点数（DamageModel 口径，砲石一发 30）就按点数算。
@@ -230,6 +422,8 @@ static func _apply_seagoing_mat(sprite: Sprite2D, wind: Vector2) -> void:
 ## 船身往背着来力的一舷一颤（hull_shudder，轻重按 hit_severity）。at / from 是全局坐标（落点 / 出膛点）；
 ## amount 是 DamageModel 口径的命中点数（缺省按弹种）。没挂 _Look 的船不做。
 static func hull_impact(ship, at: Vector2, from: Vector2, kind := "stone", amount := -1.0) -> void:
+	if not enabled:
+		return
 	var look := _look_of(ship)
 	if look == null:
 		return
@@ -244,6 +438,8 @@ static func hull_impact(ship, at: Vector2, from: Vector2, kind := "stone", amoun
 ## 甲板颤：本船挨打 / 本船齐射后坐时，船身 scale 一挤、略侧倾，再弹回。叠加以最后一次为准。
 ## intensity 约 0.5–1.5；headless 跳过（探针仍可数 tween 前的 scale 元数据）。
 static func hull_shudder(ship: Node2D, intensity := 1.0, side := 0) -> void:
+	if not enabled:
+		return
 	if ship == null or not is_instance_valid(ship):
 		return
 	var sprite := ship.get_node_or_null("Sprite2D") as Sprite2D
@@ -285,6 +481,8 @@ static func hull_shudder(ship: Node2D, intensity := 1.0, side := 0) -> void:
 
 ## 本船挨重的一拍屏幕反应（红蓝错位 + 四角一暗，约 0.15 s）；只旗舰（有镜头的那条）挂得上。push 是世界里的来力方向。
 static func screen_kick(ship, severity: float, push := Vector2.ZERO) -> void:
+	if not enabled:
+		return
 	var look := _look_of(ship)
 	if look == null or Kit.is_headless():
 		return
@@ -296,9 +494,99 @@ static func _hull_ab(ship: Node) -> Vector2:
 	return _Ballistics.hull_footprint(ship)
 
 
+## 矢石拖线（出膛 → 落点的一笔短亮线，按 speed 飞完自删）。开关 / 无效宿主 / 零长度静默跳过。
+static func tracer(world: Node, from: Vector2, to: Vector2, kind := "stone", speed := 780.0) -> Line2D:
+	if not enabled or not tracer_enabled:
+		return null
+	if world == null or not is_instance_valid(world):
+		return null
+	var delta := to - from
+	var dist := delta.length()
+	if dist < 1.0:
+		return null
+	var dir := delta / dist
+	var col := Color(1.0, 0.9, 0.68, 0.9)
+	var width := 2.2
+	match kind:
+		"bolt":
+			col = Color(1.0, 0.82, 0.5, 0.86)
+			width = 1.8
+		"fire":
+			col = Color(1.0, 0.56, 0.24, 0.92)
+			width = 2.4
+		"bomb":
+			col = Color(1.0, 0.62, 0.28, 0.95)
+			width = 3.0
+	var trail := clampf(dist * 0.22, 18.0, 74.0)
+	var line := Line2D.new()
+	line.name = "FxTracer"
+	line.points = PackedVector2Array([Vector2.ZERO, dir * trail])
+	line.width = width
+	line.default_color = col
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	line.position = from
+	line.z_index = 23
+	line.add_to_group(GROUP)
+	line.ready.connect(func() -> void:
+		var v := maxf(120.0, speed)
+		var dur := clampf(dist / v, 0.04, 0.6)
+		var end_pos := to - dir * trail
+		var tw := line.create_tween()
+		tw.tween_property(line, "position", end_pos, dur).set_trans(Tween.TRANS_LINEAR)
+		tw.tween_callback(line.queue_free)
+	, CONNECT_ONE_SHOT)
+	world.call_deferred("add_child", line)
+	return line
+
+
+## 落水水花（炮石 / 矢落海）：一柱溅水 + 一圈白沫，按 scale 缩放。headless 下也可安全实例化。
+static func water_splash(world: Node, at: Vector2, scale := 1.0, kind := "stone") -> CPUParticles2D:
+	if not enabled or not tracer_enabled:
+		return null
+	if world == null or not is_instance_valid(world):
+		return null
+	var s := clampf(scale, 0.25, 2.5)
+	var col := _burst(world, at, int(round(10.0 * s)), 0.6, 15, "spray_drop.png")
+	col.particle_flag_align_y = true
+	col.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	col.emission_sphere_radius = 5.0 * s
+	col.direction = Vector2.UP
+	col.spread = 36.0
+	col.initial_velocity_min = 120.0 * s
+	col.initial_velocity_max = 260.0 * s
+	col.gravity = Vector2(0.0, 320.0 * s)
+	col.damping_min = 40.0
+	col.damping_max = 80.0
+	col.scale_amount_min = 0.5 * s
+	col.scale_amount_max = 0.95 * s
+	col.color = C_FOAM
+	col.color_ramp = _fade_ramp()
+	var ring := _burst(world, at, 1, 0.7, 14, "foam_ring.png")
+	ring.explosiveness = 1.0
+	ring.scale_amount_min = 0.45 * s
+	ring.scale_amount_max = 0.7 * s
+	ring.scale_amount_curve = _grow_curve()
+	ring.color = C_FOAM
+	ring.color_ramp = _fade_ramp()
+	if kind == "bomb":
+		_spawn_smoke(world, at, C_STEAM, 2, 0.18 * s)
+	return col
+
+
+static func cannon_tracer(world: Node, from: Vector2, to: Vector2, kind := "stone", speed := 780.0) -> Line2D:
+	return tracer(world, from, to, kind, speed)
+
+
+static func water_splash_at(world: Node, at: Vector2, scale := 1.0, kind := "stone") -> CPUParticles2D:
+	return water_splash(world, at, scale, kind)
+
+
 ## 舷侧齐射出手：side -1 左舷 / +1 右舷；ports 炮位数（封顶 9）。每位一记短促暖闪（星芒顺出手方向拉长，约 0.09 s）+
 ## 几颗顺出手方向的火星拖线 + 一小团火药烟（菜花形烟团，往外推开、顺风飘、慢慢鼓大散去）。挂在战场下，放完自删。
 static func muzzle_flash(ship: Node2D, side: int, ports := 3) -> void:
+	if not enabled:
+		return
 	if ship == null or not is_instance_valid(ship):
 		return
 	var world := ship.get_parent()
@@ -313,6 +601,7 @@ static func muzzle_flash(ship: Node2D, side: int, ports := 3) -> void:
 		var along := (float(i) - float(n - 1) * 0.5) * gap
 		var at: Vector2 = ship.position + ship_dir * along + side_dir * (ab.y + 3.0)
 		_spawn_muzzle_at(world, at, side_dir)
+	cannon_fire_shake(ship, 2.4 + 0.35 * float(n), -side_dir)
 
 
 static func _spawn_muzzle_at(world: Node, at: Vector2, out_dir: Vector2) -> void:
@@ -350,6 +639,8 @@ static func _spawn_muzzle_at(world: Node, at: Vector2, out_dir: Vector2) -> void
 ## 敌船沉没 / 焚毁：留一张船身残影（同贴图、同 shader，焦痕都在）原地歪倒、压暗、没入海面，约 1.8 s；
 ## 真船节点照旧当帧释放（计数、结算零改动）。连同 on_ship_sunk 的白沫漂木一起出。
 static func founder(ship: Node2D, burned := false) -> void:
+	if not enabled:
+		return
 	if ship == null or not is_instance_valid(ship):
 		return
 	var world := ship.get_parent() as Node2D
@@ -385,6 +676,8 @@ static func on_cannon_hit(world: Node, at: Vector2, ship: Node = null) -> void:
 ## own_hit（挨打的是本船）：镜头顺来力推一下（按轻重 5–19 px，另收 0–3.6 % 镜头）、重的加一拍屏幕错位、极短顿帧（combat12 分层：
 ## 箭矢轻、霹雳重）。船身自己的一闪一颤不在这里——Cannonball 另调 hull_impact，敌我都一样。
 static func on_missile_hit(world: Node, at: Vector2, kind := "stone", own_hit := false) -> void:
+	if not enabled:
+		return
 	if world == null or not is_instance_valid(world):
 		return
 	if own_hit:
@@ -436,6 +729,8 @@ static func _hits_own_ship(world: Node, at: Vector2, shooter: Node) -> bool:
 
 ## 沉船：几块漂木、一串气泡（一圈大涟漪由 SeaAtmosphere 在海面上画）；burned（烧沉的）另加一缕余烟。船节点释放之前调，at 是船的位置。
 static func on_ship_sunk(world: Node, at: Vector2, burned := false) -> void:
+	if not enabled:
+		return
 	if world == null or not is_instance_valid(world):
 		return
 	# 船没处的大涟漪归 SeaAtmosphere（海面着色器画），这里只出漂木与气泡

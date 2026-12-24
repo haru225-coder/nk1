@@ -82,6 +82,30 @@ const WIND_TOWARD_DEG := 180.0
 ## 海况种子：0 = 每场随机（探针要复现就把 pb.sea_seed 定死）
 const SEA_SEED := 0
 
+## 阶段时间轴（秒）：雾起 → 火船 → 接舷 → 突围（climax）。
+## 末段 combat 过 0.80 触发 AudioDirector 的 yashan_climax 层，风暴过 0.66 触发 typhoon 层。
+const PHASE_TIMELINE := [
+	{"id": "mist", "name": "雾起", "start": 0.0, "end": 10.0, "combat": 0.20, "storm": 0.30, "climax": false},
+	{"id": "fire_ships", "name": "火船", "start": 10.0, "end": 26.0, "combat": 0.44, "storm": 0.42, "climax": false},
+	{"id": "grapple", "name": "接舷", "start": 26.0, "end": 42.0, "combat": 0.66, "storm": 0.54, "climax": false},
+	{"id": "breakout", "name": "突围", "start": 42.0, "end": 60.0, "combat": 0.92, "storm": 0.74, "climax": true},
+]
+## 音频层阈值（与 AudioDirector.resolve_combat_layer / resolve_storm_layer 同口径）
+const COMBAT_LAYER_CLIMAX := 0.80
+const STORM_LAYER_TYPHOON := 0.66
+const AUDIO_COMBAT_MIN := 0.15
+const AUDIO_STORM_MIN := 0.20
+
+static var _audio_active := false
+static var _audio_elapsed := 0.0
+static var _audio_phase_idx := 0
+static var _audio_phase_id := "mist"
+static var _audio_phase_name := "雾起"
+static var _audio_climax := false
+static var _audio_last_combat := -1.0
+static var _audio_last_storm := -1.0
+static var _audio_layer := ""
+
 
 ## 开这一场（Main 崖山卡「上船同去」按钮调）。返回照 SeaChart 写法的 pending_battle。
 ## p_player_power 是玩家船队的战力（_fleet_power 同一式，调用方算好传进来）；
@@ -127,6 +151,200 @@ static func sea_state() -> Dictionary:
 static func waters_note() -> Dictionary:
 	return {"id": "harbor", "name": "港湾", "visibility_bu": 300, "weather": "雾",
 		"note": "港口、海湾、河口。剧情战用（守港、崖山一类），寻常遇敌不落在这里"}
+
+
+# ── 阶段与音频桥（无 autoload 符号依赖；无 AudioDirector / headless 时只记状态）──
+
+## 某时刻（秒）所在的阶段；给定时限外夹到末段
+static func phase_at(t: float) -> Dictionary:
+	var tt := clampf(t, 0.0, BATTLE_LIMIT_S)
+	var picked: Dictionary = PHASE_TIMELINE[0]
+	for i in range(PHASE_TIMELINE.size()):
+		var p: Dictionary = PHASE_TIMELINE[i]
+		if tt < float(p["end"]) or i == PHASE_TIMELINE.size() - 1:
+			picked = p
+			break
+	var out: Dictionary = picked.duplicate(true)
+	out["elapsed"] = tt
+	out["layer"] = _combat_layer_for(float(picked["combat"]))
+	return out
+
+
+static func phase_index_at(t: float) -> int:
+	var tt := clampf(t, 0.0, BATTLE_LIMIT_S)
+	for i in range(PHASE_TIMELINE.size()):
+		if tt < float(PHASE_TIMELINE[i]["end"]) or i == PHASE_TIMELINE.size() - 1:
+			return i
+	return PHASE_TIMELINE.size() - 1
+
+
+static func phase_at_name(phase_name: String) -> Dictionary:
+	for p in PHASE_TIMELINE:
+		if str(p["id"]) == phase_name or str(p["name"]) == phase_name:
+			return p.duplicate(true)
+	return {}
+
+
+## 突围（climax）段起点秒数
+static func climax_start_s() -> float:
+	return float(PHASE_TIMELINE[PHASE_TIMELINE.size() - 1]["start"])
+
+
+## 开这一场的音频桥：从 elapsed 秒起按阶段喂 combat / storm 层
+static func begin_battle_audio(elapsed := 0.0) -> Dictionary:
+	_audio_active = true
+	_audio_elapsed = clampf(elapsed, 0.0, BATTLE_LIMIT_S)
+	_audio_last_combat = -1.0
+	_audio_last_storm = -1.0
+	_apply_battle_audio_phase(true)
+	return audio_state()
+
+
+## 推进 dt 秒：跨过阶段界即换 combat / storm 强度；到突围段 combat >= 0.80 触发 yashan_climax
+static func advance_audio(dt: float) -> Dictionary:
+	if not _audio_active:
+		begin_battle_audio(0.0)
+	if dt > 0.0:
+		_audio_elapsed = clampf(_audio_elapsed + dt, 0.0, BATTLE_LIMIT_S)
+	_apply_battle_audio_phase(false)
+	return audio_state()
+
+
+static func tick_battle_audio(dt: float) -> Dictionary:
+	return advance_audio(dt)
+
+
+static func tick_audio(dt: float) -> Dictionary:
+	return advance_audio(dt)
+
+
+## 跳到 elapsed 秒处（探针可直接验某阶段音频层）
+static func seek_audio(elapsed: float) -> Dictionary:
+	if not _audio_active:
+		_audio_active = true
+	_audio_elapsed = clampf(elapsed, 0.0, BATTLE_LIMIT_S)
+	_apply_battle_audio_phase(false)
+	return audio_state()
+
+
+## 按阶段 id / 名 / 序号切层（切到该阶段起点）
+static func set_phase_audio(phase: Variant) -> Dictionary:
+	var target := 0
+	if phase is int or phase is float:
+		target = clampi(int(phase), 0, PHASE_TIMELINE.size() - 1)
+	elif phase is String:
+		var found := -1
+		for i in range(PHASE_TIMELINE.size()):
+			var p: Dictionary = PHASE_TIMELINE[i]
+			if str(p["id"]) == str(phase) or str(p["name"]) == str(phase):
+				found = i
+				break
+		if found >= 0:
+			target = found
+	else:
+		return audio_state()
+	return seek_audio(float(PHASE_TIMELINE[target]["start"]))
+
+
+## 强制进入突围（climax）段：触发 yashan_climax 层
+static func force_climax_audio() -> Dictionary:
+	return seek_audio(climax_start_s())
+
+
+## 收这一场音频：清 combat / storm 强度回零，状态置静默
+static func end_battle_audio(_p_out := true) -> void:
+	var was_active := _audio_active
+	_audio_active = false
+	_audio_climax = false
+	_audio_layer = ""
+	_audio_last_combat = 0.0
+	_audio_last_storm = 0.0
+	if was_active:
+		_push_audio(0.0, 0.0, true)
+
+
+## 当前音频状态（探针 / 状态条读数）
+static func audio_state() -> Dictionary:
+	var p: Dictionary = PHASE_TIMELINE[clampi(_audio_phase_idx, 0, PHASE_TIMELINE.size() - 1)]
+	return {
+		"active": _audio_active,
+		"elapsed": _audio_elapsed,
+		"phase_index": _audio_phase_idx,
+		"phase_id": _audio_phase_id,
+		"phase": _audio_phase_name,
+		"climax": _audio_climax,
+		"combat_intensity": float(p["combat"]),
+		"storm_intensity": float(p["storm"]),
+		"layer": _audio_layer,
+		"yashan_climax": _audio_climax and _audio_layer == "yashan_climax",
+	}
+
+
+static func audio_active() -> bool:
+	return _audio_active
+
+
+static func audio_layer() -> String:
+	return _audio_layer
+
+
+static func is_climax() -> bool:
+	return _audio_climax
+
+
+## 重算当前 elapsed 所在阶段并喂 AudioDirector；只在该层变化时喂，避免逐帧重复
+static func _apply_battle_audio_phase(force: bool) -> void:
+	var idx := phase_index_at(_audio_elapsed)
+	var p: Dictionary = PHASE_TIMELINE[idx]
+	_audio_phase_idx = idx
+	_audio_phase_id = str(p["id"])
+	_audio_phase_name = str(p["name"])
+	_audio_climax = bool(p["climax"])
+	_audio_layer = _combat_layer_for(float(p["combat"]))
+	_push_audio(float(p["combat"]), float(p["storm"]), force)
+
+
+static func _combat_layer_for(level: float) -> String:
+	if level >= COMBAT_LAYER_CLIMAX:
+		return "yashan_climax"
+	if level >= 0.50:
+		return "broadside"
+	if level >= 0.25:
+		return "skirmish"
+	if level >= AUDIO_COMBAT_MIN:
+		return "base"
+	return ""
+
+
+static func _push_audio(combat: float, storm: float, force := false) -> void:
+	var ad = _audio_director()
+	var c_changed := force or absf(combat - _audio_last_combat) >= 0.005
+	var s_changed := force or absf(storm - _audio_last_storm) >= 0.005
+	if not c_changed and not s_changed:
+		return
+	if ad != null:
+		if c_changed and ad.has_method("set_combat_intensity"):
+			ad.call("set_combat_intensity", combat)
+		if s_changed and ad.has_method("set_storm_intensity"):
+			ad.call("set_storm_intensity", storm)
+	_audio_last_combat = combat
+	_audio_last_storm = storm
+
+
+static func _audio_director():
+	var ml := Engine.get_main_loop()
+	if ml == null or not (ml is SceneTree):
+		return null
+	var root := (ml as SceneTree).root
+	if root == null:
+		return null
+	var direct := root.get_node_or_null("AudioDirector")
+	if direct != null and direct.has_method("set_combat_intensity"):
+		return direct
+	for c in root.get_children():
+		if c != null and c.has_method("set_combat_intensity"):
+			return c
+	return null
 
 
 ## 这一场打不打（开关关 = 崖山卡逐字回旧）

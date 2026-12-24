@@ -91,6 +91,33 @@ const OARS_DEFAULT := 0.15
 const STAMINA_DRAIN := 25.0
 const STAMINA_REST := 40.0
 
+## 敌将角色（lane w2b-combat-naming-ai）：与 EnemyNaming 的角色池同一套名，skirmisher 与 harasser 通认。
+## 未指定角色时下面所有分岔都不进，逐字走旧状态机。
+##   旗舰 flagship：稳守中距正横（280–380 px），不轻冒进接舷，督阵替僚船收拢士气；旗舰沉或降，余船士气立折 25。
+##   接舷 boarder：先抢占上风，借风势切入；锚定后加大抛钩窗口，船体 <35% 或旗舰传令即撤。
+##   游击 harasser / skirmisher：绕到旗舰另一边（强制与旗舰夹击方位差），远距牵射；船体崩到 35% 以下即远引脱战。
+const ROLE_FLAGSHIP := "flagship"
+const ROLE_BOARDER := "boarder"
+const ROLE_HARASSER := "harasser"
+const ROLE_SKIRMISHER := "skirmisher"
+const ROLE_TRAITS := {
+	ROLE_FLAGSHIP: {"label": "旗舰", "range_min": 280.0, "range_max": 380.0, "board_mul": 1.55, "gauge_mul": 1.25},
+	ROLE_BOARDER: {"label": "接舷", "range_min": 240.0, "range_max": 500.0, "board_mul": 0.85, "gauge_mul": 1.15},
+	ROLE_HARASSER: {"label": "游击", "range_min": 360.0, "range_max": 560.0, "board_mul": 1.35, "gauge_mul": 0.9},
+}
+const FLAG_LOSS_MORALE := 25.0
+const FLAG_RALLY_RATE := 1.5
+const FLAG_COMMAND_RADIUS := 640.0
+const BOARDER_WEATHER_OK := 0.22
+const BOARDER_HULL_ROUT := 0.35
+const BOARDER_GRAPPLE_PAD := 24.0
+const BOARDER_SPEED_PAD := 30.0
+const HARASSER_KITE_HULL := 0.35
+const HARASSER_FLANK_STANDOFF := 420.0
+const HARASSER_FLANK_NEAR := 380.0
+const HARASSER_SNIPE_RANGE_MUL := 1.06
+const HARASSER_DISENGAGE_RANGE := 520.0
+
 ## 敌将档案：
 ##   board_ratio 白刃战力比到此就想接舷（WorldMap 白刃胜率 = 比 /（1 + 比）：1.5 约六成、1.8 约六成半、2.3 约七成——跳帮失手是整船被夺，没把握不贴）
 ##   desperate   矢石将尽时拼一把接舷要的最低比（海寇敢赌，元军宁可收兵）
@@ -109,6 +136,7 @@ const PROFILES := {
 		"rout": 24.0, "strike": 10.0, "disc": 0.9, "gauge": 0.8, "volleys": 10, "strike_word": "退出战阵"},
 }
 
+const _Naming := preload("res://scripts/combat/EnemyNaming.gd")
 ## 可选外部 API：能力 → [模块路径, 候选方法名（按序取第一个对得上的）, 形参类型]
 const HOOKS := {
 	# (船首向, 风去向, 风力) → 该航向的航速系数（满帆顺风约 1）
@@ -199,6 +227,15 @@ var no_strike := false
 var no_board := false
 var force_board := false
 var reload_mul := 1.0
+## 角色与名号（PirateShip 在 _ready 里由 EnemyNaming 派定；探针可直写 set_role）
+var role := ""
+var faction := ""
+var sea_region := ""
+var ship_class := ""
+var battle_name := ""
+## 旗舰传令撤退（PirateShip 广播）：接舷手 / 游击手收兵，旗舰自身不受
+var flagship_retreat := false
+var _flag_loss_seen := false
 
 
 ## 开战时调一次（PirateShip._ready）。sprite_key 用来认元军哨船（sprite=yuan_patrol）。
@@ -232,6 +269,71 @@ static func profile_for(ship_type: String, sprite_key: String) -> String:
 	return "default"
 
 
+## 派角色：flagship / boarder / harasser（或 skirmisher）；不认识的归空，空即旧式无角色打法
+func set_role(raw: String) -> void:
+	var norm := _Naming.normalize_role(raw)
+	role = "" if norm == _Naming.ROLE_GENERIC else norm
+
+
+## 本船角色 id（没派角色回 generic；skirmisher 通 harasser）
+func role_of() -> String:
+	return role if role != "" else _Naming.ROLE_GENERIC
+
+
+## role_of 的别名口子
+func role_id() -> String:
+	return role_of()
+
+
+## 角色上屏短名
+func role_label() -> String:
+	return _Naming.role_label(role) if role != "" else "随队"
+
+
+func _role_is(r: String) -> bool:
+	if role == "":
+		return false
+	if r == ROLE_SKIRMISHER or r == ROLE_HARASSER:
+		return role == ROLE_HARASSER or role == ROLE_SKIRMISHER
+	return role == r
+
+
+func _trait(key: String, fallback: Variant) -> Variant:
+	if role == "":
+		return fallback
+	var key_role := ROLE_HARASSER if role == ROLE_SKIRMISHER else role
+	var t: Dictionary = ROLE_TRAITS.get(key_role, {})
+	return t.get(key, fallback)
+
+
+## 记下名号与来处（PirateShip 调；不含角色，角色另走 set_role）
+func setup_identity(faction_id: String, region_id: String, class_id: String, title: String = "") -> void:
+	faction = faction_id
+	sea_region = region_id
+	ship_class = class_id
+	battle_name = title
+
+
+## 旗舰督阵：近旁僚船每帧收拢一点士气（PirateShip 逐帧唤）；已溃、已降、正在乘隙遁走的不受
+func on_flag_rally(delta: float) -> void:
+	if state == DISENGAGE or state == STRIKE or _slipping or _role_is(ROLE_FLAGSHIP):
+		return
+	morale = minf(100.0, morale + FLAG_RALLY_RATE * maxf(delta, 0.0))
+
+
+## 旗舰沉没或竖了降幡：其余敌船士气立折 FLAG_LOSS_MORALE（25），只折一次
+func on_flagship_lost() -> void:
+	if _flag_loss_seen or _role_is(ROLE_FLAGSHIP):
+		return
+	_flag_loss_seen = true
+	morale = maxf(0.0, morale - FLAG_LOSS_MORALE)
+
+
+## 旗舰转舵撤退：接舷手 / 游击手跟着收兵
+func on_flag_retreat() -> void:
+	flagship_retreat = true
+
+
 static func label_of(st: StringName) -> String:
 	return str(LABELS.get(st, ""))
 
@@ -258,6 +360,8 @@ func reported_morale() -> int:
 
 ## s：局势（键见 PirateShip._situation）；返回舵令 {heading, throttle, drive, drift, grapple, leave, state, morale}
 func tick(s: Dictionary, delta: float) -> Dictionary:
+	if role == ROLE_SKIRMISHER:
+		role = ROLE_HARASSER
 	_s = s
 	_time += delta
 	_dwell += delta
@@ -310,10 +414,13 @@ func fire_side(angle_diff: float, dist: float) -> int:
 	var shot_dir := heading.rotated(float(side) * PI * 0.5)
 	var wind: Vector2 = _g.get("wind", Vector2.ZERO)
 	var rng := FIRE_RANGE * (1.0 + 0.12 * shot_dir.dot(wind))  # 顺风射远、逆风射近
+	if _role_is(ROLE_HARASSER):
+		rng *= HARASSER_SNIPE_RANGE_MUL  # 游击手远距牵射，射界放宽半成
 	if ammo_frac() <= AMMO_LOW:
 		rng = minf(rng, SAVE_RANGE)  # 惜弹：近了再放
 	if state == DISENGAGE:
-		rng = minf(rng, 420.0)  # 且走且射，只打贴上来的
+		# 且走且射，只打贴上来的；游击手风筝时仍可回身放一程
+		rng = minf(rng, HARASSER_DISENGAGE_RANGE if _role_is(ROLE_HARASSER) else 420.0)
 	return side if dist <= rng else 0
 
 
@@ -572,6 +679,16 @@ func _builtin_verdict(d: Dictionary) -> Array:
 ## 战术上的走（与士气簿无关，敌将自己的算盘）：船伤了又贴不上、僚船折了、矢石打光又贴不上
 func _tactical_rout(d: Dictionary) -> Array:
 	var m := morale
+	if _role_is(ROLE_BOARDER):
+		if flagship_retreat:
+			return ["rout", "旗舰传令撤退，接舷手脱离"]
+		if float(d["hull"]) < BOARDER_HULL_ROUT:
+			return ["rout", "船体不支，接舷手转撤"]
+	if _role_is(ROLE_HARASSER):
+		if flagship_retreat:
+			return ["rout", "旗舰传令撤退，游击手脱离"]
+		if float(d["hull"]) <= HARASSER_KITE_HULL:
+			return ["rout", "船体受创，游击手远引"]
 	if float(d["hull"]) <= float(profile["hull_rout"]) and float(d["ratio"]) < 1.1:
 		return ["rout", "船体重创，无力再战"]
 	if float(d["lost_frac"]) >= 0.99 and float(d["ratio"]) < 0.9 and m <= 55.0:
@@ -598,7 +715,7 @@ func _verdict_ctx(d: Dictionary) -> Dictionary:
 ## 战术层（士气没出事时）：[状态, 理由]
 func _tactical(d: Dictionary) -> Array:
 	var ratio := float(d["ratio"])
-	var br := float(profile["board_ratio"])
+	var br := float(profile["board_ratio"]) * float(_trait("board_mul", 1.0))
 	if force_board and _reboard_cd <= 0.0:
 		return [BOARD, "夺舱：去钩第二艘"]  # lane w53-p6-escort：护航夺舱扳机扣了
 	if _reboard_cd > 0.0:
@@ -606,6 +723,10 @@ func _tactical(d: Dictionary) -> Array:
 			return [BROADSIDE, _cd_reason]
 	elif not no_board:
 		var why := ""
+		if _role_is(ROLE_BOARDER):
+			# 接舷手挑时机：先抢到上风余势，再顺风势切入
+			if float(d["upwind"]) >= BOARDER_WEATHER_OK and ratio >= br * 0.8 and float(d["dist"]) <= 560.0:
+				return [BOARD, "已占上风，乘势切入接舷"]
 		if ratio >= br:
 			why = "人多势众，逼近接舷"
 		elif float(d["ammo"]) <= AMMO_LOW and ratio >= float(profile["desperate"]):
@@ -624,18 +745,26 @@ func _tactical(d: Dictionary) -> Array:
 		return [APPROACH, "敌在射程外，拉近接敌"]
 	var dist := float(d["dist"])
 	var upwind := float(d["upwind"])
-	var can_weather := float(d["wind_strength"]) >= 40.0 and _weather_spent < WEATHER_TIMEOUT * float(profile["gauge"])
+	var gauge_mul := float(_trait("gauge_mul", 1.0))
+	var can_weather := float(d["wind_strength"]) >= 40.0 and _weather_spent < WEATHER_TIMEOUT * float(profile["gauge"]) * gauge_mul
 	if state == WEATHER:
 		if not can_weather:
 			return [BROADSIDE, "抢风不成，就地接战"]
 		if dist < WEATHER_MIN_DIST:
 			return [BROADSIDE, "敌船逼近，就地接战"]
+		if _role_is(ROLE_BOARDER) and not no_board and upwind >= BOARDER_WEATHER_OK \
+				and ratio >= br * 0.8 and dist <= 560.0:
+			return [BOARD, "已占上风，乘势切入接舷"]
 		if upwind >= WEATHER_OK:
 			return [BROADSIDE, "已占上风，横舷接战"]
 		return [WEATHER, reason]
 	# 进抢风比退出多要 WEATHER_REENTER 的距离：免得在逼近线上一进一退
 	if can_weather and dist >= WEATHER_MIN_DIST + WEATHER_REENTER and upwind < WEATHER_WANT:
 		return [WEATHER, "敌占上风，先抢风头"]
+	if _role_is(ROLE_FLAGSHIP):
+		return [BROADSIDE, "旗舰坐镇，中距横舷"]
+	if _role_is(ROLE_HARASSER):
+		return [BROADSIDE, "游击绕侧，远距牵制"]
 	return [BROADSIDE, "占定舷位，横舷接战"]
 
 
@@ -668,7 +797,12 @@ func _orders(s: Dictionary, delta: float) -> Dictionary:
 	match state:
 		APPROACH:
 			var lead := clampf(dist / 400.0, 0.0, 2.0)
-			want = _sailable((tp + tv * lead + up * 200.0 - pos).normalized())
+			if _role_is(ROLE_HARASSER) and _has_flagship(s):
+				var fpos: Vector2 = s.get("flagship_pos", tp)
+				var flank_aim := flank_slot(tp, fpos, HARASSER_FLANK_STANDOFF) + tv * lead - pos
+				want = _sailable(flank_aim.normalized() if flank_aim.length() > 0.01 else heading)
+			else:
+				want = _sailable((tp + tv * lead + up * 200.0 - pos).normalized())
 		WEATHER:
 			var lat := up.orthogonal()
 			if lat.dot(pos - tp) < 0.0:
@@ -676,16 +810,30 @@ func _orders(s: Dictionary, delta: float) -> Dictionary:
 			want = _sailable((tp + up * WEATHER_STANDOFF + lat * WEATHER_PASS - pos).normalized())
 		BROADSIDE:
 			_side = _pick_side(s, g)
-			want = _sailable(beam_heading(g["dir_t"], _side, _range_open(dist)))
+			if _role_is(ROLE_HARASSER) and _has_flagship(s):
+				# 游击手先绕到旗舰对舷的夹击位（两船绕玩家方位角差 180°，强制 >= 90°），到位再横舷牵射
+				var flag_pos: Vector2 = s.get("flagship_pos", tp)
+				var slot := flank_slot(tp, flag_pos, HARASSER_FLANK_STANDOFF)
+				var to_slot := slot - pos
+				if dist > HARASSER_FLANK_NEAR and to_slot.length() > 60.0:
+					want = _sailable((to_slot + tv * 0.2).normalized())
+				else:
+					want = _sailable(beam_heading(g["dir_t"], _side, _range_open(dist)))
+			else:
+				want = _sailable(beam_heading(g["dir_t"], _side, _range_open(dist)))
 			throttle = 0.75  # 减帆稳住射台
+			if _role_is(ROLE_FLAGSHIP):
+				throttle = 0.65  # 旗舰稳住中距炮位
 		BOARD:
 			want = _board_heading(s, g)
 			if dist <= 260.0:
 				var near_drive := maxf(_drive_factor(want, s), 0.05)
 				throttle = clampf((tv.length() + 40.0) / (float(s.get("max_speed", 250.0)) * near_drive), 0.25, 1.0)  # 并舷同速
 			var frozen := bool(s.get("frozen", false)) or bool(s.get("host_boarding", false))
-			grapple = not frozen and _grapple_cd <= 0.0 and dist <= GRAPPLE_RANGE \
-				and float(g["rel_speed"]) <= GRAPPLE_REL_SPEED
+			var gr_range := GRAPPLE_RANGE + (BOARDER_GRAPPLE_PAD if _role_is(ROLE_BOARDER) else 0.0)
+			var gr_speed := GRAPPLE_REL_SPEED + (BOARDER_SPEED_PAD if _role_is(ROLE_BOARDER) else 0.0)
+			grapple = not frozen and _grapple_cd <= 0.0 and dist <= gr_range \
+				and float(g["rel_speed"]) <= gr_speed
 		DISENGAGE:
 			want = _flee_heading(s, g)
 			# 追的窗口（pursue_window）：离场线拖后一程——敌半帆逃时本船满帆多半来得及贴钩；关开关复制旧口径
@@ -712,12 +860,49 @@ static func beam_heading(dir_to_target: Vector2, side: int, open: float) -> Vect
 
 ## 射距带外时偏多少：太近背离、太远靠拢，最多 0.5 rad。矢石将尽时带的远边收到 SAVE_RANGE − SAVE_MARGIN：惜弹只在 SAVE_RANGE 内放，得靠上去
 func _range_open(dist: float) -> float:
-	var far := RANGE_MAX if ammo_frac() > AMMO_LOW else SAVE_RANGE - SAVE_MARGIN
-	if dist < RANGE_MIN:
-		return clampf((RANGE_MIN - dist) / 200.0, 0.0, 0.5)
-	if dist > far:
-		return -clampf((dist - far) / 300.0, 0.0, 0.5)
+	if role == "":
+		var far := RANGE_MAX if ammo_frac() > AMMO_LOW else SAVE_RANGE - SAVE_MARGIN
+		if dist < RANGE_MIN:
+			return clampf((RANGE_MIN - dist) / 200.0, 0.0, 0.5)
+		if dist > far:
+			return -clampf((dist - far) / 300.0, 0.0, 0.5)
+		return 0.0
+	# 按角色守不同射距带：旗舰 280–380、接舷 240–500、游击 360–560；惜弹时远边仍收进 SAVE_RANGE
+	var near := float(_trait("range_min", RANGE_MIN))
+	var band_far := float(_trait("range_max", RANGE_MAX))
+	if ammo_frac() <= AMMO_LOW:
+		band_far = minf(band_far, SAVE_RANGE - SAVE_MARGIN)
+		near = minf(near, maxf(120.0, band_far - 20.0))
+	if dist < near:
+		return clampf((near - dist) / 200.0, 0.0, 0.5)
+	if dist > band_far:
+		return -clampf((dist - band_far) / 300.0, 0.0, 0.5)
 	return 0.0
+
+
+## 是否带着旗舰位（旗舰活着时 PirateShip 才填；缺席即不绕侧）
+static func _has_flagship(s: Dictionary) -> bool:
+	if not bool(s.get("has_flagship", false)):
+		return false
+	var fp: Variant = s.get("flagship_pos", null)
+	return fp is Vector2
+
+
+## 游击手夹击位：以玩家为心、落在旗舰对舷 standoff 处；与旗舰绕玩家方位差 180°（>=90°）
+static func flank_slot(target_pos: Vector2, flagship_pos: Vector2, standoff: float = HARASSER_FLANK_STANDOFF) -> Vector2:
+	var axis := target_pos - flagship_pos
+	if axis.length() < 0.01:
+		return target_pos
+	return target_pos + axis.normalized() * maxf(standoff, 40.0)
+
+
+## 旗舰、游击手分处玩家两舷的方位夹角（度，0..180）；用于核夹击方位差
+static func flank_separation_deg(target_pos: Vector2, flagship_pos: Vector2, wing_pos: Vector2) -> float:
+	var a := flagship_pos - target_pos
+	var b := wing_pos - target_pos
+	if a.length() < 0.01 or b.length() < 0.01:
+		return 0.0
+	return rad_to_deg(absf(a.angle_to(b)))
 
 
 ## 挑一舷：转舵少、那舷装好了、那个航向走得动的优先；占着上风时，绕着敌船转会往下风掉，
@@ -757,6 +942,11 @@ func _board_heading(s: Dictionary, g: Dictionary) -> Vector2:
 	if n.dot(pos - tp) < 0.0:
 		n = -n
 	var slot := tp + n * 70.0 + th * 20.0 + tv * 0.4
+	if _role_is(ROLE_BOARDER):
+		# 接舷手占上风舷侧切入：靠到玩家上风一边再抛钩
+		var up: Vector2 = g["up"]
+		if up.length() > 0.01:
+			slot = tp + up.normalized() * 80.0 + th * 15.0 + tv * 0.4
 	var w := clampf(1.0 - dist / 260.0, 0.0, 1.0) * 0.6
 	var h := (slot - pos).normalized() * (1.0 - w) + th * w
 	return _sailable(h.normalized() if h.length() > 0.01 else th)

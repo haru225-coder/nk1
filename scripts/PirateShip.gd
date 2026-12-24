@@ -15,6 +15,8 @@ const _SFX := preload("res://scripts/audio/SfxCues.gd")
 const _CombatFx := preload("res://scripts/combat/CombatFx.gd")
 ## lane combat07：敌将 AI（接近 / 抢上风 / 保持舷炮 / 接舷企图 / 脱离 / 降幡），本船只管照舵令开船、开炮、抛钩
 const _Captain := preload("res://scripts/combat/EnemyCaptainAI.gd")
+## lane w2b-combat-naming-ai：敌方称名池与同场去重（角色 / 势力 / 海域 / 船型取样；旧 ship_name 留给夺船与旧探针）
+const _Naming := preload("res://scripts/combat/EnemyNaming.gd")
 ## lane w53-p3a 三期「火与水」：敌船进水失火的薄适配层（CombatSwitches.enemy_flood_fire），
 ## 里面只挂 FloodFire 这一件，不挂完整的伤损模型——舱数 / 稳性 / 储备浮力照 DamageModel 同一张船型档
 const _EnemyFF := preload("res://scripts/combat/EnemyFloodFire.gd")
@@ -57,6 +59,16 @@ var ship_type: String = "pirate_boat"
 var sprite_id: String = ""
 ## 敌船名（夺船后并入舰队沿用；节点名保持 "PirateShip" 前缀供 WorldMap 计数）
 var ship_name: String = ""
+## lane w2b-combat-naming-ai：本场由称呼池派定的名称（同场 0 重名，封顶 MAX_SHIPS）；旧 ship_name 不改口径
+var battle_name: String = ""
+## 本船战术角色 id（flagship / boarder / harasser；护航与火船为空）
+var naming_role: String = ""
+## 称名来处：势力 / 海域 / 船型（喂 EnemyNaming 分层取名，也写入 meta 供 HUD / 战报）
+var naming_faction: String = ""
+var sea_region: String = ""
+var ship_class: String = ""
+## 旗舰沉没或降幡只通知僚船一次
+var _flag_lost_sent: bool = false
 ## 敌船水手数（_spawn_enemy 按船型初始化）；白刃判定输入
 var crew: int = 20
 ## 敌船士气 0-100；白刃判定输入。开战后由敌将 AI 按受创 / 伤亡 / 僚船折损 / 白刃胜负逐帧回写
@@ -202,15 +214,178 @@ func apply_sprite() -> void:
 func _ensure_captain() -> void:
 	if hull_max <= 0.0:
 		hull_max = maxf(hull_hp, 1.0)
-	if captain != null:
+	if captain == null:
+		captain = _Captain.new()
+		captain.setup(ship_type, sprite_key(), captain_force, crew, float(enemy_morale), cannon_count)
+		if is_escort:
+			captain.as_escort()
+		if ammo_volleys >= 0:
+			captain.volleys = ammo_volleys
+			captain.volleys_max = maxi(ammo_volleys, 1)
+	# 无角色 / 护航 / 火船不派名号；派过即不再动（探针可先换 captain 再 _ready，这里会跟着派）
+	if not is_escort and not fire_ship and naming_role == "":
+		_assign_identity()
+
+
+## 派本场称名与角色：同场按加入次序定角色（0 旗舰、1 接舷、2 游击，其后接舷/游击相间），
+## 船名从 EnemyNaming 按同场已用集去重取；再交给敌将与 meta。旧 ship_name 仅空虚时垫底，不覆盖 WorldMap 旧口径
+func _assign_identity() -> void:
+	if fire_ship or is_escort:
 		return
-	captain = _Captain.new()
-	captain.setup(ship_type, sprite_key(), captain_force, crew, float(enemy_morale), cannon_count)
-	if is_escort:
-		captain.as_escort()
-	if ammo_volleys >= 0:
-		captain.volleys = ammo_volleys
-		captain.volleys_max = maxi(ammo_volleys, 1)
+	naming_faction = _derive_naming_faction()
+	ship_class = _derive_ship_class()
+	sea_region = _derive_sea_region()
+	var idx := _enemy_index()
+	var encounter := _encounter_id()
+	if idx == 0:
+		_Naming.begin_encounter(encounter)
+	var role := str(_Naming.role_for_index(idx))
+	var picked := str(_Naming.draw_ship_name(role, naming_faction, sea_region, ship_class, encounter, -1))
+	if picked.strip_edges() == "":
+		picked = "敌船%d" % (idx + 1)
+	battle_name = picked
+	naming_role = str(_Naming.normalize_role(role))
+	if _ship_name_blank():
+		ship_name = battle_name
+	if captain != null:
+		captain.setup_identity(naming_faction, sea_region, ship_class, battle_name)
+		captain.set_role(naming_role)
+	set_meta(&"role", naming_role)
+	set_meta(&"battle_name", battle_name)
+	set_meta(&"nk1_role", naming_role)
+	set_meta(&"nk1_enemy_role", naming_role)
+	set_meta(&"nk1_battle_name", battle_name)
+	set_meta(&"nk1_display_name", battle_name)
+	set_meta(&"nk1_naming_faction", naming_faction)
+	set_meta(&"nk1_sea_region", sea_region)
+	set_meta(&"nk1_ship_class", ship_class)
+
+
+## 旧名是否还空着（WorldMap 会先写船型名，探针也钉旧名，绝不反盖）
+func _ship_name_blank() -> bool:
+	return ship_name.strip_edges() == ""
+
+
+## 同父已有的活敌船数即本船次序（火船 / 护航不计）
+func _enemy_index() -> int:
+	var host := get_parent()
+	if host == null:
+		return 0
+	var n := 0
+	for c in host.get_children():
+		if c == self:
+			continue
+		var ps := c as PirateShip
+		if ps == null or ps.is_escort or ps.fire_ship or ps.is_queued_for_deletion():
+			continue
+		if not ps.is_in_group(GROUP):
+			continue
+		n += 1
+	return n
+
+
+## 同场名集键：按宿主（战斗场景 / WorldMap 节点）分场，宿主没了即自然换新集
+func _encounter_id() -> String:
+	var host := get_parent()
+	if host != null:
+		var forced = host.get_meta(&"nk1_encounter_id", "")
+		if forced is String and str(forced).strip_edges() != "":
+			return str(forced)
+		return "battle:%d" % host.get_instance_id()
+	return "solo:%d" % get_instance_id()
+
+
+## 称名池的势力：船型 / 精灵 / 旧名认元军哨船、海寇、蒲家；也认节点上先写的 meta
+func _derive_naming_faction() -> String:
+	var forced := _forced_meta(&"nk1_naming_faction")
+	if forced == "":
+		forced = _forced_meta(&"nk1_enemy_faction")
+	if forced == "":
+		forced = _forced_meta(&"enemy_faction")
+	if forced != "":
+		return forced
+	var host := get_parent()
+	if host != null:
+		for hk in [&"nk1_naming_faction", &"nk1_enemy_faction", &"enemy_faction"]:
+			var hv = host.get_meta(hk, "")
+			if hv is String and str(hv).strip_edges() != "":
+				return str(hv)
+	var key := (ship_type + " " + sprite_id + " " + ship_name).to_lower()
+	if key.contains("quanzhou") or key.contains("pu_") or ship_name.contains("蒲"):
+		return "quanzhou_pu"
+	if sprite_id == "yuan_patrol" or ship_type == "sea_falcon" or key.contains("yuan") \
+			or key.contains("patrol") or ship_name.contains("海鹘") or ship_name.contains("元"):
+		return "yuan"
+	if key.contains("nanyang") or ship_name.contains("南洋"):
+		return "nanyang"
+	if ship_type == "fire_ship" or ship_name == "火船":
+		return "pirate"
+	if host != null:
+		var sn = host.get("sea_name")
+		if sn is String:
+			var hs := str(sn)
+			if hs.contains("泉州") or hs.contains("刺桐") or hs.contains("蒲"):
+				return "quanzhou_pu"
+			if hs.contains("南洋") or hs.contains("占城"):
+				return "nanyang"
+	return "pirate"
+
+
+func _derive_ship_class() -> String:
+	var forced := _forced_meta(&"nk1_ship_class")
+	if forced != "":
+		return forced
+	var host := get_parent()
+	if host != null:
+		var hv = host.get_meta(&"nk1_ship_class", "")
+		if hv is String and str(hv).strip_edges() != "":
+			return str(hv)
+	return ship_type if ship_type != "" else "pirate_boat"
+
+
+## 海域：先认节点 / 宿主 meta，再看宿主海名（崖山、泉州、东海、南海、对马）
+func _derive_sea_region() -> String:
+	var forced := _forced_meta(&"nk1_sea_region")
+	if forced != "":
+		return forced
+	var host := get_parent()
+	if host == null:
+		return _default_region(
+			naming_faction)
+	var h_forced = host.get_meta(&"nk1_sea_region", "")
+	if h_forced is String and str(h_forced).strip_edges() != "":
+		return str(h_forced)
+	var sn = host.get("sea_name")
+	if sn is String:
+		var s := str(sn).to_lower()
+		if s.contains("崖山") or s.contains("新会") or s.contains("南海"):
+			return "nanhai"
+		if s.contains("对马") or s.contains("倭") or s.contains("玄界"):
+			return "duima"
+		if s.contains("泉州") or s.contains("刺桐") or s.contains("闽") or s.contains("蒲"):
+			return "minyue"
+		if s.contains("东海") or s.contains("明州") or s.contains("舟山"):
+			return "donghai"
+	return _default_region(naming_faction)
+
+
+static func _default_region(faction_id: String) -> String:
+	match faction_id:
+		"yuan":
+			return "donghai"
+		"quanzhou_pu":
+			return "minyue"
+		"nanyang":
+			return "nanhai"
+		_:
+			return "minyue"
+
+
+func _forced_meta(key: StringName) -> String:
+	var v = get_meta(key, "")
+	if v is String and str(v).strip_edges() != "":
+		return str(v)
+	return ""
 
 
 ## 标签跟船走、始终正立（放在 _process：探针摆拍会关掉物理帧再挪船，标签照样跟上）
@@ -248,6 +423,8 @@ func _physics_process(delta: float) -> void:
 		orders["heading"] = (heading + push * SEPARATION_WEIGHT).normalized()
 	enemy_morale = int(orders.get("morale", enemy_morale))
 	_note_state()
+	if is_flagship():
+		_command_consorts(delta)
 	_steer(orders, delta)
 	move_and_slide()
 
@@ -392,6 +569,7 @@ func _situation() -> Dictionary:
 	if tmx != null:
 		t_max = float(tmx)
 	var lost := _consorts_lost()
+	var lead := _flagship_ship()
 	return {
 		"pos": position, "heading": Vector2.UP.rotated(rotation), "vel": velocity, "max_speed": max_speed,
 		"target_pos": target.position, "target_vel": _target_velocity(),
@@ -400,10 +578,93 @@ func _situation() -> Dictionary:
 		"hull": clampf(hull_hp / hull_max, 0.0, 1.0), "crew": crew, "morale": enemy_morale,
 		"own_strength": combat_strength(), "target_strength": _target_strength(),
 		"consorts": _consorts.size(), "consorts_gone": lost[0], "consorts_struck": lost[1],
+		"has_flagship": lead != null and lead != self,
+		"flagship_pos": lead.position if lead != null else position,
+		"is_flagship": is_flagship(), "role": naming_role, "battle_name": battle_name,
 		"host_boarding": host != null and host.get("boarding") == true,
 		"frozen": is_inf(fire_timer),
 		"morale_state": str(book.get("state", "")), "fire_factor": float(book.get("fire", 1.0)),
 	}
+
+
+## 本船是否旗舰（角色由称名层派定；也认探针只给 captain 直派的）
+func is_flagship() -> bool:
+	if naming_role == _Captain.ROLE_FLAGSHIP:
+		return true
+	return captain != null and str(captain.get("role")) == _Captain.ROLE_FLAGSHIP
+
+
+## 同场另一艘活着的旗舰（自己不算；已沉 / 已降 / 火船 / 护航不算）
+func _flagship_ship() -> PirateShip:
+	if is_escort or fire_ship:
+		return null
+	var host := get_parent()
+	if host == null:
+		return null
+	for c in host.get_children():
+		var ps := c as PirateShip
+		if ps == null or ps == self or ps.is_escort or ps.fire_ship or ps.is_queued_for_deletion():
+			continue
+		if ps.hull_hp <= 0.0 or ps.struck:
+			continue
+		if ps.is_flagship():
+			return ps
+	return null
+
+
+## 旗舰督阵：近旁僚船收拢士气；旗舰转入脱离或降幡时传令收兵（接舷手 / 游击手跟着撤）
+func _command_consorts(delta: float) -> void:
+	if not is_flagship() or captain == null or is_escort or fire_ship:
+		return
+	var st: StringName = captain.state
+	var retreating := st == _Captain.DISENGAGE or st == _Captain.STRIKE
+	var host := get_parent()
+	if host == null:
+		return
+	for c in host.get_children():
+		var other := c as PirateShip
+		if other == null or other == self or other.is_escort or other.fire_ship or other.is_queued_for_deletion():
+			continue
+		if other.captain == null or other.hull_hp <= 0.0 or other.struck:
+			continue
+		if retreating:
+			other.captain.on_flag_retreat()
+		elif position.distance_to(other.position) <= _Captain.FLAG_COMMAND_RADIUS:
+			other.captain.on_flag_rally(delta)
+			other.enemy_morale = int(other.captain.reported_morale())
+
+
+## 旗舰发出撤退令：同场僚船（接舷手 / 游击手）转脱离
+func broadcast_flag_retreat() -> void:
+	if not is_flagship():
+		return
+	var host := get_parent()
+	if host == null:
+		return
+	for c in host.get_children():
+		var other := c as PirateShip
+		if other == null or other == self or other.is_escort or other.fire_ship or other.is_queued_for_deletion():
+			continue
+		if other.captain != null and other.hull_hp > 0.0 and not other.struck:
+			other.captain.on_flag_retreat()
+
+
+## 旗舰沉没或竖降幡：其余敌船士气立即扣 25（只扣一次）
+func _notify_flagship_lost() -> void:
+	if _flag_lost_sent or not is_flagship() or is_escort or fire_ship:
+		return
+	_flag_lost_sent = true
+	var host := get_parent()
+	if host == null:
+		return
+	for c in host.get_children():
+		var other := c as PirateShip
+		if other == null or other == self or other.is_escort or other.fire_ship or other.is_queued_for_deletion():
+			continue
+		if other.captain == null or other.hull_hp <= 0.0:
+			continue
+		other.captain.on_flagship_lost()
+		other.enemy_morale = int(other.captain.reported_morale())
 
 
 ## 与别的活敌船相距不足 SEPARATION_DIST 就往外推，越近推得越狠；返回各邻船推力之和（无邻船为零向量）。
@@ -705,6 +966,9 @@ func _note_state() -> void:
 		if is_instance_valid(sprite):
 			sprite.modulate = _rest_modulate()
 		_notice("敌船「%s」%s" % [_display_name(), str(captain.profile.get("strike_word", "降幡"))])
+		if is_flagship():
+			_notify_flagship_lost()
+			broadcast_flag_retreat()
 	_flash_tag(label, st == _Captain.STRIKE)
 
 
@@ -817,6 +1081,8 @@ func _rest_modulate() -> Color:
 
 
 func _explode() -> void:
+	if is_flagship():
+		_notify_flagship_lost()
 	_SFX.play(get_parent(), &"sea_sink")  # lane w54-audio：船板碎裂、水灌进去的那一声
 	# 赏金走 SeaChart 结算，击沉不再掉拾取箱。船身残影歪倒没入海面（CombatFx.founder，纯观感），真节点照旧当帧释放
 	_ff_look_off()  # lane w53-p3flood：沉前先收火烟 / 戽水（节点随船 queue_free，收在 founder 残影之前，免得冒烟残影定格）
@@ -992,6 +1258,8 @@ func set_fire_ship(p_drift_speed := 0.0) -> void:
 	fire_ship = true
 	fire_drift_speed = p_drift_speed
 	ship_name = "火船"
+	battle_name = "火船"
+	naming_role = ""
 	cannon_count = 0
 	crew = maxi(1, mini(crew, 3))          # 船上只有一两个把舵的，没什么可夺
 	enemy_morale = 30

@@ -206,7 +206,41 @@
     "60": "他把林阿舶旧船的系缆法画给你看。",
     "80": "泉州港汊的活结，他手把手教会了你，进出不再误潮。"
    },
-   "one_time": []
+   "one_time": [],
+   "duty_bonus": [
+    {
+     "role": "duogong",
+     "region_match": [
+      "quanzhou",
+      "minnan"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "quanzhou"
+    ],
+    "facility": "牙行",
+    "effect": "bargain_10pct",
+    "cooldown_days": 90,
+    "note": "系缆、装卸牙佣议价"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "lin_hua_battle",
+    "line": "缆绳给我系紧，接舷时别松手。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1
+   },
+   "fate_locks": {
+    "year": 1277,
+    "month": 3,
+    "event_id": "xinghua_falls_1276",
+    "mandatory": true
+   },
+   "exempt_skip_years": true
   },
   "zhu_qing": {
    "id": "zhu_qing",
@@ -1069,7 +1103,42 @@
     "jinjiang_dive",
     "he_sanhao_pilot",
     "he_sanhao_firewood"
-   ]
+   ],
+   "duty_bonus": [
+    {
+     "role": "duogong",
+     "region_match": [
+      "guangzhou",
+      "yue"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "guangzhou"
+    ],
+    "facility": "牙行/海口",
+    "effect": "bargain_10pct",
+    "cooldown_days": 90,
+    "note": "引水、驳运议价"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "he_sanhao_battle",
+    "line": "我下水。半刻不上来，你们砍缆走。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "slot_note": "斥候位白刃失利折损 ×0.75"
+   },
+   "fate_locks": {
+    "year": 1279,
+    "month": 2,
+    "event_id": "yashan_tide",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "yu_yuanqing": {
    "id": "yu_yuanqing",
@@ -1475,7 +1544,55 @@
     "60": "真州十余年的旧事，他只说「还活着」。",
     "80": "吏牍里的门道他一条条点破，抽解再不多付。"
    },
-   "one_time": []
+   "one_time": [],
+   "duty_bonus": [
+    {
+     "role": "tongshi",
+     "region_match": [
+      "north",
+      "yuan",
+      "mongol",
+      "han_north"
+     ],
+     "level_add": 1
+    },
+    {
+     "role": "zashi",
+     "region_match": [
+      "north",
+      "yuan",
+      "mongol",
+      "han_north",
+      "lidian"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "quanzhou"
+    ],
+    "facility": "市舶司",
+    "effect": "customs_exempt",
+    "cooldown_days": 90,
+    "note": "元治期；吏牍递帖免检 1 次"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "yan_zhongan_battle",
+    "line": "他们旗号乱了，是虚张。稳住，别先放箭。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "battle_slot": "none"
+   },
+   "fate_locks": {
+    "year": 1279,
+    "month": 12,
+    "event_id": "yan_zhongan_return_yan",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "niu_lver": {
    "id": "niu_lver",
@@ -1664,7 +1781,7 @@
     {
      "kind": "combat",
      "slot": "yazhen",
-     "note": "先驱：押阵余量 8 → 12"
+     "note": "先登：押阵武力上限由 8 放宽至 12"
     },
     {
      "kind": "foretell",
@@ -1872,7 +1989,56 @@
    },
    "one_time": [
     "tsushima_strait_night"
-   ]
+   ],
+   "duty_bonus": [
+    {
+     "role": "huozhang",
+     "region_match": [
+      "hakata",
+      "jeju",
+      "tsushima",
+      "wa",
+      "koryo"
+     ],
+     "level_add": 1
+    },
+    {
+     "role": "tongshi",
+     "region_match": [
+      "hakata",
+      "jeju",
+      "tsushima",
+      "wa",
+      "koryo"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "hakata"
+    ],
+    "facility": "蕃坊/牙行",
+    "effect": "bargain_10pct",
+    "cooldown_days": 90,
+    "note": "倭语、高丽语通译议价"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "tsushima_tajiro_yajiro_battle",
+    "line": "弥二郎「左舷浪高，船头偏了！」塔二郎「按他说的转，别看对面。」",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "battle_slot": "none"
+   },
+   "fate_locks": {
+    "year": 1274,
+    "month": 10,
+    "event_id": "tsushima_return_1274",
+    "mandatory": true
+   },
+   "exempt_skip_years": true
   },
   "tsushima_kotaro": {
    "id": "tsushima_kotaro",
@@ -1999,7 +2165,44 @@
     "60": "冲滩报信那回，他裤脚还带着沙。",
     "80": "快船传令不靠旗也能递话，这法子他传给了你。"
    },
-   "one_time": []
+   "one_time": [],
+   "duty_bonus": [
+    {
+     "role": "duogong",
+     "region_match": [
+      "hakata",
+      "jeju",
+      "tsushima",
+      "wa"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "hakata"
+    ],
+    "facility": "牙行",
+    "effect": "bargain_10pct",
+    "cooldown_days": 90,
+    "note": "宗氏郎等本地门路"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "tsushima_kotaro_battle",
+    "line": "敌船要逃，快船贴上去，别让它抢上风。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "slot_note": "斥候位弃战掷骰 +0.05"
+   },
+   "fate_locks": {
+    "year": 1279,
+    "month": 12,
+    "event_id": "tsushima_kotaro_home",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "nampo_shomyo": {
    "id": "nampo_shomyo",
@@ -2397,7 +2600,45 @@
    },
    "one_time": [
     "jeong_levy"
-   ]
+   ],
+   "duty_bonus": [
+    {
+     "role": "yiren",
+     "region_match": [
+      "jeju",
+      "koryo"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "jeju"
+    ],
+    "facility": "药市/牙行",
+    "effect": "bargain_5pct",
+    "cooldown_days": 90,
+    "goods": [
+     "korean_ginseng"
+    ],
+    "note": "仅高丽参"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "jeong_yusun_battle",
+    "line": "伤的先抬舱里，我带着药。别乱，乱了好得更慢。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "battle_slot": "none"
+   },
+   "fate_locks": {
+    "year": 1274,
+    "month": 6,
+    "event_id": "jeong_levy",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "pham_ngu_lao": {
    "id": "pham_ngu_lao",
@@ -3036,7 +3277,43 @@
     "60": "娶占人妇那年，泉州家里捎来的信，他还留着。",
     "80": "占城抽分怎么算、哪一关口爱挑刺，他领你走一趟。"
    },
-   "one_time": []
+   "one_time": [],
+   "duty_bonus": [
+    {
+     "role": "tongshi",
+     "region_match": [
+      "champa",
+      "cham",
+      "malay"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "champa"
+    ],
+    "facility": "牙行",
+    "effect": "bargain_10pct",
+    "cooldown_days": 90,
+    "note": "唐人中间人议价"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "zeng_yan_battle",
+    "line": "占城潮退得快，敌船吃水深，等半刻再靠。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "battle_slot": "none"
+   },
+   "fate_locks": {
+    "year": 1283,
+    "month": 12,
+    "event_id": "zeng_yan_champa_1283",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "kata_panduranga_pilot": {
    "id": "kata_panduranga_pilot",
@@ -3158,7 +3435,43 @@
     "60": "宾瞳龙的潮路，他讲起来就停不住。",
     "80": "占城进出口的暗沙与风候，他画在舱板上教你认。"
    },
-   "one_time": []
+   "one_time": [],
+   "duty_bonus": [
+    {
+     "role": "huozhang",
+     "region_match": [
+      "champa",
+      "cham",
+      "malay"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "champa"
+    ],
+    "facility": "港口关津/引水",
+    "effect": "customs_exempt",
+    "cooldown_days": 90,
+    "note": "熟潮路与关吏，免检 1 次"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "kata_panduranga_pilot_battle",
+    "line": "这潮头我认得，跟着我的桨音走，别抢。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "slot_note": "斥候位弃战掷骰 +0.05"
+   },
+   "fate_locks": {
+    "year": 1283,
+    "month": 12,
+    "event_id": "kata_panduranga_return",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "cai_shijiu": {
    "id": "cai_shijiu",
@@ -3834,7 +4147,48 @@
    },
    "one_time": [
     "awang_stowaway"
-   ]
+   ],
+   "duty_bonus": [
+    {
+     "role": "huozhang",
+     "region_match": [
+      "champa",
+      "malay",
+      "south_sea"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "champa"
+    ],
+    "facility": "牙行",
+    "effect": "bargain_10pct",
+    "cooldown_days": 90,
+    "months": [
+     7,
+     8,
+     9
+    ],
+    "note": "马来语、番舶引水出身；只在 7–9 月到访窗口可用"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "awang_foluoan_battle",
+    "line": "别怕，这条水路我走过。听我报水深。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "battle_slot": "none"
+   },
+   "fate_locks": {
+    "year": 1281,
+    "month": 12,
+    "event_id": "awang_growth_1281",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "ai_thong_siam": {
    "id": "ai_thong_siam",
@@ -3900,7 +4254,7 @@
     {
      "kind": "combat",
      "slot": "yazhen",
-     "note": "先驱：押阵余量 8 → 12；武勇每年 +4"
+     "note": "锋矢：押阵余量提至 12，且武勇每年 +4"
     }
    ],
    "stance": "foreign",
@@ -4027,7 +4381,7 @@
      "langs": [
       "malay"
      ],
-     "note": "南海通语：任通事在占城视作高一级"
+     "note": "熟谙番语：占城港任通事时品级上浮一阶"
     },
     {
      "kind": "event_flag",
@@ -4079,7 +4433,53 @@
    },
    "one_time": [
     "pu_yingjia_boni"
-   ]
+   ],
+   "duty_bonus": [
+    {
+     "role": "tongshi",
+     "region_match": [
+      "champa",
+      "malay",
+      "south_sea"
+     ],
+     "level_add": 1
+    },
+    {
+     "role": "zongguan",
+     "region_match": [
+      "quanzhou",
+      "minnan",
+      "fanfang"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "quanzhou",
+     "champa"
+    ],
+    "facility": "蕃坊/市舶司",
+    "effect": "customs_exempt",
+    "cooldown_days": 90,
+    "note": "判院之子门路、南海通语，免检 1 次"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "pu_yingjia_battle",
+    "line": "船上账我算清了，这一仗打赢有赏，别先怯。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "battle_slot": "none"
+   },
+   "fate_locks": {
+    "year": 1268,
+    "month": 12,
+    "event_id": "pu_yingjia_boni",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "mayi_batu": {
    "id": "mayi_batu",
@@ -4266,7 +4666,7 @@
     {
      "kind": "combat",
      "slot": "chihou",
-     "note": "潜水：白刃失利折损 ×0.75"
+     "note": "泅水：白刃败退时水手折损减至七成五"
     }
    ],
    "stance": "foreign",
@@ -4994,7 +5394,55 @@
     "60": "蓝里、故临的旧航程，他肯从泉州讲到僧伽耶山。",
     "80": "泉州到占城的针路，他让你在船头自己认星。"
    },
-   "one_time": []
+   "one_time": [],
+   "duty_bonus": [
+    {
+     "role": "duogong",
+     "region_match": [
+      "quanzhou",
+      "champa",
+      "tamil",
+      "fanfang"
+     ],
+     "level_add": 1
+    },
+    {
+     "role": "huozhang",
+     "region_match": [
+      "quanzhou",
+      "champa",
+      "tamil",
+      "fanfang"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "quanzhou",
+     "champa"
+    ],
+    "facility": "蕃坊牙行",
+    "effect": "bargain_10pct",
+    "cooldown_days": 90,
+    "note": "泰米尔语、蓝里针路、挑番舶经验"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "zheng_zhen_battle",
+    "line": "蓝里针路我跑过。敌船要往东，截它外舷。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "slot_note": "护航船长位水手白刃 ×1.10、风涛船体伤 ×0.95"
+   },
+   "fate_locks": {
+    "year": 1280,
+    "month": 12,
+    "event_id": "zheng_zhen_leave_1280",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "hasan_baghdadi": {
    "id": "hasan_baghdadi",
@@ -5113,7 +5561,44 @@
    },
    "one_time": [
     "hasan_summon"
-   ]
+   ],
+   "duty_bonus": [
+    {
+     "role": "yiren",
+     "region_match": [
+      "quanzhou",
+      "fanfang",
+      "arabic",
+      "persian"
+     ],
+     "level_add": 1
+    }
+   ],
+   "port_hook": {
+    "ports": [
+     "quanzhou"
+    ],
+    "facility": "蕃坊药行",
+    "effect": "bargain_10pct",
+    "cooldown_days": 90,
+    "note": "大食语、蕃坊医家议价"
+   },
+   "combat_hook": {
+    "captain_power_add": 8,
+    "morale_steady": true,
+    "vo_id": "hasan_baghdadi_battle",
+    "line": "伤药备好了，血止住就还能撑。别停手。",
+    "trigger": "first_melee_or_morale_drop",
+    "max_per_battle": 1,
+    "battle_slot": "none"
+   },
+   "fate_locks": {
+    "year": 1278,
+    "month": 12,
+    "event_id": "hasan_summon",
+    "mandatory": false
+   },
+   "exempt_skip_years": true
   },
   "muttu": {
    "id": "muttu",

@@ -108,6 +108,34 @@ const GAUGE_COS := 0.3
 const BOARD_DISTANCE_FALLBACK := 140.0
 const COMPASS8 := ["北", "东北", "东", "东南", "南", "西南", "西", "西北"]
 const CN_DIGITS := ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
+const SEA_WIND_W := 200.0
+const SEA_WIND_TOP_GAP := 10.0
+
+
+## 顶匾下的小风箭：默认箭头朝上，Control.rotation 转到下风向（屏幕上方为北）
+class _WindArrow extends Control:
+	func _init() -> void:
+		name = "WindArrow"
+		custom_minimum_size = Vector2(28, 28)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pivot_offset = Vector2(14, 14)
+		resized.connect(_on_resized)
+
+	func _on_resized() -> void:
+		pivot_offset = size * 0.5
+
+	func _draw() -> void:
+		var c := size * 0.5
+		if c.x < 1.0 or c.y < 1.0:
+			c = Vector2(14, 14)
+		var col := UiTheme.PAPER_GOLD
+		draw_line(c + Vector2(0, 10), c + Vector2(0, -8), col, 2.4, true)
+		draw_colored_polygon(PackedVector2Array([
+			c + Vector2(0, -12), c + Vector2(-6, -3), c + Vector2(6, -3)
+		]), col)
+		var tail_col := Color(col.r, col.g, col.b, 0.72)
+		draw_line(c + Vector2(-5, 7), c + Vector2(0, 10), tail_col, 1.6, true)
+		draw_line(c + Vector2(5, 7), c + Vector2(0, 10), tail_col, 1.6, true)
 
 ## 静态注册的数据源：key → Callable(world, ship) -> Dictionary
 static var _sources: Dictionary = {}
@@ -141,6 +169,16 @@ var _selected_id := 0
 var _detail_open := false
 ## 分离开关态的探针覆盖：-1 照 CombatSwitches，0 关，1 开
 var switch_override := -1
+## 顶匾下的风箭与海况小牌（随顶匾让位，不压号令 / 敌情 / 底栏）
+var _sea_wind_card: PanelContainer = null
+var _wind_arrow: Control = null
+var _sea_wind_lbl: Label = null
+var _sea_state_lbl: Label = null
+var _wind_dir := Vector2(0.0, 1.0)
+var _wind_knots := -1.0
+var _sea_label := ""
+var _sea_wind_manual := false
+var sea_wind_enabled := true
 
 
 # ── 挂载与注册 ───────────────────────────────────────────
@@ -931,7 +969,8 @@ func snapshot() -> Dictionary:
 func refresh() -> void:
 	if not _built:
 		return
-	var cells := format_cells(snapshot())
+	var snap := snapshot()
+	var cells := format_cells(snap)
 	for key in cells.keys():
 		if not _cells.has(key):
 			continue
@@ -945,8 +984,8 @@ func refresh() -> void:
 		var v := ui["value"] as Label
 		v.text = String(c["text"])
 		v.add_theme_color_override("font_color", tone_color(String(c["tone"])))
+	_refresh_sea_wind(snap)
 	if _intel != null:
-		var snap := snapshot()
 		for e in snap.get("enemies", []):
 			var id := (e as Object).get_instance_id()
 			_hull_seen[id] = maxf(float(_hull_seen.get(id, 0.0)), prop_f(e, "hull_hp", 0.0))
@@ -977,6 +1016,7 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
+	_build_sea_wind()
 	if _switch_on():
 		_build_intel()
 
@@ -1056,6 +1096,220 @@ func _layout() -> void:
 	_strip.offset_bottom = -MARGIN
 	_strip.offset_top = -MARGIN - _strip.get_combined_minimum_size().y
 	_layout_intel()
+	_layout_sea_wind()
+
+
+func _build_sea_wind() -> void:
+	if _sea_wind_card != null:
+		return
+	_sea_wind_card = PanelContainer.new()
+	_sea_wind_card.name = "SeaWindCard"
+	UiTheme.paper_card(_sea_wind_card)
+	_sea_wind_card.self_modulate = UiTheme.DOOR_PAPER_TINT
+	_sea_wind_card.custom_minimum_size = Vector2(SEA_WIND_W, 0)
+	_sea_wind_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sea_wind_card.tooltip_text = "当前风向与海况"
+	_root.add_child(_sea_wind_card)
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 10)
+	margin.add_theme_constant_override("margin_right", 10)
+	margin.add_theme_constant_override("margin_top", 5)
+	margin.add_theme_constant_override("margin_bottom", 5)
+	_sea_wind_card.add_child(margin)
+	var row := HBoxContainer.new()
+	row.name = "SeaWindRow"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 7)
+	margin.add_child(row)
+	_wind_arrow = _WindArrow.new()
+	_wind_arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_wind_arrow)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	_sea_wind_lbl = Label.new()
+	_sea_wind_lbl.name = "WindLabel"
+	_sea_wind_lbl.text = "风未计"
+	_sea_wind_lbl.add_theme_font_override("font", UiTheme.font())
+	_sea_wind_lbl.add_theme_font_size_override("font_size", 15)
+	_sea_wind_lbl.add_theme_color_override("font_color", UiTheme.PAPER_TEXT)
+	_sea_wind_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(_sea_wind_lbl)
+	_sea_state_lbl = Label.new()
+	_sea_state_lbl.name = "SeaStateLabel"
+	_sea_state_lbl.text = "海况 未计"
+	_sea_state_lbl.add_theme_font_override("font", UiTheme.font())
+	_sea_state_lbl.add_theme_font_size_override("font_size", 13)
+	_sea_state_lbl.add_theme_color_override("font_color", UiTheme.PAPER_DIM)
+	_sea_state_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(_sea_state_lbl)
+	_apply_sea_wind_state(true)
+	_layout_sea_wind.call_deferred()
+
+
+## 顶匾下的小风箭与海况：先让号令牌、再让敌情牌，居中于两牌之间的空当；不与顶匾 / 舰船 / 底栏相交
+func _layout_sea_wind() -> void:
+	if _sea_wind_card == null:
+		return
+	if not sea_wind_enabled:
+		_sea_wind_card.visible = false
+		return
+	if not is_inside_tree():
+		return
+	_sea_wind_card.visible = true
+	var cv := Kit.canvas_size(self)
+	var top := INTEL_TOP_FALLBACK
+	var w := _world()
+	if w != null:
+		var tide := w.get_node_or_null("CanvasLayer/HUD/TideBar") as Control
+		if tide != null and tide.is_visible_in_tree() and tide.size.y > 0.0:
+			top = tide.get_global_rect().end.y + SEA_WIND_TOP_GAP
+			if not tide.item_rect_changed.is_connected(_layout_sea_wind):
+				tide.item_rect_changed.connect(_layout_sea_wind)
+	_sea_wind_card.custom_minimum_size = Vector2(SEA_WIND_W, 0)
+	_sea_wind_card.reset_size()
+	var card_w := maxf(SEA_WIND_W, _sea_wind_card.get_combined_minimum_size().x)
+	var left_bound := MARGIN
+	var right_bound := cv.x - MARGIN
+	var tree := get_tree()
+	if tree != null:
+		for n in tree.get_nodes_in_group("nk1_combat_orders"):
+			if w != null and not w.is_ancestor_of(n):
+				continue
+			var oc = n.get("_card")
+			if oc is Control and is_instance_valid(oc):
+				var card := oc as Control
+				if card.is_visible_in_tree() and card.size.x > 0.0:
+					left_bound = maxf(left_bound, card.get_global_rect().end.x + GAP)
+	if _intel != null and _intel.is_visible_in_tree() and _intel.size.x > 0.0:
+		right_bound = minf(right_bound, _intel.get_global_rect().position.x - GAP)
+	var x := (cv.x - card_w) * 0.5
+	if right_bound - left_bound >= card_w:
+		x = left_bound + (right_bound - left_bound - card_w) * 0.5
+	else:
+		x = clampf(x, MARGIN, maxf(MARGIN, cv.x - card_w - MARGIN))
+		if _intel != null and _intel.is_visible_in_tree() and _intel.size.x > 0.0:
+			x = minf(x, right_bound - card_w)
+		x = maxf(x, left_bound)
+	_sea_wind_card.position = Vector2(x, top)
+	_sea_wind_card.reset_size()
+
+
+func set_sea_wind_enabled(on: bool) -> void:
+	sea_wind_enabled = on
+	if _sea_wind_card == null:
+		return
+	_apply_sea_wind_state(_wind_knots >= 0.0)
+	_layout_sea_wind()
+
+
+## 外部直接喂风与海况（探针 / 界面接管）：wind_dir 为下风向（屏幕上方为北），wind_knots < 0 视作未计
+func update_sea_wind(wind_dir, wind_knots, sea_state_label) -> void:
+	_sea_wind_manual = true
+	var d := Vector2(0.0, 1.0)
+	if wind_dir is Vector2:
+		var v := wind_dir as Vector2
+		if v.length_squared() > 0.000001:
+			d = v.normalized()
+	elif wind_dir is float or wind_dir is int:
+		var rad := deg_to_rad(float(wind_dir))
+		d = Vector2(sin(rad), -cos(rad))
+	_wind_dir = d
+	var knots := -1.0
+	if wind_knots is float or wind_knots is int:
+		knots = float(wind_knots)
+	_wind_knots = knots
+	_sea_label = str(sea_state_label) if sea_state_label != null else ""
+	if not _built:
+		return
+	if _sea_wind_card == null:
+		_build_sea_wind()
+	_apply_sea_wind_state(_wind_knots >= 0.0)
+	_layout_sea_wind()
+
+
+static func sea_wind_text(wind_dir: Vector2, wind_knots: float) -> String:
+	if wind_knots < 0.0:
+		return "风未计"
+	var dir := wind_dir
+	if dir.length_squared() < 0.000001:
+		dir = Vector2(0.0, 1.0)
+	var side := wind_from_name(dir)
+	if side == "":
+		side = "北"
+	var lv := wind_level(wind_knots)
+	if lv <= 0:
+		return "无风"
+	return "%s风 %s级" % [side, cn_num(lv)]
+
+
+static func _sea_word_from_force(force: float) -> String:
+	if force < 45.0:
+		return "微风"
+	if force < 70.0:
+		return "和风"
+	if force < 95.0:
+		return "劲风"
+	return "强风"
+
+
+func _apply_sea_wind_state(valid: bool) -> void:
+	var dir := _wind_dir
+	if dir.length_squared() < 0.000001:
+		dir = Vector2(0.0, 1.0)
+	if _wind_arrow != null:
+		var angle := Vector2.UP.angle_to(dir)
+		_wind_arrow.rotation = angle
+		_wind_arrow.set_meta(&"wind_dir", dir)
+		_wind_arrow.set_meta(&"angle", angle)
+		_wind_arrow.visible = valid and sea_wind_enabled
+		_wind_arrow.queue_redraw()
+	if _sea_wind_lbl != null:
+		_sea_wind_lbl.text = sea_wind_text(dir, _wind_knots) if valid else "风未计"
+	if _sea_state_lbl != null:
+		if valid:
+			var clean := _sea_label.strip_edges()
+			if clean == "":
+				_sea_state_lbl.text = "海况 未计"
+			elif clean.begins_with("海况"):
+				_sea_state_lbl.text = clean
+			else:
+				_sea_state_lbl.text = "海况 " + clean
+		else:
+			_sea_state_lbl.text = "海况 未计"
+	if _sea_wind_card != null:
+		_sea_wind_card.set_meta(&"wind_dir", dir)
+		_sea_wind_card.set_meta(&"wind_knots", _wind_knots)
+		_sea_wind_card.set_meta(&"sea_state_label", _sea_label)
+
+
+func _refresh_sea_wind(snap: Dictionary) -> void:
+	if _sea_wind_manual or not sea_wind_enabled:
+		return
+	var force := snap_f(snap, "wind_force", -1.0)
+	var dir := snap_v2(snap, "wind_dir", Vector2.ZERO)
+	if dir.length_squared() < 0.000001:
+		dir = Vector2(0.0, 1.0)
+	if force < 0.0:
+		_wind_dir = dir
+		_wind_knots = -1.0
+		_sea_label = ""
+		_apply_sea_wind_state(false)
+		return
+	var label := String(snap.get("sea_state_label", "")).strip_edges()
+	if label == "":
+		var sea = sea_of(_world())
+		if sea != null and sea.has_method("wind_word"):
+			label = str(sea.call("wind_word"))
+	if label == "":
+		label = _sea_word_from_force(force)
+	_wind_dir = dir
+	_wind_knots = force
+	_sea_label = label
+	_apply_sea_wind_state(true)
 
 
 ## WorldMap 小地图面板（只读，量它的左缘；没有返回 null）
@@ -1190,7 +1444,10 @@ func _refresh_intel(snap: Dictionary) -> void:
 	if _intel == null:
 		return
 	var foes: Array = snap.get("enemies", [])
+	var was_vis := _intel.visible
 	_intel.visible = not foes.is_empty()
+	if was_vis != _intel.visible:
+		_layout_sea_wind.call_deferred()
 	# 逐船一行：布色墨珠 + 估伤与船种；行数跟着敌船数走，沉一艘少一行（降幡的行也留，布色改白帆）
 	var want := foes.size()
 	while _intel_rows.get_child_count() < want:

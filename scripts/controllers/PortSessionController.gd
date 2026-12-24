@@ -69,19 +69,27 @@ static func on_enter_port(main: Control, port_id: String) -> void:
 			# 就地演出那一幕（港页已排好、戏叠上面；scene_unlocked 那道不再查——节拍 requires 就是它的开锁口）
 			main._load_scene_inner(entry)
 			return
+	var event_ready := true
 	var res := GameState.try_advance_chapter()
 	if res.get("advanced", false) or res.get("resolved", false):
 		main._show_chapter_dialog(res)
+		event_ready = false
 	elif first_port and GameState.chapter == 1 and main._CINE.live():
 		# 序章走完、第一次踏上港口（岸页开张）：第一章开卷。只演卡，不弹册页。
 		# 卡紧跟在港页 load_scene 之后：黑场第 0 帧就压满，不先露出港页再压黑（第 2 轮美术 M1）
 		main._CS_CARD.play(main, 1, main._CINE.DATA, main._CINE.year_text(Calendar.year, Calendar.ERAS), true)
+		event_ready = false
 	elif main._arrival_banner and main._CINE.live() and main._shore_kind_now == "port":
 		# 海图回港的真正抵港：旧绢挂签报副题（港名已在顶上的墨刷匾里，同屏不写第二遍），居中挂在匾下；
 		# 不拦输入、2.65 秒自退；开章 / 了结时让位给章节卡与结局过场。
 		# 这次进港排的是守城 / 终局岸带（要演「兴化军・围城」一类题签）：太平时节的挂签不出，不压在题签底下白演一遍
 		main._CS_BANNER.show_banner(main, port_id, main._CINE.DATA, 0.285, false)
 	main.update_status_panel()
+	if event_ready and main._arrival_banner:
+		# 仅真正抵港（海图出航后回港；巡检直载 / 设施折返 _arrival_banner 为 false）才查动态事件。
+		# 活画面有 2.65 秒抵港挂签，延后到签退再弹，免得被 CanvasLayer 40 盖住；headless 无签，立即弹。
+		var wait_banner: bool = main._CINE.live() and main._shore_kind_now == "port"
+		EventNet.maybe_trigger_on_port(main, port_id, wait_banner)
 
 
 static func on_set_sail(main: Control) -> void:

@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "shocks": [
+    {
+      "id": "shock_ne_champa_spice",
+      "title": "北风起・泉广香药到港",
+      "preview_days": 30,
+      "preview_line": "酒馆里说北风快稳了，占城香药船下月要扎堆靠泉州。",
+      "trigger": {"months": [11, 12], "year_min": 1258, "year_max": 1279, "war_any": ["loyal", "contested"]},
+      "targets": [
+        {"ports": ["quanzhou", "guangzhou"], "goods": ["aromatic_medicine", "pepper", "sappanwood"], "mul": 0.83}
+      ],
+      "duration_days": 45,
+      "cooldown_days": 180
+    },
+    {
+      "id": "shock_sw_monsoon_tea_porcelain",
+      "title": "西南信风起・闽茶瓷外运价昂",
+      "preview_days": 30,
+      "preview_line": "西南风渐盛，闽茶与瓷罐将随船北上，牙行先抬了价。",
+      "trigger": {"months": [5, 6], "year_min": 1256, "year_max": 1279},
+      "targets": [
+        {"ports": ["quanzhou"], "goods": ["tea"], "mul": 1.18},
+        {"ports": ["quanzhou"], "goods": ["fujian_porcelain"], "mul": 1.22},
+        {"ports": ["fuzhou"], "goods": ["tea"], "mul": 1.16},
+        {"ports": ["fuzhou"], "goods": ["fujian_porcelain"], "mul": 1.20},
+        {"ports": ["guangzhou"], "goods": ["tea"], "mul": 1.18},
+        {"ports": ["guangzhou"], "goods": ["fujian_porcelain"], "mul": 1.22}
+      ],
+      "duration_days": 30,
+      "cooldown_days": 120
+    },
+    {
+      "id": "shock_monsoon_wane_east",
+      "title": "季风将尽・东洋诸港货稀",
+      "preview_days": 30,
+      "preview_line": "信风将歇，唐船未到，博多、耽罗与萨摩的绸帛茶叶都紧了。",
+      "trigger": {"months": [3, 9], "year_min": 1256, "year_max": 1279},
+      "targets": [
+        {"ports": ["hakata", "jeju"], "goods": ["silk_fabric"], "mul": 1.20},
+        {"ports": ["hakata", "jeju"], "goods": ["tea"], "mul": 1.16},
+        {"ports": ["hakata", "jeju"], "goods": ["qingbai_porcelain"], "mul": 1.24},
+        {"ports": ["hakata", "kagoshima"], "goods": ["raw_silk"], "mul": 1.18},
+        {"ports": ["kagoshima"], "goods": ["tea"], "mul": 1.16}
+      ],
+      "duration_days": 45,
+      "cooldown_days": 150
+    },
+    {
+      "id": "shock_min_fengnian_grain",
+      "title": "闽中丰岁・新谷压市",
+      "preview_days": 30,
+      "preview_line": "早稻将登，兴化与漳泉的米船挤在埠头，谷价要落。",
+      "trigger": {"months": [7, 8], "year_min": 1256, "year_max": 1279},
+      "targets": [
+        {"ports": ["xinghua", "xinghua_harbor", "fuzhou", "zhangzhou"], "goods": ["grain"], "mul": 0.78},
+        {"ports": ["xinghua", "xinghua_harbor", "fuzhou", "zhangzhou"], "goods": ["sea_salt"], "mul": 0.84}
+      ],
+      "duration_days": 60,
+      "cooldown_days": 180
+    },
+    {
+      "id": "shock_zhe_spring_famine",
+      "title": "浙东春荒・米盐腾贵",
+      "preview_days": 30,
+      "preview_line": "去岁秋潦伤田，浙东春荒，明州温州的米盐一日三涨。",
+      "trigger": {"months": [4, 5], "year_min": 1256, "year_max": 1279},
+      "targets": [
+        {"ports": ["wenzhou", "penghu", "ryukyu"], "goods": ["grain"], "mul": 1.32},
+        {"ports": ["penghu", "ryukyu"], "goods": ["sea_salt"], "mul": 1.22}
+      ],
+      "duration_days": 45,
+      "cooldown_days": 180
+    },
+    {
+      "id": "shock_jianxi_tea_frost",
+      "title": "建溪霜早・新茶价高",
+      "preview_days": 30,
+      "preview_line": "建溪霜早，头春茶芽伤了几分，茶商都说今岁新茶要贵。",
+      "trigger": {"months": [2, 3], "year_min": 1256, "year_max": 1279},
+      "targets": [
+        {"ports": ["fuzhou", "quanzhou", "mingzhou"], "goods": ["tea"], "mul": 1.26}
+      ],
+      "duration_days": 45,
+      "cooldown_days": 180
+    },
+    {
+      "id": "shock_silk_bumper",
+      "title": "桑蚕大熟・生丝价平",
+      "preview_days": 30,
+      "preview_line": "春蚕上簇，桑蚕大熟，产地生丝与绢帛价都平了。",
+      "trigger": {"months": [4, 5], "year_min": 1256, "year_max": 1279},
+      "targets": [
+        {"ports": ["xinghua", "fuzhou", "wenzhou"], "goods": ["raw_silk"], "mul": 0.84},
+        {"ports": ["wenzhou"], "goods": ["silk_fabric"], "mul": 0.86}
+      ],
+      "duration_days": 45,
+      "cooldown_days": 150
+    },
+    {
+      "id": "shock_war_sulfur_iron",
+      "title": "兵兴道梗・硫铁价昂",
+      "preview_days": 30,
+      "preview_line": "闽广兵事未歇，硫铁运道多阻，牙行报的价一日比一日高。",
+      "trigger": {"months": [1, 4, 7, 10], "year_min": 1275, "year_max": 1279, "war_any": ["contested", "besieged"]},
+      "targets": [
+        {"ports": ["quanzhou", "fuzhou", "wenzhou", "mingzhou"], "goods": ["sulfur"], "mul": 1.45},
+        {"ports": ["quanzhou", "zhangzhou", "guangzhou"], "goods": ["ironware"], "mul": 1.42}
+      ],
+      "duration_days": 90,
+      "cooldown_days": 120
+    },
+    {
+      "id": "shock_fallen_luxury",
+      "title": "城破市冷・珍货折价",
+      "preview_days": 30,
+      "preview_line": "城旗既换，豪商散走，珍货一时无人肯收，价要折几分。",
+      "trigger": {"months": [1, 10], "year_min": 1276, "year_max": 1279, "war_any": ["fallen"]},
+      "targets": [
+        {"ports": ["quanzhou", "fuzhou", "zhangzhou", "wenzhou", "guangzhou"], "goods": ["tea"], "mul": 0.86},
+        {"ports": ["quanzhou", "fuzhou", "wenzhou", "guangzhou"], "goods": ["raw_silk"], "mul": 0.88},
+        {"ports": ["quanzhou", "wenzhou"], "goods": ["silk_fabric"], "mul": 0.84},
+        {"ports": ["quanzhou", "fuzhou"], "goods": ["lacquerware"], "mul": 0.84},
+        {"ports": ["quanzhou", "guangzhou"], "goods": ["qingbai_porcelain"], "mul": 0.86}
+      ],
+      "duration_days": 60,
+      "cooldown_days": 180
+    },
+    {
+      "id": "shock_sea_ban_wokou",
+      "title": "海禁・倭舶不通",
+      "preview_days": 30,
+      "preview_line": "东洋海禁方严，博多萨摩闭港，硫黄与刀剑一时难求。",
+      "trigger": {"months": [10, 1], "year_min": 1274, "year_max": 1275, "war_any": ["closed"]},
+      "targets": [
+        {"ports": ["hakata", "kagoshima"], "goods": ["sulfur"], "mul": 1.55},
+        {"ports": ["hakata", "kagoshima"], "goods": ["japanese_sword"], "mul": 1.22},
+        {"ports": ["hakata", "kagoshima"], "goods": ["placer_gold"], "mul": 1.18},
+        {"ports": ["hakata"], "goods": ["japanese_copper"], "mul": 1.22},
+        {"ports": ["hakata"], "goods": ["mother_of_pearl"], "mul": 1.24},
+        {"ports": ["hakata"], "goods": ["japanese_fan"], "mul": 1.18},
+        {"ports": ["kagoshima"], "goods": ["deer_hide"], "mul": 1.20}
+      ],
+      "duration_days": 90,
+      "cooldown_days": 180
+    },
+    {
+      "id": "shock_sea_ban_east_demand",
+      "title": "海禁风紧・东洋唐货缺",
+      "preview_days": 30,
+      "preview_line": "海禁风紧，唐船少出，博多与耽罗的绸瓷茶叶都要缺了。",
+      "trigger": {"months": [2], "year_min": 1260, "year_max": 1279},
+      "targets": [
+        {"ports": ["hakata", "jeju"], "goods": ["silk_fabric"], "mul": 1.22},
+        {"ports": ["hakata", "jeju"], "goods": ["qingbai_porcelain"], "mul": 1.24},
+        {"ports": ["hakata", "jeju"], "goods": ["tea"], "mul": 1.16},
+        {"ports": ["hakata", "jeju"], "goods": ["aromatic_medicine"], "mul": 1.20}
+      ],
+      "duration_days": 30,
+      "cooldown_days": 300
+    },
+    {
+      "id": "shock_siege_grain_salt",
+      "title": "围城断粮・米盐俱绝",
+      "preview_days": 30,
+      "preview_line": "城外兵围未解，四门粮道已断，城中米盐价怕是要腾贵。",
+      "trigger": {"months": [1, 4, 7, 10], "year_min": 1276, "year_max": 1279, "war_any": ["besieged"]},
+      "targets": [
+        {"ports": ["xinghua", "xinghua_harbor", "quanzhou", "fuzhou", "guangzhou"], "goods": ["grain"], "mul": 1.80},
+        {"ports": ["xinghua", "xinghua_harbor", "quanzhou", "fuzhou", "guangzhou"], "goods": ["sea_salt"], "mul": 1.55}
+      ],
+      "duration_days": 90,
+      "cooldown_days": 90
+    },
+    {
+      "id": "shock_spring_fishery_salt",
+      "title": "春汛盐足・渔港皮货价平",
+      "preview_days": 30,
+      "preview_line": "春汛初起，盐场与渔港货足，海盐鹿皮价都平了。",
+      "trigger": {"months": [1], "year_min": 1256, "year_max": 1279},
+      "targets": [
+        {"ports": ["xinghua", "xinghua_harbor", "penghu", "ryukyu"], "goods": ["sea_salt"], "mul": 0.82},
+        {"ports": ["xinghua_harbor", "penghu", "ryukyu"], "goods": ["deer_hide"], "mul": 0.86}
+      ],
+      "duration_days": 30,
+      "cooldown_days": 300
+    },
+    {
+      "id": "shock_winter_grain_store",
+      "title": "岁暮闭仓・米价微昂",
+      "preview_days": 30,
+      "preview_line": "岁暮闭仓，米船歇橹，漳州与兴化海口米价先抬一头。",
+      "trigger": {"months": [12], "year_min": 1256, "year_max": 1279},
+      "targets": [
+        {"ports": ["zhangzhou", "xinghua_harbor", "wenzhou"], "goods": ["grain"], "mul": 1.12}
+      ],
+      "duration_days": 30,
+      "cooldown_days": 300
+    },
+    {
+      "id": "shock_winter_wind_deer_sulfur",
+      "title": "冬汛风恶・澎湖鹿皮硫黄价起",
+      "preview_days": 30,
+      "preview_line": "冬汛风恶，南岛海道难行，澎湖鹿皮与萨摩硫黄都稀了。",
+      "trigger": {"months": [12], "year_min": 1256, "year_max": 1279},
+      "targets": [
+        {"ports": ["penghu", "ryukyu", "kagoshima"], "goods": ["deer_hide"], "mul": 1.18},
+        {"ports": ["ryukyu", "kagoshima"], "goods": ["sulfur"], "mul": 1.35}
+      ],
+      "duration_days": 30,
+      "cooldown_days": 300
+    }
+  ]
+}

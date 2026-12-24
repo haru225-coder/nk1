@@ -21,6 +21,9 @@
 ##   if r["legacy"] == "win": Fleet.add_ship(...)                       # legacy 按攻方算，折回旧 "win" / "lose"
 extends RefCounted
 
+const _Roster := preload("res://scripts/companions/CompanionRoster.gd")
+const _Morale := preload("res://scripts/combat/CombatMorale.gd")
+
 const OUTCOME_CAPTURE := "capture"
 const OUTCOME_SURRENDER := "surrender"
 const OUTCOME_REPELLED := "repelled"
@@ -150,7 +153,8 @@ static func make_side(crew: int, morale := 60, captain := 1.0, type_id := "", ex
 
 
 ## 读玩家船队（传 Fleet autoload 或同形对象）：总水手、士气、将领系数、旗舰船型与船名。
-static func side_from_fleet(fleet: Object) -> Dictionary:
+## companion_ids 可显式给在船伙伴；缺省只读 GameState 元数据 / 方法，无伙伴时逐字旧行为。
+static func side_from_fleet(fleet: Object, companion_ids = null) -> Dictionary:
 	var s := {"is_player": true, "name": "我船", "archers": 0.2, "armor": 0.25, "pots": 2}
 	if fleet == null:
 		return _norm_side(s, true)
@@ -168,7 +172,41 @@ static func side_from_fleet(fleet: Object) -> Dictionary:
 			var nm := str(fs.get("name", "")).strip_edges()
 			if nm != "":
 				s["name"] = nm
-	return _norm_side(s, true)
+	var n := _norm_side(s, true)
+	var ids: Array = []
+	var explicit_ids := companion_ids is Array
+	if explicit_ids and not (companion_ids as Array).is_empty():
+		ids = _Morale._parse_companion_ids(companion_ids)
+	elif not explicit_ids and fleet != null:
+		for meth in ["get_active_companion_ids", "active_companion_ids", "get_active_companions"]:
+			if fleet.has_method(meth):
+				var fv = fleet.call(meth)
+				if _Morale._list_like(fv):
+					ids = _Morale._parse_companion_ids(fv)
+					break
+		if ids.is_empty():
+			for prop in ["active_companion_ids", "active_companions"]:
+				var fv2 = fleet.get(prop)
+				if _Morale._list_like(fv2):
+					ids = _Morale._parse_companion_ids(fv2)
+					break
+	if ids.is_empty() and not explicit_ids:
+		ids = _Morale.resolve_companion_ids([])
+	if not ids.is_empty():
+		var pm := clampf((float(n.get("captain", 1.0)) - 1.0) * 200.0, 0.0, 100.0)
+		var prof := _profile_from_ids(ids, pm)
+		if not (prof.get("ids", []) as Array).is_empty():
+			var delta := float(prof.get("captain_delta", 0.0))
+			if delta > 0.0:
+				n["captain"] = minf(1.5, float(n["captain"]) + delta)
+				n["_comp_captain_applied"] = true
+				n["_comp_captain_delta"] = delta
+			n["_comp_ids"] = (prof["ids"] as Array).duplicate()
+			n["_comp_melee_mul"] = float(prof.get("enemy_melee_mul", 1.0))
+			n["_comp_dive_mul"] = float(prof.get("dive_loss_mul", 1.0))
+			n["_comp_scout_bonus"] = float(prof.get("flee_bonus", 0.0))
+			n["_comp_steady"] = bool(prof.get("steady", false))
+	return n
 
 
 ## 读敌船节点（PirateShip：crew / enemy_morale / captain_force / ship_type / ship_name；可选 melee_armor / melee_archers / melee_pots）。
@@ -459,6 +497,107 @@ static func at_least(n: int, k: int, q: float) -> float:
 	return clampf(p, 0.0, 1.0)
 
 
+# ══ 随船伙伴（null 安全；无伙伴时不入算式、不动掷骰序） ══
+
+static func _attr_num(rec: Dictionary, key: String, fallback: float = 0.0) -> float:
+	var attrs = rec.get("attrs", {})
+	if attrs is Dictionary:
+		var v = (attrs as Dictionary).get(key, null)
+		if v is float or v is int:
+			return float(v)
+	var v2 = rec.get(key, null)
+	if v2 is float or v2 is int:
+		return float(v2)
+	return fallback
+
+
+static func _profile_from_ids(ids: Array, player_martial := 0.0) -> Dictionary:
+	var p: Dictionary = _Morale.companion_profile(ids)
+	var clean: Array = p.get("ids", [])
+	if clean.is_empty():
+		return {}
+	p["captain_delta"] = 0.0
+	p["captain_add"] = 0.0
+	var best_delta := 0.0
+	var best_add := 0.0
+	for cid in clean:
+		var rec: Dictionary = _Roster.get_by_id(str(cid))
+		if rec.is_empty():
+			continue
+		var duty = rec.get("duty", {})
+		if not (duty is Dictionary):
+			continue
+		var battle: Array = []
+		if (duty as Dictionary).get("battle") is Array:
+			for b in (duty as Dictionary)["battle"]:
+				if b is String:
+					battle.append(str(b))
+		var has_battle_key := (duty as Dictionary).has("battle")
+		if has_battle_key and battle.is_empty():
+			continue
+		var eligible := battle.has("yazhen") or battle.has("chihou") or battle.has("chuanzhang")
+		if not eligible:
+			continue
+		var allowance := 8.0
+		var hook = rec.get("combat_hook", null)
+		if hook is Dictionary and not (hook as Dictionary).is_empty():
+			var hv = (hook as Dictionary).get("captain_power_add", null)
+			if hv is float or hv is int:
+				if float(hv) > 0.0:
+					allowance = float(hv)
+		var traits = rec.get("traits", [])
+		var has_xianqu := false
+		if traits is Array and (traits as Array).has("xianqu"):
+			has_xianqu = true
+		if rec.get("niche") is Array:
+			for n in rec.get("niche", []):
+				if n is Dictionary and str((n as Dictionary).get("note", "")).find("先驱") >= 0:
+					has_xianqu = true
+					break
+		if has_xianqu:
+			allowance = maxf(allowance, 12.0)
+		var wu := _attr_num(rec, "wu", 0.0)
+		var inc := minf(allowance, maxf(0.0, wu - player_martial))
+		if inc > 0.0:
+			var d := 0.5 * inc / 100.0
+			if d > best_delta:
+				best_delta = d
+				best_add = inc
+	p["captain_delta"] = best_delta
+	p["captain_add"] = best_add
+	return p
+
+
+static func _ctx_companion_ids(ctx: Dictionary) -> Dictionary:
+	for key in ["companion_ids", "active_ids", "active_companions", "companions"]:
+		if ctx.has(key):
+			return {"present": true, "ids": _Morale._parse_companion_ids(ctx[key])}
+	return {"present": false, "ids": []}
+
+
+static func _resolve_profile(att_in: Dictionary, def_in: Dictionary, ctx: Dictionary, player_martial := 0.0) -> Dictionary:
+	var att_p := bool(att_in.get("is_player", false))
+	var def_p := bool(def_in.get("is_player", false))
+	if not att_p and not def_p:
+		return {}
+	var cgot := _ctx_companion_ids(ctx)
+	var ids: Array = []
+	if bool(cgot.get("present", false)):
+		ids = cgot.get("ids", [])
+		if ids.is_empty():
+			return {}
+	elif att_in.has("_comp_ids") or def_in.has("_comp_ids"):
+		var raw_ids = att_in.get("_comp_ids", def_in.get("_comp_ids", []))
+		ids = _Morale._parse_companion_ids(raw_ids)
+		if ids.is_empty():
+			return {}
+	else:
+		ids = _Morale.resolve_companion_ids([])
+	if ids.is_empty():
+		return {}
+	return _profile_from_ids(ids, player_martial)
+
+
 # ══ 整场 ══
 
 ## 一场接舷白刃。att / def 是 make_side / side_from_* 拼的一方（缺的键按默认补），ctx 键（全可缺省）：
@@ -467,9 +606,27 @@ static func at_least(n: int, k: int, q: float) -> float:
 ## 返回键见 _blank；逐合 rounds[i] = {n, front, zone, moved, event, att, def, att_loss, def_loss, att_morale, def_morale, share, text}。
 static func resolve(att_in: Dictionary, def_in: Dictionary, ctx := {}) -> Dictionary:
 	var rng := _rng(ctx)
+	var att_p := bool(att_in.get("is_player", false))
+	var def_p := bool(def_in.get("is_player", false))
+	var player_martial := 0.0
+	if att_p:
+		player_martial = clampf((float(att_in.get("captain", 1.0)) - 1.0) * 200.0, 0.0, 100.0)
+	elif def_p:
+		player_martial = clampf((float(def_in.get("captain", 1.0)) - 1.0) * 200.0, 0.0, 100.0)
+	var prof := _resolve_profile(att_in, def_in, ctx, player_martial)
 	var att := _norm_side(att_in, true)
 	var def := _norm_side(def_in, false)
+	if not prof.is_empty() and float(prof.get("captain_delta", 0.0)) > 0.0:
+		var raw_player: Dictionary = att_in if att_p else def_in
+		if not bool(raw_player.get("_comp_captain_applied", false)):
+			var pdelta := float(prof["captain_delta"])
+			if att_p:
+				att["captain"] = minf(1.5, float(att["captain"]) + pdelta)
+			else:
+				def["captain"] = minf(1.5, float(def["captain"]) + pdelta)
 	var out := _blank(att, def, rng.seed)
+	if not prof.is_empty():
+		out["_companion_profile"] = prof
 	var a: String = out["a_word"]
 	var d: String = out["d_word"]
 	var ww := clampi(int(ctx.get("windward", 0)), -1, 1)
@@ -491,7 +648,7 @@ static func resolve(att_in: Dictionary, def_in: Dictionary, ctx := {}) -> Dictio
 		var d0: Dictionary = ctx["deck_state"]
 		g = {"q": 1.0, "hooks": 0, "bit": int(d0.get("bit", HOOKS_TO_HOLD)), "chance": 1.0, "ok": true, "factors": {},
 			"notes": PackedStringArray(), "boons": PackedStringArray(), "preset": true, "text": "钩缆已挂牢，两船并靠"}
-		return _resume_deck(att, def, ctx, g, d0)
+		return _resume_deck(att, def, ctx, g, d0, prof)
 	if bool(ctx.get("hooked", false)):
 		g = {"q": 1.0, "hooks": 0, "bit": HOOKS_TO_HOLD, "chance": 1.0, "ok": true, "factors": {},
 			"notes": PackedStringArray(), "boons": PackedStringArray(), "preset": true, "text": "钩缆已挂牢，两船并靠"}
@@ -589,6 +746,10 @@ static func resolve(att_in: Dictionary, def_in: Dictionary, ctx := {}) -> Dictio
 static func _deck(att: Dictionary, def: Dictionary, ctx: Dictionary, g: Dictionary, out0: Dictionary,
 		deck_in: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var out := out0
+	var comp_prof: Dictionary = out.get("_companion_profile", {})
+	var comp_melee_mul := float(comp_prof.get("enemy_melee_mul", 1.0)) if not comp_prof.is_empty() else 1.0
+	var comp_att_player := bool(att["is_player"])
+	var comp_def_player := bool(def["is_player"])
 	var a: String = out["a_word"]
 	var d: String = out["d_word"]
 	var up := maxf(0.0, float(def["freeboard"]) - float(att["freeboard"]))
@@ -675,6 +836,11 @@ static func _deck(att: Dictionary, def: Dictionary, ctx: Dictionary, g: Dictiona
 		var cap_d := float(def["captain"]) if front >= ZONE_FLAG else 1.0 + (float(def["captain"]) - 1.0) * 0.5
 		var pa := fa * _mfac(ma) * float(att["captain"]) * _armor(att) * disorder_a * luck_a * (SHOCK if n == 1 else 1.0) * pwr_a
 		var pd := fd * _mfac(md) * cap_d * _armor(def) * _zone_def(front, up, float(def["screen"])) * disorder_d * luck_d * pwr_d
+		if comp_melee_mul < 1.0:
+			if comp_att_player:
+				pd *= comp_melee_mul
+			elif comp_def_player:
+				pa *= comp_melee_mul
 		disorder_a = 1.0
 		disorder_d = 1.0
 		pa *= rng.randf_range(1.0 - ROUND_LUCK, 1.0 + ROUND_LUCK)
@@ -738,7 +904,7 @@ static func _deck(att: Dictionary, def: Dictionary, ctx: Dictionary, g: Dictiona
 			break
 	out["rounds"] = rounds
 	out["rounds_fought"] = round_offset + rounds.size()
-	out["_deck_state"] = {"fa": fa, "fd": fd, "ma": ma, "md": md, "front": front, "flag_cut": flag_cut,
+	var deck_state := {"fa": fa, "fd": fd, "ma": ma, "md": md, "front": front, "flag_cut": flag_cut,
 		"cas_a": cas_a, "cas_d": cas_d, "luck_a": luck_a, "luck_d": luck_d, "decided": decided,
 		"round_offset": round_offset + rounds.size(), "rounds_left": max_rounds - rounds.size(),
 		"bit": int(g.get("bit", HOOKS_TO_HOLD)), "dkeep": dkeep,
@@ -747,6 +913,9 @@ static func _deck(att: Dictionary, def: Dictionary, ctx: Dictionary, g: Dictiona
 		"gtext": str(g.get("text", "")), "volley": out.get("volley", {}), "leap": out.get("leap", {}),
 		"boarders": int(out.get("boarders", 0)), "defenders": int(out.get("defenders", 0)),
 		"disorder_a": disorder_a, "disorder_d": disorder_d}
+	if not comp_prof.is_empty():
+		deck_state["companion_profile"] = comp_prof.duplicate(true)
+	out["_deck_state"] = deck_state
 	out["front"] = front
 	out["front_name"] = _zone_word(front, a)
 	out["flag_cut"] = flag_cut
@@ -784,9 +953,16 @@ static func _deck(att: Dictionary, def: Dictionary, ctx: Dictionary, g: Dictiona
 
 ## 分段调度承接段起手（WorldMap 决策层专用）：上一段 _deck 段尾 _deck_state 快照 →
 ## 照快照开号（钩索 / 矢石 / 跳帮不重掷不重记账），deck 照 lasts 账继续走；decision-cb / 玩家择照本段 ctx 照旧收。
-static func _resume_deck(att: Dictionary, def: Dictionary, ctx: Dictionary, g: Dictionary, d0: Dictionary) -> Dictionary:
+static func _resume_deck(att: Dictionary, def: Dictionary, ctx: Dictionary, g: Dictionary, d0: Dictionary, prof0 := {}) -> Dictionary:
 	var rng := _rng(ctx)
 	var out := _blank(att, def, rng.seed)
+	var prof: Dictionary = prof0 if prof0 is Dictionary and not (prof0 as Dictionary).is_empty() else {}
+	if prof.is_empty() and d0.get("companion_profile") is Dictionary and not (d0["companion_profile"] as Dictionary).is_empty():
+		prof = d0["companion_profile"]
+	if prof.is_empty():
+		prof = _resolve_profile(att, def, ctx)
+	if not prof.is_empty():
+		out["_companion_profile"] = prof
 	out["grapple"] = g
 	out["volley"] = d0.get("volley", {})
 	if not (out["volley"] as Dictionary).is_empty():
@@ -1029,6 +1205,25 @@ static func _conclude(out: Dictionary, outcome: String, rng: RandomNumberGenerat
 	out["outcome"] = outcome
 	out["title"] = outcome_title(outcome)
 	out["legacy"] = legacy_outcome(out)
+	var prof: Dictionary = out.get("_companion_profile", {})
+	if not prof.is_empty():
+		var dive_mul := clampf(float(prof.get("dive_loss_mul", 1.0)), 0.0, 1.0)
+		var leg := str(out["legacy"])
+		var player_lost := (bool(out.get("att_is_player", false)) and leg == "lose") \
+			or (bool(out.get("def_is_player", false)) and leg == "win")
+		if dive_mul < 1.0 and player_lost:
+			if bool(out.get("att_is_player", false)):
+				cas_a = maxi(0, roundi(float(cas_a) * dive_mul))
+			else:
+				cas_d = maxi(0, roundi(float(cas_d) * dive_mul))
+			out["companion_dive_loss_mul"] = dive_mul
+		out["companion_ids"] = (prof.get("ids", []) as Array).duplicate()
+		var cdelta := float(prof.get("captain_delta", 0.0))
+		if cdelta > 0.0:
+			out["companion_captain_delta"] = cdelta
+		var emul := float(prof.get("enemy_melee_mul", 1.0))
+		if emul < 1.0:
+			out["companion_enemy_melee_mul"] = emul
 	out["att_cas"] = cas_a
 	out["def_cas"] = cas_d
 	var dead_a := roundi(cas_a * rng.randf_range(DEAD_SHARE_MIN, DEAD_SHARE_MAX))

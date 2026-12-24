@@ -11,6 +11,18 @@ const VIEW := 832
 const VIS_SCALE := 0.78
 
 @export var sail_crimson := false
+@export var damage_visuals_enabled := true
+
+const DAMAGE_INTACT := 0
+const DAMAGE_LIGHT := 1
+const DAMAGE_HEAVY := 2
+## 三档阈值：>65% 完好；30%–65% 轻损（碎舷 / 破帆）；<30% 重损（倾侧 + 冒烟 + 破帆）
+const TIER_INTACT_ABOVE := 0.65
+const TIER_HEAVY_BELOW := 0.30
+const TIER_INTACT := 0
+const TIER_LIGHT := 1
+const TIER_HEAVY := 2
+const SMOKE_TEX_PATH := "res://assets/fx/smoke_puff.png"
 
 var _vp: SubViewport
 var _yaw: Node3D
@@ -21,11 +33,23 @@ var _sprite: Sprite2D
 var _shudder := 0.0
 var _ready_visual := false
 
+## 损伤外观状态（探针可直接读；set_damage_tier / update_hull_ratio 写）
+var damage_tier: int = DAMAGE_INTACT
+var hull_ratio: float = 1.0
+var damage_tilt: float = 0.0
+var smoke_active: bool = false
+var sail_torn: bool = false
+var _damage_auto := true
+var _auto_ratio := -1.0
+var _sail_mats: Array = []
+var _smoke: CPUParticles2D = null
+
 
 func _ready() -> void:
 	_host = get_parent() as Node2D
 	process_priority = 20
 	_build_view()
+	_apply_damage_visuals()
 	call_deferred("_bind_sprite")
 
 
@@ -121,6 +145,12 @@ func _z_of(t: float) -> float:
 	return half - t * 9.6
 
 
+func _sail_color() -> Color:
+	if damage_visuals_enabled and sail_torn:
+		return Color(0.36, 0.10, 0.09, 1.0) if sail_crimson else Color(0.45, 0.38, 0.31, 1.0)
+	return Color(0.62, 0.08, 0.07, 1.0) if sail_crimson else Color(0.95, 0.89, 0.74, 1.0)
+
+
 func _paint_sails(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
@@ -138,10 +168,18 @@ func _paint_sails(node: Node) -> void:
 				continue
 			var sm := ShaderMaterial.new()
 			sm.shader = sh
-			sm.set_shader_parameter("sail_color", Color(0.62, 0.08, 0.07, 1) if sail_crimson else Color(0.95, 0.89, 0.74, 1))
+			sm.set_shader_parameter("sail_color", _sail_color())
 			mi.set_surface_override_material(i, sm)
+			_sail_mats.append(sm)
 	for c in node.get_children():
 		_paint_sails(c)
+
+
+func _apply_sail_tint() -> void:
+	var col := _sail_color()
+	for m in _sail_mats:
+		if m is ShaderMaterial and is_instance_valid(m):
+			(m as ShaderMaterial).set_shader_parameter("sail_color", col)
 
 
 func _bind_sprite() -> void:
@@ -161,12 +199,19 @@ func _bind_sprite() -> void:
 			layer.scale = _sprite.scale
 	var _cam := _host.get_node_or_null("Camera2D") as Camera2D
 	# 相机仍由旗舰用；这里不动
+	_apply_sprite_rotation()
+	_apply_damage_visuals()
 
 
 func _process(_delta: float) -> void:
-	if not _ready_visual or _host == null or not is_instance_valid(_host):
+	if _host == null or not is_instance_valid(_host):
+		return
+	_sync_host_damage()
+	if not _ready_visual:
 		return
 	if _sprite == null or not is_instance_valid(_sprite):
+		if _vp == null:
+			return
 		_sprite = _host.get_node_or_null("Sprite2D") as Sprite2D
 	if _sprite == null:
 		return
@@ -179,8 +224,7 @@ func _process(_delta: float) -> void:
 	if not lod:
 		# 2D 正角是顺时针；3D 绕 Y 正角从上方看是逆时针。抵消后船首仍朝节点的 -Y。
 		_yaw.rotation.y = -_host.rotation
-	var heel := float(_host.get_meta(&"nk1_heel", 0.0))
-	_sprite.rotation = -_host.rotation + heel + _shudder
+	_apply_sprite_rotation()
 	if lod:
 		_lod_frame()
 	_aim_pennant()
@@ -199,6 +243,196 @@ func shudder(roll: float) -> void:
 
 func _set_shudder(v: float) -> void:
 	_shudder = v
+
+
+# ── 三档破损外观（完好 / 轻损 / 重损）────────────────────────────────────
+static func tier_of_ratio(ratio: float) -> int:
+	if ratio > TIER_INTACT_ABOVE:
+		return DAMAGE_INTACT
+	if ratio < TIER_HEAVY_BELOW:
+		return DAMAGE_HEAVY
+	return DAMAGE_LIGHT
+
+
+static func tier_label(tier: int) -> String:
+	match tier:
+		DAMAGE_INTACT:
+			return "intact"
+		DAMAGE_LIGHT:
+			return "light"
+		DAMAGE_HEAVY:
+			return "heavy"
+	return "unknown"
+
+
+## 手动定档（0 / 1 / 2，或 intact / light / heavy）；定档后不再自动跟宿主血量
+func set_damage_tier(tier: Variant) -> int:
+	var t := _parse_tier(tier)
+	if t < 0:
+		return -1
+	_damage_auto = false
+	hull_ratio = 1.0 if t == DAMAGE_INTACT else (0.5 if t == DAMAGE_LIGHT else 0.2)
+	_apply_damage_tier(t)
+	return t
+
+
+## 按血量比更新（>0.65 完好；0.30–0.65 轻损；<0.30 重损）；返回应用后的档位
+func update_hull_ratio(ratio: float) -> int:
+	if is_nan(ratio):
+		return damage_tier
+	_damage_auto = false
+	hull_ratio = clampf(ratio, 0.0, 1.0)
+	var t := tier_of_ratio(hull_ratio)
+	_apply_damage_tier(t)
+	return t
+
+
+func set_hull_ratio(ratio: float) -> int:
+	return update_hull_ratio(ratio)
+
+
+func _parse_tier(tier: Variant) -> int:
+	if tier is int or tier is float:
+		var n := int(tier)
+		return n if n >= DAMAGE_INTACT and n <= DAMAGE_HEAVY else -1
+	if tier is String or tier is StringName:
+		match String(tier).strip_edges().to_lower():
+			"0", "intact", "whole", "完好", "无损":
+				return DAMAGE_INTACT
+			"1", "light", "damaged", "轻损", "碎舷":
+				return DAMAGE_LIGHT
+			"2", "heavy", "critical", "重损", "倾侧":
+				return DAMAGE_HEAVY
+	return -1
+
+
+func _apply_damage_tier(tier: int) -> void:
+	damage_tier = clampi(tier, DAMAGE_INTACT, DAMAGE_HEAVY)
+	sail_torn = damage_tier >= DAMAGE_LIGHT
+	smoke_active = damage_tier >= DAMAGE_HEAVY
+	match damage_tier:
+		DAMAGE_INTACT:
+			damage_tilt = 0.0
+		DAMAGE_LIGHT:
+			damage_tilt = 0.055
+		_:
+			damage_tilt = 0.14
+	_apply_damage_visuals()
+
+
+func _sync_host_damage() -> void:
+	if not _damage_auto or _host == null or not is_instance_valid(_host):
+		return
+	var r := _host_hull_ratio()
+	if r < 0.0 or is_equal_approx(r, _auto_ratio):
+		return
+	_auto_ratio = r
+	hull_ratio = r
+	var t := tier_of_ratio(r)
+	if t != damage_tier:
+		_apply_damage_tier(t)
+	else:
+		_apply_damage_visuals()
+
+
+func _host_hull_ratio() -> float:
+	if _host == null or not is_instance_valid(_host):
+		return -1.0
+	var mx: Variant = _host.get("hull_max")
+	if not (mx is float or mx is int) or float(mx) <= 0.0:
+		mx = _host.get("max_hp")
+	if not (mx is float or mx is int) or float(mx) <= 0.0:
+		return -1.0
+	var hp: Variant = _host.get("hull_hp")
+	if not (hp is float or hp is int):
+		return -1.0
+	return clampf(float(hp) / float(mx), 0.0, 1.0)
+
+
+func _apply_sprite_rotation() -> void:
+	if _sprite == null or not is_instance_valid(_sprite):
+		return
+	if _host == null or not is_instance_valid(_host):
+		return
+	var heel := float(_host.get_meta(&"nk1_heel", 0.0))
+	var tilt := damage_tilt if damage_visuals_enabled else 0.0
+	_sprite.rotation = -_host.rotation + heel + _shudder + tilt
+
+
+func _apply_damage_visuals() -> void:
+	if _host != null and is_instance_valid(_host):
+		_host.set_meta(&"nk1_damage_tier", damage_tier)
+		_host.set_meta(&"nk1_hull_tier", damage_tier)
+		_host.set_meta(&"nk1_hull_ratio", hull_ratio)
+		_host.set_meta(&"nk1_sail_torn", sail_torn and damage_visuals_enabled)
+		_host.set_meta(&"nk1_hull_sail_torn", sail_torn and damage_visuals_enabled)
+	_apply_sail_tint()
+	_ensure_smoke()
+	var fire := damage_visuals_enabled and smoke_active
+	if _smoke != null and is_instance_valid(_smoke):
+		_smoke.visible = fire
+		_smoke.emitting = fire
+	_apply_sprite_rotation()
+
+
+func _ensure_smoke() -> void:
+	if _smoke != null and is_instance_valid(_smoke):
+		return
+	if _host == null or not is_instance_valid(_host):
+		return
+	var p := CPUParticles2D.new()
+	p.name = "HullSmoke"
+	var tex := load(SMOKE_TEX_PATH) as Texture2D
+	if tex != null:
+		p.texture = tex
+	p.amount = 20
+	p.lifetime = 2.2
+	p.local_coords = false
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 8.0
+	p.direction = Vector2(0.0, -1.0)
+	p.spread = 32.0
+	p.gravity = Vector2(4.0, -18.0)
+	p.initial_velocity_min = 14.0
+	p.initial_velocity_max = 34.0
+	p.damping_min = 12.0
+	p.damping_max = 24.0
+	p.angle_max = 360.0
+	p.angular_velocity_min = -20.0
+	p.angular_velocity_max = 20.0
+	p.scale_amount_min = 0.25
+	p.scale_amount_max = 0.55
+	p.color = Color(0.23, 0.20, 0.18, 0.78)
+	p.position = Vector2(0.0, -18.0)
+	p.z_as_relative = false
+	p.z_index = 7
+	p.emitting = false
+	p.visible = false
+	p.add_to_group("nk1_hull_damage")
+	_host.add_child(p)
+	_smoke = p
+
+
+## 探针 / 验收读：档位、比例、倾侧、冒烟、破帆一眼取全
+func damage_state() -> Dictionary:
+	return {
+		"tier": damage_tier,
+		"tier_name": tier_label(damage_tier),
+		"ratio": hull_ratio,
+		"list": damage_tilt if damage_visuals_enabled else 0.0,
+		"tilt": damage_tilt if damage_visuals_enabled else 0.0,
+		"smoke": smoke_active and damage_visuals_enabled,
+		"smoke_on": bool(_smoke != null and is_instance_valid(_smoke) and _smoke.emitting),
+		"smoke_node": _smoke != null and is_instance_valid(_smoke),
+		"torn_sail": sail_torn and damage_visuals_enabled,
+		"enabled": damage_visuals_enabled,
+		"auto": _damage_auto,
+	}
+
+
+func set_damage_visuals_enabled(on: bool) -> void:
+	damage_visuals_enabled = on
+	_apply_damage_visuals()
 
 
 func grab_image() -> Image:

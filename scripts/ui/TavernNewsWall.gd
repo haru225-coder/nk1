@@ -4,15 +4,18 @@ extends RefCounted
 ## Main._setup_news_wall 只调 mount，不承担样式。无新闻则不上墙。
 
 ## 把最近 k 条墙上贴得出的已投放新闻（posted）挂到 into（通常是 choices_container）。返回实际上墙条数。
+## 临近的市面风吹草动先贴：Economy 提供未来三十日行情冲击预告时，取其预告句，仍旧按札记样式出条。
 static func mount(into: Node, k: int = 3) -> int:
-	if into == null:
+	if into == null or k <= 0:
 		return 0
 	var wall: Array = []
+	for n in _upcoming_shocks(mini(2, k)):
+		wall.append(n)
 	for n in GameState.recent_news(GameState.news_seen.size()):
-		if posted(n):
-			wall.append(n)
 		if wall.size() >= k:
 			break
+		if n is Dictionary and posted(n):
+			wall.append(n)
 	if wall.is_empty():
 		return 0
 	var sep := Label.new()
@@ -22,6 +25,68 @@ static func mount(into: Node, k: int = 3) -> int:
 	for n in wall:
 		into.add_child(_make_slip(n))
 	return wall.size()
+
+
+static func _upcoming_shocks(limit: int) -> Array:
+	var out: Array = []
+	if limit <= 0 or not Economy.has_method("get_upcoming_shocks"):
+		return out
+	var argc := -1
+	for m in Economy.get_method_list():
+		if m is Dictionary and str(m.get("name", "")) == "get_upcoming_shocks":
+			var args = m.get("args", [])
+			if args is Array:
+				argc = args.size()
+			break
+	var raw = null
+	if argc == 0:
+		raw = Economy.call("get_upcoming_shocks")
+	elif argc == 1:
+		raw = Economy.call("get_upcoming_shocks", 30)
+	else:
+		return out
+	var items: Array = []
+	if raw is Array:
+		items = raw
+	elif raw is Dictionary:
+		var wrapped := false
+		for key in ["shocks", "upcoming", "items", "list", "preview"]:
+			if raw.has(key) and raw[key] is Array:
+				items = raw[key]
+				wrapped = true
+				break
+		if not wrapped and (raw.has("preview_line") or raw.has("line") or raw.has("text") or raw.has("title")):
+			items = [raw]
+	var seen := {}
+	for it in items:
+		if out.size() >= limit:
+			break
+		var line := ""
+		var item_days := -1
+		if it is Dictionary:
+			var d: Dictionary = it
+			for dk in ["days_until", "days_ahead", "in_days", "days_left", "start_in_days", "days_to_start"]:
+				if d.has(dk):
+					var dv = d.get(dk)
+					if (dv is int or dv is float) and not is_nan(float(dv)) and not is_inf(float(dv)) and float(dv) >= 0.0 and float(dv) <= 30.0:
+						item_days = int(round(float(dv)))
+					else:
+						item_days = -2
+					break
+			for lk in ["preview_line", "line", "rumor", "preview", "text", "title"]:
+				var lv = d.get(lk, "")
+				if lv is String and str(lv).strip_edges() != "":
+					line = str(lv).strip_edges()
+					break
+		elif it is String:
+			line = str(it).strip_edges()
+		if line == "" or item_days == -2:
+			continue
+		if seen.has(line):
+			continue
+		seen[line] = true
+		out.append({"speaker": "酒馆风声", "text": line})
+	return out
 
 
 ## 单条札记：宣纸卡 + 年月旁注 + 说话人题签 + 正文。
