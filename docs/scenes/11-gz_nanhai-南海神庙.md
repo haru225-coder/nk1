@@ -61,7 +61,7 @@ Front court of Nanhai Temple, Guangzhou, Southern Song, early morning. Rice pape
 | `gz_nanhai_before` | 廊下等着的牙人。 | (0.58, 0.50) | person | 两路：「自己许」「请牙人　20钱」。每年一次。 | `choice`。 |
 | `gz_nanhai_rumor` | 祝伯可问话的位置。 | (0.40, 0.46) | person | 确认「听香价　12钱」。 | `rumor`，泉州香药 ×1.18，40 日。 |
 | `npc_zhubo_ask` | 香案上未封口的札。 | (0.58, 0.68) | goods | 确认「香火札」。一次。 | `favour`，flag `npc_zhubo_asked`。 |
-| `npc_liang_tide` | 压在案下的断缆。 | (0.52, 0.90) | goods | 未听沉船：还没到那一步。听过：确认「等潮」。 | `favour`，需 `npc_liang_met`。 |
+| `npc_liang_tide` | 压在案下的断缆。 | (0.52, 0.88) | goods | 未听沉船：还没到那一步。听过：确认「等潮」。 | `favour`，需 `npc_liang_met`。 |
 | `gz_nanhai_birth` | 庙前临时的香药摊。 | (0.12, 0.78) | goods | 非二月：还不是这个月的事。二月：确认「神诞香市」。 | `sell`，香药 3，1.10，每年一次。 |
 
 ## 4. 各热区细致交互

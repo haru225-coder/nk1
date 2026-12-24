@@ -47,7 +47,7 @@
 | `wz_academy_ask` | 站着讲话的学生，点在身上。 | (0.22, 0.52) | person | 两路选择：「发问」／「旁听」。 | 既有 `choice`，每月一次，「发问」5 钱，学者 2，「旁听」免费，学者 1、人脉 1。 |
 | `npc_zhouxing_meet` | 廊外坐着读纸的人，点在身上不点脸。 | (0.58, 0.62) | person | 确认「抄军报」。 | 既有 `favour`，一次，flag `npc_zhouxing_met`。一次。产出 `npc_zhouxing_met`。军报贴图无字，字只在短讯。下一站是温州茶坊「两种说法」，再去朔门码头押注，本区不写押注。 |
 | `wz_academy_scrolls` | 席边摊开的纸卷。 | (0.48, 0.70) | goods | 旁白一句。 | 既有 `look`，现行旁白。本批改了行文，不改事实。 |
-| `wz_academy_scrap` | 廊外地上的纸角。 | (0.64, 0.78) | goods | 旁白一句。 | 既有 `look`，现行旁白。与周行热区错开。 |
+| `wz_academy_scrap` | 廊外地上的纸角。 | (0.60, 0.78) | goods | 旁白一句。 | 既有 `look`，现行旁白。与周行热区错开。 |
 | `wz_academy_pillar` | 阶口的红柱。 | (0.42, 0.38) | place | 旁白一句。 | 既有 `look`，现行旁白。本批改了行文，不改事实。 |
 
 ## 4. 各热区细致交互
@@ -115,4 +115,4 @@
 
 ## 7. 实现备注
 
-本稿未改图。顺手改 `data/districts.json` 三句观察的行文：`wz_academy_scrolls`、`wz_academy_scrap`、`wz_academy_pillar`。互动与热区未改。点墨点不直接成交。进场禁自动短讯。不要水泥、旱烟、辣椒、吧台。`label` 两到六字，kind 只许 `person` / `ship` / `goods` / `place`。
+本稿未改图。顺手改 `data/districts.json` 三句观察的行文：`wz_academy_scrolls`、`wz_academy_scrap`、`wz_academy_pillar`。互动未改；热区坐标后批左移到 `x=0.60`。点墨点不直接成交。进场禁自动短讯。不要水泥、旱烟、辣椒、吧台。`label` 两到六字，kind 只许 `person` / `ship` / `goods` / `place`。

@@ -48,7 +48,7 @@
 | `npc_zhouxing_rumor` | 右侧檐下的柱边。 | (0.58, 0.54) | person | 确认「两种说法」。 | 既有 `favour`，一次，需 flag `npc_zhouxing_met`，flag `npc_zhouxing_heard`。一次。需 `npc_zhouxing_met`。产出 `npc_zhouxing_heard`。本区只交这枚旗，不预告押中或押错。 |
 | `wz_tea_stove` | 树边挂着的灯笼架。 | (0.18, 0.42) | place | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，去掉叠标点。 |
 | `wz_tea_cups` | 长桌上散着的盏。 | (0.52, 0.72) | goods | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，去掉「报纸」。 |
-| `wz_tea_seat` | 右边读纸人身侧的条凳。 | (0.64, 0.68) | place | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，去掉叠标点与错字。 |
+| `wz_tea_seat` | 右边读纸人身侧的条凳。 | (0.60, 0.68) | place | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，去掉叠标点与错字。 |
 
 ## 4. 各热区细致交互
 
@@ -115,4 +115,4 @@
 
 ## 7. 实现备注
 
-本稿未改图。顺手改 `data/districts.json` 三句观察：`wz_tea_stove`、`wz_tea_cups`、`wz_tea_seat`。互动与热区未改。点墨点不直接成交。进场禁自动短讯。不要水泥、旱烟、辣椒、吧台。`label` 两到六字，kind 只许 `person` / `ship` / `goods` / `place`。
+本稿未改图。顺手改 `data/districts.json` 三句观察：`wz_tea_stove`、`wz_tea_cups`、`wz_tea_seat`。互动未改；热区坐标后批左移到 `x=0.60`。点墨点不直接成交。进场禁自动短讯。不要水泥、旱烟、辣椒、吧台。`label` 两到六字，kind 只许 `person` / `ship` / `goods` / `place`。

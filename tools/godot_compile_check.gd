@@ -274,7 +274,12 @@ const SCRIPTS := [
 	"res://scripts/audio/SfxCues.gd",  # lane w54-audio 音效挂点表（各处发声都走它：挂点 → 声样 / 音量，只用 SfxSynth 现成八样）
 	"res://scripts/audio/SfxBank.gd", "res://scripts/audio/SfxBed.gd",  # lane sfx-rec 真机实录声样与环境底声
 	"res://scripts/audio/MusicBed.gd",  # 背景音乐 13 首的 MusicBed（SfxBank._install 挂到树根，跟 SfxBed 并排）
-	"res://scripts/audio/AudioDirector.gd",  # 5 总线音频中控、VO 压低、多层环境声与强度状态
+	"res://scripts/audio/AudioDirector.gd",
+	"res://scripts/core/Chronicle.gd",
+	"res://scripts/core/EventNet.gd",
+	"res://scripts/core/SaveMigrationV5.gd",
+	"res://scripts/combat/EnemyNaming.gd",
+	"res://scripts/vfx/AmbientLayer.gd",  # 5 总线音频中控、VO 压低、多层环境声与强度状态
 	"res://tools/qa_w54_audio_cues_probe.gd",  # lane w54-audio 音效挂点表专项探针（表、原先七处、无头不出声、真走海战挂点）
 	"res://tools/qa_w54_audio_flee_probe.gd",  # lane w54-audio 逃没逃掉不放撤离风声专项探针（B 键掷输 / 溃逃没跑掉记败局那一声）
 	"res://tools/qa_w54_audio_own_fire_probe.gd",  # lane w54-audio 自家齐射不被别船炮声吞掉专项探针（开炮节流按谁开的各认一把锁）

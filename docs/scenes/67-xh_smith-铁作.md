@@ -41,7 +41,7 @@
 
 | id | 画面上像什么 | 坐标 (x,y) | kind | 短讯形态 | 数据 |
 |---|---|---:|---|---|---|
-| `xh_smith_street` | 作铺外的土路与车辙。 | (0.64, 0.72) | place | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，原文有「防水台阶」与「行人」，与图不符。 |
+| `xh_smith_street` | 作铺外的土路与车辙。 | (0.60, 0.72) | place | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，原文有「防水台阶」与「行人」，与图不符。 |
 | `xh_smith_fire` | 炉口。 | (0.32, 0.40) | place | 旁白一句。 | 既有 `look`，现行旁白。本批微调旁白。 |
 | `xh_smith_smith` | 打铁的人的前襟，不点脸。 | (0.54, 0.36) | person | 确认「雇铁匠　60钱」。 | 既有 `hire`，60 钱，月俸 16，`who`「铁匠」。点在前襟，不点脸。他在时买铁器少惹官里。 |
 | `xh_smith_charcoal` | 近景的炭筐。 | (0.28, 0.84) | goods | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，原文不通。 |
@@ -108,4 +108,4 @@
 
 ## 7. 实现备注
 
-本稿顺手改 `data/districts.json` 四句观察：`xh_smith_street`、`xh_smith_bellows`、`xh_smith_charcoal`、`xh_smith_fire`。互动与热区坐标未改。点墨点不直接成交。进场禁自动短讯。不要水泥、旱烟、辣椒、吧台。`label` 两到六字，kind 只许 `person` / `ship` / `goods` / `place`。
+本稿顺手改 `data/districts.json` 四句观察：`xh_smith_street`、`xh_smith_bellows`、`xh_smith_charcoal`、`xh_smith_fire`。互动未改；热区坐标后批左移到 (0.60, 0.72)。点墨点不直接成交。进场禁自动短讯。不要水泥、旱烟、辣椒、吧台。`label` 两到六字，kind 只许 `person` / `ship` / `goods` / `place`。

@@ -1,0 +1,2166 @@
+{
+  "meta": {
+    "title": "宋元东亚海域动态事件网",
+    "version": 1,
+    "note": "24 条事件按章序、旗标、港口、风信、年份与互斥组调度。EventNet 只选事件并记触发与冷却；choices.effects 交给接入方按 meta.effect_keys 结算。新起的 ev_ 旗标与原有旗标同名空间，可在剧情与存档里直接使用。",
+    "priority_labels": {
+      "4": "主线史实",
+      "3": "伙伴个人",
+      "2": "战时商情",
+      "1": "地方轶事"
+    },
+    "port_tags": {
+      "xinghua": [
+        "song",
+        "xu_fu",
+        "harbor",
+        "hometown"
+      ],
+      "xinghua_harbor": [
+        "song",
+        "xu_fu",
+        "harbor",
+        "hometown"
+      ],
+      "quanzhou": [
+        "song",
+        "xu_fu",
+        "shibo",
+        "fanfang",
+        "harbor"
+      ],
+      "fuzhou": [
+        "song",
+        "xu_fu",
+        "official",
+        "harbor"
+      ],
+      "zhangzhou": [
+        "song",
+        "xu_fu",
+        "kiln",
+        "salt",
+        "harbor"
+      ],
+      "wenzhou": [
+        "song",
+        "xu_fu",
+        "lacquer",
+        "harbor"
+      ],
+      "penghu": [
+        "song",
+        "xu_fu",
+        "isles",
+        "private"
+      ],
+      "ryukyu": [
+        "isles",
+        "private",
+        "island_trade"
+      ],
+      "mingzhou": [
+        "song",
+        "xu_fu",
+        "shibo",
+        "japan_route",
+        "korea_route",
+        "harbor"
+      ],
+      "jeju": [
+        "korea",
+        "korea_route",
+        "horse",
+        "harbor"
+      ],
+      "hakata": [
+        "japan",
+        "japan_route",
+        "tangfang",
+        "harbor"
+      ],
+      "guangzhou": [
+        "song",
+        "xu_fu",
+        "shibo",
+        "fanfang",
+        "south_sea",
+        "harbor"
+      ],
+      "kagoshima": [
+        "japan",
+        "japan_route",
+        "island_trade",
+        "harbor"
+      ],
+      "champa": [
+        "south_sea",
+        "fanfang",
+        "island_trade",
+        "harbor"
+      ]
+    },
+    "effect_keys": {
+      "money": "钱数增减（贯）",
+      "fame": "声望增减",
+      "network": "人脉增减",
+      "merchant_credit": "商信增减",
+      "martial": "武勇倾向增减",
+      "sea_tendency": "向海倾向增减",
+      "scholar_tendency": "向学倾向增减",
+      "hometown_tendency": "乡土倾向增减",
+      "pu_attention": "蒲家疑心增减",
+      "flag": "置位一个旗标（字符串）",
+      "note": "写入行年账册的短注（字符串）",
+      "market": "行情条目数组，每条 {good_id, mul, ports}，交给 Economy 按港调价",
+      "hot_zone": "临时热点 {port, district, turns, label}，交给 Districts 记热度",
+      "companion": "伙伴关系 {id, favor, line}，line 为可上屏的短句",
+      "has_customs_permit": "公凭状态（布尔）"
+    },
+    "fields": {
+      "ports": "可触发的港口 id 列表；非空时按具体港匹配",
+      "port_tags": "港口标签列表；ports 为空时才按标签交集匹配，两者都空为不限港",
+      "year_range": "[起年, 止年]，含端点；state 缺 year 时不拦",
+      "monsoon": "允许风信列表 ne/sw/calm；state 缺 month 与 monsoon 时不拦",
+      "cooldown_turns": "触发后多少回合内不再出；once 事件也填一个大数便于旧接入方读",
+      "require_state": "可选门槛，支持 money_min/money_max、fame_min、debt_min、pu_attention_min、has_customs_permit、identity_in、cargo_any、companions_any、companions_all"
+    }
+  },
+  "events": [
+    {
+      "id": "ev_bun_ei_hakata",
+      "title": "博多湾的元军船队",
+      "summary": "文永十一年十月，元军船队从合浦出海，先扰对马、壹岐，再压博多湾。唐房街一带宋商的门板关了大半，市舶的钱柜早早锁上。少贰馆传话，凡宋船出入都要报明船主、水手与货单。",
+      "choices": [
+        {
+          "id": "stay_tangfang",
+          "label": "收帆进唐房避风",
+          "result": "船拖进唐房后湾，货舱落锁。少贰馆的人来点了两遍名字，没翻货。",
+          "effects": {
+            "money": -40,
+            "fame": 1,
+            "flag": "ev_bun_ei_tangfang",
+            "market": [
+              {
+                "good_id": "sulfur",
+                "mul": 1.25,
+                "ports": [
+                  "hakata",
+                  "kagoshima"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "buy_sulfur",
+          "label": "趁乱收硫黄",
+          "result": "箱崎津的货栈不敢出货，你按原价加两成收了六箱硫黄，连夜转上小船。",
+          "effects": {
+            "money": -120,
+            "flag": "ev_bun_ei_sulfur",
+            "market": [
+              {
+                "good_id": "sulfur",
+                "mul": 1.3,
+                "ports": [
+                  "hakata",
+                  "kagoshima"
+                ]
+              },
+              {
+                "good_id": "japanese_copper",
+                "mul": 1.15,
+                "ports": [
+                  "hakata",
+                  "mingzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "report_self",
+          "label": "到少贰馆自证",
+          "result": "你递上公凭和货单，馆里的人核了半日，放行时留了一句：下回别在港里过夜。",
+          "effects": {
+            "fame": 2,
+            "network": 1,
+            "merchant_credit": 1,
+            "flag": "ev_bun_ei_reported"
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "hakata",
+        "kagoshima"
+      ],
+      "port_tags": [
+        "japan",
+        "japan_route"
+      ],
+      "cooldown_turns": 720,
+      "mutex_group": "mongol_japan_1274",
+      "weight": 20,
+      "priority": 4,
+      "once": true,
+      "year_range": [
+        1274,
+        1275
+      ],
+      "monsoon": [
+        "ne"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_linan_court_falls",
+      "title": "临安朝报到了庆元",
+      "summary": "德祐二年正月，临安的朝报还没递到庆元，市舶司先封了库。有船从杭州来，说三宫已经准备北上，官仓的米和绢帛都在装箱。明州码头一夜之间多了许多要搭船南下的官眷，船资一日三涨。",
+      "choices": [
+        {
+          "id": "haul_grain",
+          "label": "抢运官仓米",
+          "result": "你托温州的旧牙人买下两船陈米，沿海南下。官仓的封条还没干，米价已经先动了。",
+          "effects": {
+            "money": -160,
+            "flag": "ev_linan_grain",
+            "market": [
+              {
+                "good_id": "grain",
+                "mul": 1.28,
+                "ports": [
+                  "mingzhou",
+                  "wenzhou",
+                  "fuzhou",
+                  "quanzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "carry_officials",
+          "label": "载官眷南下",
+          "result": "三位不肯北上的小官携家眷上了船。舱里挤，给的船资够付两个月水手钱。",
+          "effects": {
+            "money": 180,
+            "fame": 1,
+            "network": 2,
+            "sea_tendency": 1,
+            "flag": "ev_linan_officials"
+          }
+        },
+        {
+          "id": "wait_mingzhou",
+          "label": "空船离港",
+          "result": "你没接这趟客，趁潮出了甬江口。回头看，庆元城的灯比往常亮得久。",
+          "effects": {
+            "sea_tendency": 1,
+            "flag": "ev_linan_waited"
+          }
+        }
+      ],
+      "min_chapter": 3,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "mingzhou",
+        "wenzhou",
+        "fuzhou"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "shibo"
+      ],
+      "cooldown_turns": 720,
+      "mutex_group": "linan_1276",
+      "weight": 18,
+      "priority": 4,
+      "once": true,
+      "year_range": [
+        1275,
+        1276
+      ],
+      "monsoon": [
+        "ne",
+        "calm"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_quanzhou_gate_changes",
+      "title": "泉州城门换了旗",
+      "summary": "景炎元年冬，蒲寿庚在泉州闭城，拒端宗入城。蕃坊的石巷口加了双岗，市舶司贴出告示：无公凭的私船一律扣人扣货，蕃商赊出去的账也要重立字据。后渚码头泊着的船，两日没敢解缆。",
+      "choices": [
+        {
+          "id": "take_permit",
+          "label": "补领公凭",
+          "result": "你连夜到市舶司东廊补了引，抽解照旧例加了两成。守门的兵丁看过押字，挥手放行。",
+          "effects": {
+            "money": -90,
+            "pu_attention": -10,
+            "merchant_credit": 1,
+            "flag": "ev_quanzhou_permit",
+            "has_customs_permit": true,
+            "hot_zone": {
+              "port": "quanzhou",
+              "district": "qz_shibo",
+              "turns": 30,
+              "label": "市舶司东廊补引"
+            }
+          }
+        },
+        {
+          "id": "night_slip",
+          "label": "夜里解缆",
+          "result": "三更潮退，你让水手割断旧缆，贴着蚝壳礁出了晋江口。一船货保住了，泉州的名册上多了你一笔。",
+          "effects": {
+            "pu_attention": 18,
+            "fame": 1,
+            "sea_tendency": 2,
+            "flag": "ev_quanzhou_slipped",
+            "hot_zone": {
+              "port": "quanzhou",
+              "district": "qz_houzhu",
+              "turns": 30,
+              "label": "后渚夜泊船"
+            }
+          }
+        },
+        {
+          "id": "hide_with_fan",
+          "label": "托蕃商转舱",
+          "result": "蕃坊的旧识把两成货藏进香药仓。蒲家的巡船来过，问了两句，没翻塌房。",
+          "effects": {
+            "money": -60,
+            "network": 2,
+            "flag": "ev_quanzhou_hid",
+            "hot_zone": {
+              "port": "quanzhou",
+              "district": "qz_fanfang",
+              "turns": 30,
+              "label": "蕃坊香药仓"
+            }
+          }
+        }
+      ],
+      "min_chapter": 3,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "quanzhou",
+        "penghu"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "shibo",
+        "fanfang"
+      ],
+      "cooldown_turns": 720,
+      "mutex_group": "quanzhou_1276",
+      "weight": 18,
+      "priority": 4,
+      "once": true,
+      "year_range": [
+        1276,
+        1277
+      ],
+      "monsoon": [
+        "ne"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_xinghua_siege_rice",
+      "title": "兴化城下的米船",
+      "summary": "德祐二年冬，元兵围兴化。木兰陂下来的粮道断了，城里米价一日三变，守军把涵江渡口的船都编了号。有兴化来人找到码头，说陈瓒还在等米下锅，也等一批肯把船靠上东门的人。",
+      "choices": [
+        {
+          "id": "run_rice",
+          "label": "运米入城",
+          "result": "你趁夜把米船靠上东门水关，脚夫一袋袋往城里背。城头有人记了你的船号，也记了你的名字。",
+          "effects": {
+            "money": -150,
+            "fame": 3,
+            "network": 2,
+            "hometown_tendency": 2,
+            "flag": "siege_fought",
+            "hot_zone": {
+              "port": "xinghua",
+              "district": "xh_hanjiang",
+              "turns": 30,
+              "label": "涵江渡口夜运米船"
+            }
+          }
+        },
+        {
+          "id": "take_wounded",
+          "label": "载伤兵下海",
+          "result": "你从涵江渡接出二十来个伤兵和家眷，舱板洗了三遍还有血腥气。船到湄洲，有人把一包干粮塞进你手里。",
+          "effects": {
+            "fame": 2,
+            "hometown_tendency": 1,
+            "flag": "ev_xinghua_wounded",
+            "hot_zone": {
+              "port": "xinghua",
+              "district": "xh_meizhou",
+              "turns": 24,
+              "label": "湄洲渡伤兵船"
+            }
+          }
+        },
+        {
+          "id": "stand_off",
+          "label": "泊在港外候风",
+          "result": "你把船泊在兴化海口外，没进内港。夜里能看见城头火光，米价和船资都在涨，你一分没赚。",
+          "effects": {
+            "sea_tendency": 1,
+            "flag": "ev_xinghua_standoff"
+          }
+        }
+      ],
+      "min_chapter": 4,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "xinghua",
+        "xinghua_harbor"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "harbor"
+      ],
+      "cooldown_turns": 720,
+      "mutex_group": "xinghua_1276",
+      "weight": 20,
+      "priority": 4,
+      "once": true,
+      "year_range": [
+        1276,
+        1277
+      ],
+      "monsoon": [
+        "ne"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_yashan_tide",
+      "title": "崖门外的北风",
+      "summary": "祥兴二年正月，崖门水道上泊满了宋军的大小船只。北风连着刮了几天，海上来的粮船越来越少，岸上有人在拆船板当柴。有人传话，张弘范的船队已经过了潮州，海口就要被封死。",
+      "choices": [
+        {
+          "id": "escort_child_emperor",
+          "label": "护幼帝南走",
+          "result": "你把船靠在崖门内侧，等潮水一退就跟着残船往南。舱里多了一位不报姓名的内侍，和半箱没抄完的诏书。",
+          "effects": {
+            "fame": 3,
+            "network": 2,
+            "flag": "ev_yashan_escort"
+          }
+        },
+        {
+          "id": "send_grain",
+          "label": "送最后一船粮",
+          "result": "两船米在崖门内卸了，守军给你写了收条。回程时风转西，你绕了四天才出海口。",
+          "effects": {
+            "money": -120,
+            "fame": 2,
+            "hometown_tendency": 2,
+            "flag": "ev_yashan_grain"
+          }
+        },
+        {
+          "id": "turn_back",
+          "label": "掉头回港",
+          "result": "你看见北面的桅旗，没再往里走。崖门的潮声留在身后，这笔账以后再算。",
+          "effects": {
+            "flag": "yashan_turned_back",
+            "sea_tendency": 1
+          }
+        }
+      ],
+      "min_chapter": 4,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [
+        "yashan_turned_back"
+      ],
+      "ports": [
+        "guangzhou",
+        "champa"
+      ],
+      "port_tags": [
+        "south_sea"
+      ],
+      "cooldown_turns": 720,
+      "mutex_group": "yashan_1279",
+      "weight": 20,
+      "priority": 4,
+      "once": true,
+      "year_range": [
+        1278,
+        1279
+      ],
+      "monsoon": [
+        "ne"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_xiangyang_grain_price",
+      "title": "襄阳围城后的粮价单",
+      "summary": "咸淳年间，襄阳被围的消息从江汉传到福建，官仓开始封籴，米价先动。泉州市舶司贴出告示，往北的粮船要验引，福州的米行一夜之间把牌价翻了一倍。",
+      "choices": [
+        {
+          "id": "buy_fuzhou_rice",
+          "label": "到福州收米",
+          "result": "你在福州城南的米行按旧价订了两船米，转手卖给南下的官仓，牙人抽了三成，照旧有赚。",
+          "effects": {
+            "money": 140,
+            "merchant_credit": 1,
+            "flag": "ev_xiangyang_rice",
+            "market": [
+              {
+                "good_id": "grain",
+                "mul": 1.22,
+                "ports": [
+                  "fuzhou",
+                  "quanzhou",
+                  "xinghua"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "hold_tea",
+          "label": "改押茶叶",
+          "result": "米价太高，你没跟。把舱位让给建茶，走北路去明州，价钱稳当些。",
+          "effects": {
+            "money": 40,
+            "flag": "ev_xiangyang_tea",
+            "market": [
+              {
+                "good_id": "tea",
+                "mul": 1.08,
+                "ports": [
+                  "fuzhou",
+                  "mingzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "report_grain",
+          "label": "向官仓报数",
+          "result": "你把舱里的米数报到市舶司，领了一张验引。官仓没给赏，只记了你一条稳妥。",
+          "effects": {
+            "fame": 1,
+            "merchant_credit": 2,
+            "flag": "ev_xiangyang_reported"
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "quanzhou",
+        "fuzhou",
+        "mingzhou"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "official",
+        "shibo"
+      ],
+      "cooldown_turns": 720,
+      "mutex_group": "xiangyang_siege",
+      "weight": 16,
+      "priority": 4,
+      "once": true,
+      "year_range": [
+        1267,
+        1273
+      ],
+      "monsoon": [
+        "ne",
+        "calm"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_lin_hua_wage",
+      "title": "林华的工钱",
+      "summary": "泉州后渚码头，林华蹲在缆桩边补一双草鞋。他原本在林阿舶船上系缆，如今想换条肯走远海的船，又放不下旧东家还欠他的两月工钱。他问你船上还缺不缺人，问完就把头低下去。",
+      "choices": [
+        {
+          "id": "pay_debt",
+          "label": "替他垫工钱",
+          "result": "你替林阿舶补了工钱，林华把铺盖卷搬上船，缆绳系得比谁都紧。",
+          "effects": {
+            "money": -80,
+            "network": 1,
+            "flag": "ev_lin_hua_joined",
+            "companion": {
+              "id": "lin_hua",
+              "favor": 3,
+              "line": "林华：这条船的缆，往后我来系。"
+            }
+          }
+        },
+        {
+          "id": "ask_lin_ah",
+          "label": "去账房对账",
+          "result": "你拉林华到林阿舶账房，把两月工钱对成一张欠条。旧东家没赖账，林华也上了船。",
+          "effects": {
+            "money": -40,
+            "merchant_credit": 1,
+            "flag": "ev_lin_hua_ledger",
+            "companion": {
+              "id": "lin_hua",
+              "favor": 2,
+              "line": "林华：欠条收好，我认你这条船。"
+            }
+          }
+        },
+        {
+          "id": "leave_him",
+          "label": "让他留在唐房",
+          "result": "你说舱里满了，林华没再问，把补好的草鞋拎回了码头棚子。",
+          "effects": {
+            "flag": "ev_lin_hua_left",
+            "companion": {
+              "id": "lin_hua",
+              "favor": -1,
+              "line": "林华：那我再等一条船。"
+            }
+          }
+        }
+      ],
+      "min_chapter": 1,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [
+        "lin_hua_reminded"
+      ],
+      "ports": [
+        "quanzhou"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "harbor"
+      ],
+      "cooldown_turns": 360,
+      "mutex_group": "companion_lin_hua",
+      "weight": 16,
+      "priority": 3,
+      "once": true,
+      "year_range": [
+        1255,
+        1276
+      ],
+      "monsoon": [
+        "ne",
+        "sw",
+        "calm"
+      ],
+      "require_state": {},
+      "companion": "lin_hua"
+    },
+    {
+      "id": "ev_zhu_qing_wenzhou_letter",
+      "title": "朱清托的信",
+      "summary": "朱清在温州朔门码头找到你，塞来一封没封口的信，叫你交给江心屿下一个在盐场挂号的人。他说信不值钱，别拆；事成之后，庆元海面上的快船认得你的旗号。",
+      "choices": [
+        {
+          "id": "deliver_letter",
+          "label": "送到盐场",
+          "result": "夜里退潮，你在江心屿后的滩涂把信交了。回来时朱清已经温好酒，把一串铜钱按在桌上。",
+          "effects": {
+            "money": 60,
+            "network": 2,
+            "flag": "ev_zhu_qing_letter",
+            "companion": {
+              "id": "zhu_qing",
+              "favor": 3,
+              "line": "朱清：庆元地界上，报我名字。"
+            }
+          }
+        },
+        {
+          "id": "peek_letter",
+          "label": "拆信看过",
+          "result": "信里只有半张盐引号和几个船户名字。你把信重新封好，朱清接过时多看了你一眼。",
+          "effects": {
+            "merchant_credit": 1,
+            "flag": "ev_zhu_qing_peeked",
+            "companion": {
+              "id": "zhu_qing",
+              "favor": 1,
+              "line": "朱清：眼太尖，走海不一定是好事。"
+            }
+          }
+        },
+        {
+          "id": "refuse",
+          "label": "说风期紧",
+          "result": "你说船要赶西南风去博多，婉拒了这趟。朱清把信收回袖里，没生气。",
+          "effects": {
+            "flag": "ev_zhu_qing_refused",
+            "companion": {
+              "id": "zhu_qing",
+              "favor": -1,
+              "line": "朱清：那下回再说。"
+            }
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "wenzhou",
+        "mingzhou"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "harbor"
+      ],
+      "cooldown_turns": 360,
+      "mutex_group": "companion_zhu_qing",
+      "weight": 14,
+      "priority": 3,
+      "once": true,
+      "year_range": [
+        1262,
+        1274
+      ],
+      "monsoon": [
+        "sw",
+        "calm"
+      ],
+      "require_state": {},
+      "companion": "zhu_qing"
+    },
+    {
+      "id": "ev_xie_ao_fuzhou",
+      "title": "谢翱募兵",
+      "summary": "福州长溪人谢翱把家资散了大半，在城下募乡兵，要去投文天祥。他穿一件洗得发白的襕衫，站在南门石阶上念名单，念到一半咳得弯下腰。募箱里铜钱不多，旁边还有人问出海船能不能顺路带一程。",
+      "choices": [
+        {
+          "id": "donate",
+          "label": "赠钱募兵",
+          "result": "你数了五十贯钱放进募箱。谢翱没道谢，只把你的船号记在名单背面，说若海上遇着，报这个名字。",
+          "effects": {
+            "money": -100,
+            "fame": 2,
+            "scholar_tendency": 1,
+            "flag": "ev_xie_ao_donate",
+            "companion": {
+              "id": "xie_ao",
+              "favor": 3,
+              "line": "谢翱：船号记下了，兴化见。"
+            }
+          }
+        },
+        {
+          "id": "carry_family",
+          "label": "载眷属南避",
+          "result": "你让三条船把乡兵家眷送去湄洲。谢翱送到码头，把一枚旧铜印塞给你做凭信。",
+          "effects": {
+            "fame": 1,
+            "hometown_tendency": 1,
+            "network": 2,
+            "flag": "ev_xie_ao_carried",
+            "companion": {
+              "id": "xie_ao",
+              "favor": 2,
+              "line": "谢翱：这印是旧物，路上用得着。"
+            }
+          }
+        },
+        {
+          "id": "decline",
+          "label": "婉拒",
+          "result": "你说船小舱窄，担不起兵。谢翱点头，回身继续念名单。",
+          "effects": {
+            "flag": "ev_xie_ao_declined"
+          }
+        }
+      ],
+      "min_chapter": 4,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "fuzhou",
+        "xinghua_harbor"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "harbor"
+      ],
+      "cooldown_turns": 360,
+      "mutex_group": "companion_xie_ao",
+      "weight": 16,
+      "priority": 3,
+      "once": true,
+      "year_range": [
+        1276,
+        1277
+      ],
+      "monsoon": [
+        "sw",
+        "calm"
+      ],
+      "require_state": {
+        "money_min": 100
+      },
+      "companion": "xie_ao"
+    },
+    {
+      "id": "ev_nampo_shomyo_sutra",
+      "title": "南浦的经箱",
+      "summary": "明州港外，骏河僧人南浦绍明要搭船回博多。他带了三只经箱和一卷虚堂智愚的墨迹，箱角磕破，用麻绳扎着。市舶司的胥吏说经卷可以免抽，箱里的铜器却要照例申报。他站在廊下等，袖口沾着墨。",
+      "choices": [
+        {
+          "id": "carry_free",
+          "label": "帮他报经卷",
+          "result": "你替他把经卷单写清，铜器照章抽解。上船时南浦把一册抄本留给你，说寺里往后认得这条船。",
+          "effects": {
+            "network": 2,
+            "merchant_credit": 1,
+            "scholar_tendency": 1,
+            "flag": "japan_temple_network",
+            "companion": {
+              "id": "nampo_shomyo",
+              "favor": 2,
+              "line": "南浦绍明：寺门会给这条船留一盏灯。"
+            }
+          }
+        },
+        {
+          "id": "hide_copper",
+          "label": "把铜器混进经箱",
+          "result": "铜器藏在经箱底下，过了验。南浦一路没说话，到博多下船才念了一句佛号。",
+          "effects": {
+            "money": 80,
+            "scholar_tendency": -1,
+            "flag": "ev_nampo_smuggled"
+          }
+        },
+        {
+          "id": "take_boat_share",
+          "label": "另收船资",
+          "result": "你按客船价收了他的船资，经箱另算。南浦付了钱，登岸时把抄本送给了同船的水手。",
+          "effects": {
+            "money": 50,
+            "network": 1,
+            "flag": "ev_nampo_fare",
+            "companion": {
+              "id": "nampo_shomyo",
+              "favor": 1,
+              "line": "南浦绍明：承你载这一程。"
+            }
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [
+        "temple_letter"
+      ],
+      "excluded_flags": [],
+      "ports": [
+        "mingzhou",
+        "hakata"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "japan_route",
+        "shibo"
+      ],
+      "cooldown_turns": 360,
+      "mutex_group": "companion_nampo",
+      "weight": 14,
+      "priority": 3,
+      "once": true,
+      "year_range": [
+        1259,
+        1267
+      ],
+      "monsoon": [
+        "sw",
+        "calm"
+      ],
+      "require_state": {},
+      "companion": "nampo_shomyo"
+    },
+    {
+      "id": "ev_han_deukryong_jeju",
+      "title": "耽罗来的小船",
+      "summary": "耽罗陷落后，海面上漂来一条漏水的小船，船上是个穿旧纸甲的高丽兵，腰里别着半截角弓。他说自己叫韩得龙，从神义军里逃出来，宁愿在宋船底舱摇橹，也不回耽罗军中。",
+      "choices": [
+        {
+          "id": "rescue",
+          "label": "救他上船",
+          "result": "你把漏水船上的两袋炒米和角弓搬过来，又让人舀干船底的水。韩得龙歇了一夜，第二日就跟着水手学起了宋话。",
+          "effects": {
+            "fame": 1,
+            "martial": 1,
+            "flag": "ev_han_deukryong_saved",
+            "companion": {
+              "id": "han_deukryong",
+              "favor": 3,
+              "line": "韩得龙：这条船不靠岸，我就不下舱。"
+            }
+          }
+        },
+        {
+          "id": "send_ashore",
+          "label": "送交巡检",
+          "result": "你把人和弓都交给明州巡检，领了二十贯赏钱。韩得龙下船时回头看了你一眼，什么也没说。",
+          "effects": {
+            "money": 60,
+            "fame": 1,
+            "flag": "ev_han_deukryong_given"
+          }
+        },
+        {
+          "id": "give_water",
+          "label": "只给水米",
+          "result": "你给了他两囊淡水和一袋米，指了去流求的针路。小船摇出半里，他还在朝你拱手。",
+          "effects": {
+            "network": 1,
+            "flag": "ev_han_deukryong_aid",
+            "companion": {
+              "id": "han_deukryong",
+              "favor": 2,
+              "line": "韩得龙：水米我记着，后会有期。"
+            }
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "jeju",
+        "ryukyu",
+        "mingzhou"
+      ],
+      "port_tags": [
+        "korea",
+        "korea_route",
+        "isles"
+      ],
+      "cooldown_turns": 360,
+      "mutex_group": "companion_han",
+      "weight": 16,
+      "priority": 3,
+      "once": true,
+      "year_range": [
+        1273,
+        1275
+      ],
+      "monsoon": [
+        "ne",
+        "sw"
+      ],
+      "require_state": {},
+      "companion": "han_deukryong"
+    },
+    {
+      "id": "ev_zhou_axi_penghu_cable",
+      "title": "屿寨的夜缆",
+      "summary": "澎湖屿寨的渔汛刚过，夜里有人摸到泊地割缆。周阿细从水里冒出来，手里攥着一截刀口发白的棕绳，说贼船往妈宫澳外去了。她问你的船要不要追，追的话得先给她一副新的藤牌。",
+      "choices": [
+        {
+          "id": "chase_thief",
+          "label": "驾小艇去追",
+          "result": "你带了六个人跟周阿细绕过暗礁，在屿外截住那条贼船。船上的缆绳和半舱鹿皮都拖了回来。",
+          "effects": {
+            "money": 70,
+            "fame": 1,
+            "martial": 1,
+            "flag": "ev_zhou_axi_chase",
+            "companion": {
+              "id": "zhou_axi",
+              "favor": 2,
+              "line": "周阿细：水下的绳，我闭着眼也摸得着。"
+            }
+          }
+        },
+        {
+          "id": "guard_boat",
+          "label": "加固缆绳",
+          "result": "你没追，连夜把船移到内澳，加了两道横缆。天亮时邻船丢了一面帆，你的船没事。",
+          "effects": {
+            "money": -20,
+            "sea_tendency": 1,
+            "flag": "ev_zhou_axi_guard",
+            "companion": {
+              "id": "zhou_axi",
+              "favor": 1,
+              "line": "周阿细：稳妥好，省得我半夜下水。"
+            }
+          }
+        },
+        {
+          "id": "reward_info",
+          "label": "给钱打发",
+          "result": "你给了她三十文钱，让她去屿寨报信。周阿细把钱收了，转头把消息卖给了另一条船。",
+          "effects": {
+            "money": -10,
+            "flag": "ev_zhou_axi_paid",
+            "companion": {
+              "id": "zhou_axi",
+              "favor": -1,
+              "line": "周阿细：船老大，钱我收了，话不一定只卖一家。"
+            }
+          }
+        }
+      ],
+      "min_chapter": 1,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "penghu",
+        "quanzhou"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "isles",
+        "private"
+      ],
+      "cooldown_turns": 360,
+      "mutex_group": "companion_zhou",
+      "weight": 14,
+      "priority": 3,
+      "once": true,
+      "year_range": [
+        1255,
+        1275
+      ],
+      "monsoon": [
+        "ne",
+        "sw",
+        "calm"
+      ],
+      "require_state": {},
+      "companion": "zhou_axi"
+    },
+    {
+      "id": "ev_ne_monsoon_late_champa",
+      "title": "东北风迟来",
+      "summary": "十月过了，占城港外的东北风还没稳，往泉州、广州的香药船压在锚地，船主们一日三问风信。香药行的价牌先涨了，胡椒和苏木跟着动。有船老大说再等五天，再不来风就要卸货回港。",
+      "choices": [
+        {
+          "id": "hold_spices",
+          "label": "压价收香药",
+          "result": "你趁锚地船主等风，按八折收了两舱香药。隔月风起，泉州的香料牙巷先涨了三成。",
+          "effects": {
+            "money": -120,
+            "flag": "ev_ne_spice_hold",
+            "market": [
+              {
+                "good_id": "aromatic_medicine",
+                "mul": 1.35,
+                "ports": [
+                  "quanzhou",
+                  "guangzhou"
+                ]
+              },
+              {
+                "good_id": "pepper",
+                "mul": 1.18,
+                "ports": [
+                  "quanzhou",
+                  "guangzhou"
+                ]
+              }
+            ],
+            "hot_zone": {
+              "port": "quanzhou",
+              "district": "qz_spice",
+              "turns": 30,
+              "label": "香料牙巷等风船"
+            }
+          }
+        },
+        {
+          "id": "switch_sappan",
+          "label": "改收苏木",
+          "result": "你没碰香药，转头收了苏木和象牙。风来的时候这几样也跟着涨，只是没有香药那么疯。",
+          "effects": {
+            "money": -80,
+            "flag": "ev_ne_sappan",
+            "market": [
+              {
+                "good_id": "sappanwood",
+                "mul": 1.2,
+                "ports": [
+                  "quanzhou",
+                  "guangzhou",
+                  "champa"
+                ]
+              },
+              {
+                "good_id": "ivory",
+                "mul": 1.12,
+                "ports": [
+                  "quanzhou",
+                  "guangzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "sell_early",
+          "label": "先出清旧货",
+          "result": "你把舱里的旧香药按现价卖了，没等风。赚得少些，钱落袋为安。",
+          "effects": {
+            "money": 60,
+            "flag": "ev_ne_sell_early",
+            "market": [
+              {
+                "good_id": "aromatic_medicine",
+                "mul": 0.95,
+                "ports": [
+                  "champa"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "champa",
+        "quanzhou",
+        "guangzhou"
+      ],
+      "port_tags": [
+        "south_sea",
+        "shibo",
+        "fanfang"
+      ],
+      "cooldown_turns": 120,
+      "mutex_group": "",
+      "weight": 12,
+      "priority": 2,
+      "once": false,
+      "year_range": [
+        1258,
+        1277
+      ],
+      "monsoon": [
+        "ne"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_mingzhou_pirates_grain",
+      "title": "明州海盗劫粮",
+      "summary": "明州外海连着两夜有快船劫粮，被抢的多是往福州去的米船。船户说那伙人只搬米不碰瓷器，靠岸前还把空麻袋码回舱里。福州米行听到风声，牌价当天就改了，泉州的米商也跟着压仓不卖。",
+      "choices": [
+        {
+          "id": "haul_rice_to_fuzhou",
+          "label": "运米去福州",
+          "result": "你装了一船米往南，白天走外洋，夜里贴岸。到福州时米价正高，你卸了货就收船。",
+          "effects": {
+            "money": 160,
+            "flag": "ev_mingzhou_rice_run",
+            "market": [
+              {
+                "good_id": "grain",
+                "mul": 1.3,
+                "ports": [
+                  "fuzhou",
+                  "quanzhou",
+                  "xinghua"
+                ]
+              },
+              {
+                "good_id": "grain",
+                "mul": 0.92,
+                "ports": [
+                  "mingzhou",
+                  "wenzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "tip_officials",
+          "label": "到官仓报信",
+          "result": "你把贼船的帆色和出没海澳报给明州官仓，领了两贯赏钱。官船出港转了一圈，米价没再涨。",
+          "effects": {
+            "money": 20,
+            "fame": 1,
+            "network": 1,
+            "flag": "ev_mingzhou_reported",
+            "market": [
+              {
+                "good_id": "grain",
+                "mul": 1.12,
+                "ports": [
+                  "fuzhou",
+                  "quanzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "avoid_route",
+          "label": "绕开明州",
+          "result": "你改走温州外洋，多烧了三天柴。明州的米价怎么涨，你没赶上。",
+          "effects": {
+            "money": -30,
+            "sea_tendency": 1,
+            "flag": "ev_mingzhou_avoided"
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "mingzhou",
+        "fuzhou",
+        "wenzhou",
+        "zhangzhou"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "harbor",
+        "official"
+      ],
+      "cooldown_turns": 120,
+      "mutex_group": "",
+      "weight": 12,
+      "priority": 2,
+      "once": false,
+      "year_range": [
+        1260,
+        1276
+      ],
+      "monsoon": [
+        "sw",
+        "calm"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_pu_family_permit_raid",
+      "title": "蒲家的验引牌",
+      "summary": "蒲家的巡船在后渚和澎湖之间查无引私船，凡是船主拿不出公凭的，连人带货一起拖回蕃坊。被扣的船里有阿那同乡的货，舱里是替别人捎的香药。阿那托人带话，问你手里那张公凭还能不能再借一次。",
+      "choices": [
+        {
+          "id": "get_permit",
+          "label": "补抽解领公凭",
+          "result": "你到市舶司东廊补了抽解，领了一张新引。阿那同乡的货赎出大半，蒲家的巡船认了你船尾的号。",
+          "effects": {
+            "money": -110,
+            "pu_attention": -12,
+            "merchant_credit": 2,
+            "flag": "ev_pu_permit",
+            "has_customs_permit": true,
+            "hot_zone": {
+              "port": "quanzhou",
+              "district": "qz_shibo",
+              "turns": 24,
+              "label": "市舶司东廊补引"
+            }
+          }
+        },
+        {
+          "id": "slip_penghu",
+          "label": "绕澎湖小船转货",
+          "result": "夜里你用两条小船把货从后渚转到澎湖私泊，避开了巡船。货是保住了，蕃坊里有人记住了你的船号。",
+          "effects": {
+            "money": -40,
+            "pu_attention": 15,
+            "network": 1,
+            "flag": "ev_pu_penghu_route"
+          }
+        },
+        {
+          "id": "abandon_cargo",
+          "label": "弃货保船",
+          "result": "你让同乡把香药卸在屿寨，空船过了验。阿那没怪你，只说这批货算他欠的。",
+          "effects": {
+            "money": -70,
+            "network": -1,
+            "flag": "ev_pu_abandon"
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [
+        "sided_pu"
+      ],
+      "ports": [
+        "quanzhou",
+        "penghu"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "shibo",
+        "fanfang",
+        "private"
+      ],
+      "cooldown_turns": 150,
+      "mutex_group": "",
+      "weight": 12,
+      "priority": 2,
+      "once": false,
+      "year_range": [
+        1265,
+        1277
+      ],
+      "monsoon": [
+        "ne",
+        "sw"
+      ],
+      "require_state": {
+        "has_customs_permit": false
+      }
+    },
+    {
+      "id": "ev_satsuma_sulfur_price",
+      "title": "萨摩硫黄与博多铜价",
+      "summary": "萨摩的硫黄山去年喷了一次，今年出矿少。博多唐房的铜料又赶上海舶回程，倭铜和硫黄的价一起往上走。有萨摩商人在箱崎津挂出牌价，只收现钱，不要宋钱旧钱。",
+      "choices": [
+        {
+          "id": "buy_sulfur",
+          "label": "收硫黄",
+          "result": "你在萨摩码头按旧价订了两箱硫黄，转手在博多报出高价。箱板还没换，钱已经回了大半。",
+          "effects": {
+            "money": -80,
+            "flag": "ev_satsuma_sulfur",
+            "market": [
+              {
+                "good_id": "sulfur",
+                "mul": 1.28,
+                "ports": [
+                  "hakata",
+                  "kagoshima",
+                  "mingzhou"
+                ]
+              },
+              {
+                "good_id": "japanese_copper",
+                "mul": 1.15,
+                "ports": [
+                  "hakata",
+                  "mingzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "trade_fans",
+          "label": "以倭扇换铜",
+          "result": "你拿两箱倭扇和萨摩商人换了半舱铜锭，没动现钱。到明州卸货，铜价正好。",
+          "effects": {
+            "money": 70,
+            "flag": "ev_satsuma_fan",
+            "market": [
+              {
+                "good_id": "japanese_fan",
+                "mul": 1.1,
+                "ports": [
+                  "hakata",
+                  "mingzhou"
+                ]
+              },
+              {
+                "good_id": "japanese_copper",
+                "mul": 1.08,
+                "ports": [
+                  "mingzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "cash_only",
+          "label": "只收现钱走人",
+          "result": "你没碰硫黄和铜，把船上的瓷器卖完就走。博多港封着，钱落袋最稳。",
+          "effects": {
+            "money": 40,
+            "flag": "ev_satsuma_cash"
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "kagoshima",
+        "hakata",
+        "mingzhou"
+      ],
+      "port_tags": [
+        "japan",
+        "japan_route",
+        "island_trade"
+      ],
+      "cooldown_turns": 120,
+      "mutex_group": "",
+      "weight": 10,
+      "priority": 2,
+      "once": false,
+      "year_range": [
+        1265,
+        1275
+      ],
+      "monsoon": [
+        "sw",
+        "ne"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_jeju_market_paper",
+      "title": "耽罗的马市",
+      "summary": "耽罗牧马场开市，高丽纸、貂皮和高丽参都摆在栅栏边。高丽使船的管事说，今年纸价稳，参却涨了，因为北边的路不太平。马市上有人拿宋钱换貂皮，也有人只认米和盐。",
+      "choices": [
+        {
+          "id": "buy_ginseng",
+          "label": "收高丽参",
+          "result": "你按马市价收了两箱高丽参，又拿了半捆高丽纸搭头。回明州时，参价果然比纸先动。",
+          "effects": {
+            "money": -90,
+            "flag": "ev_jeju_ginseng",
+            "market": [
+              {
+                "good_id": "korean_ginseng",
+                "mul": 1.22,
+                "ports": [
+                  "jeju",
+                  "mingzhou"
+                ]
+              },
+              {
+                "good_id": "korean_paper",
+                "mul": 1.08,
+                "ports": [
+                  "jeju",
+                  "mingzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "buy_sable",
+          "label": "换貂皮",
+          "result": "你用两袋海盐换了一捆貂皮。貂皮压舱轻，走北路正合适。",
+          "effects": {
+            "money": -50,
+            "flag": "ev_jeju_sable",
+            "market": [
+              {
+                "good_id": "sable_fur",
+                "mul": 1.18,
+                "ports": [
+                  "jeju",
+                  "mingzhou",
+                  "hakata"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "sell_salt",
+          "label": "卖盐换纸",
+          "result": "你把舱里的海盐卸在马市，换了高丽纸。耽罗人缺盐，纸价倒没怎么让。",
+          "effects": {
+            "money": 60,
+            "flag": "ev_jeju_salt",
+            "market": [
+              {
+                "good_id": "sea_salt",
+                "mul": 0.93,
+                "ports": [
+                  "jeju"
+                ]
+              },
+              {
+                "good_id": "korean_paper",
+                "mul": 1.06,
+                "ports": [
+                  "mingzhou"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "min_chapter": 2,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "jeju",
+        "mingzhou"
+      ],
+      "port_tags": [
+        "korea",
+        "korea_route",
+        "horse"
+      ],
+      "cooldown_turns": 150,
+      "mutex_group": "",
+      "weight": 10,
+      "priority": 2,
+      "once": false,
+      "year_range": [
+        1258,
+        1273
+      ],
+      "monsoon": [
+        "ne",
+        "sw"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_guangzhou_fanfang_debt",
+      "title": "蕃坊的赊单",
+      "summary": "广州蕃坊的香料行开始收旧账。几家大蕃商把赊单摊在柜上，说今年海上不太平，旧账按三分利结，没现钱的拿货抵。海山楼下，几条宋船的船主被叫进去对账，出来时脸色都不好看。",
+      "choices": [
+        {
+          "id": "pay_debt",
+          "label": "卖货还账",
+          "result": "你把舱里的珊瑚和象牙抵了账，蕃商在你的赊单上盖了结清的印记。手头紧，信用保住了。",
+          "effects": {
+            "money": -100,
+            "merchant_credit": 3,
+            "flag": "ev_gz_debt_paid",
+            "market": [
+              {
+                "good_id": "coral",
+                "mul": 1.12,
+                "ports": [
+                  "guangzhou"
+                ]
+              },
+              {
+                "good_id": "ivory",
+                "mul": 1.1,
+                "ports": [
+                  "guangzhou"
+                ]
+              }
+            ],
+            "hot_zone": {
+              "port": "guangzhou",
+              "district": "gz_xiang",
+              "turns": 30,
+              "label": "香药市收账"
+            }
+          }
+        },
+        {
+          "id": "borrow_rollover",
+          "label": "借新还旧",
+          "result": "你从另一家蕃商借了新账还旧账，利钱按月滚。柜台上的账平了，船上的货还压在塌房。",
+          "effects": {
+            "money": 60,
+            "merchant_credit": -1,
+            "flag": "ev_gz_debt_rollover"
+          }
+        },
+        {
+          "id": "dispute",
+          "label": "对账争执",
+          "result": "你拿着旧赊单逐笔对，两笔利息算重了。吵到市舶司廊下，蕃商让了一步，也记了你一笔。",
+          "effects": {
+            "money": 20,
+            "fame": 1,
+            "merchant_credit": 1,
+            "flag": "ev_gz_debt_dispute"
+          }
+        }
+      ],
+      "min_chapter": 3,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [
+        "sided_pu"
+      ],
+      "ports": [
+        "guangzhou",
+        "quanzhou"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "shibo",
+        "fanfang"
+      ],
+      "cooldown_turns": 120,
+      "mutex_group": "",
+      "weight": 10,
+      "priority": 2,
+      "once": false,
+      "year_range": [
+        1270,
+        1277
+      ],
+      "monsoon": [
+        "ne",
+        "calm"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_ryukyu_deer_hide",
+      "title": "旧避风澳的鹿皮",
+      "summary": "流求北口的旧避风澳里，几条岛夷小船靠在外礁，船上晾着鹿皮和鱼干。他们不太会说汉话，拿手指一指你的瓷器，又指一指皮子。澳内水浅，大船要等涨潮才能进，礁口的水色发青。",
+      "choices": [
+        {
+          "id": "trade_porcelain",
+          "label": "以瓷换鹿皮",
+          "result": "你拿两摞粗瓷换了七张鹿皮，岛夷把皮子卷紧，又送了一小袋干鱼。回澳时潮水正好。",
+          "effects": {
+            "money": 50,
+            "flag": "ev_ryukyu_trade",
+            "market": [
+              {
+                "good_id": "deer_hide",
+                "mul": 1.18,
+                "ports": [
+                  "ryukyu",
+                  "quanzhou"
+                ]
+              },
+              {
+                "good_id": "fujian_porcelain",
+                "mul": 0.96,
+                "ports": [
+                  "ryukyu"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "take_water",
+          "label": "只取淡水",
+          "result": "你没换皮子，只让人挑了六桶淡水，留下两把旧铁刀做谢礼。岛夷收了刀，没再拦船。",
+          "effects": {
+            "money": -10,
+            "sea_tendency": 1,
+            "flag": "ev_ryukyu_water"
+          }
+        },
+        {
+          "id": "mark_route",
+          "label": "记下礁口水深",
+          "result": "你让人在礁口测了水深，把避风澳的方位记进私簿。这条针路以后用得上，只是别写进官册。",
+          "effects": {
+            "sea_tendency": 2,
+            "network": 1,
+            "flag": "ev_ryukyu_charted"
+          }
+        }
+      ],
+      "min_chapter": 1,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "ryukyu"
+      ],
+      "port_tags": [
+        "isles",
+        "private",
+        "island_trade"
+      ],
+      "cooldown_turns": 240,
+      "mutex_group": "ryukyu_old_anchorage",
+      "weight": 10,
+      "priority": 1,
+      "once": true,
+      "year_range": [
+        1255,
+        1275
+      ],
+      "monsoon": [
+        "sw",
+        "calm"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_penghu_fishery",
+      "title": "屿寨的渔汛",
+      "summary": "澎湖的渔汛到了，屿寨外的渔船一排排下网，岸上在晒鱼干和补网。屿寨的头目按船收泊费，给得少的只能泊在外侧，夜里浪大些。有人挑着鱼篓来问，船上收不收鱼干换米。",
+      "choices": [
+        {
+          "id": "buy_dried_fish",
+          "label": "收鱼干换米",
+          "result": "你用半袋米换了四筐鱼干，晒得干透，压舱不占地方。到泉州分给水手当口粮，省了几日采买。",
+          "effects": {
+            "money": -30,
+            "network": 1,
+            "flag": "ev_penghu_fish"
+          }
+        },
+        {
+          "id": "pay_berth",
+          "label": "交泊费进内澳",
+          "result": "你按屿寨的规矩交了泊费，船泊进内澳。夜里风大，外澳两条船断了缆，你的船没动。",
+          "effects": {
+            "money": -20,
+            "sea_tendency": 1,
+            "flag": "ev_penghu_berth"
+          }
+        },
+        {
+          "id": "repair_net",
+          "label": "替渔户补网",
+          "result": "你让水手帮岸上补了半日网，渔户送了两筐杂鱼。头目看见了，泊费少收了一半。",
+          "effects": {
+            "money": -10,
+            "network": 1,
+            "fame": 1,
+            "flag": "ev_penghu_net"
+          }
+        }
+      ],
+      "min_chapter": 1,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "penghu"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "isles",
+        "private"
+      ],
+      "cooldown_turns": 90,
+      "mutex_group": "",
+      "weight": 10,
+      "priority": 1,
+      "once": false,
+      "year_range": [
+        1255,
+        1275
+      ],
+      "monsoon": [
+        "ne",
+        "sw"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_xinghua_lychee_ferry",
+      "title": "海口渡的荔枝担",
+      "summary": "兴化海口渡的荔枝熟了，果农挑着担子等潮，担子一头是荔枝，一头是空筐。渡船只有两条，船老大要等满潮才开。有人认出你船上的兴化旗号，问能不能顺路捎一程到涵江。",
+      "choices": [
+        {
+          "id": "carry_farmer",
+          "label": "捎荔枝担去涵江",
+          "result": "你让果农把担子挑上船，顺潮送到涵江渡。果农塞给你两筐荔枝，水手们吃到牙酸。",
+          "effects": {
+            "money": 10,
+            "hometown_tendency": 1,
+            "network": 1,
+            "flag": "ev_xinghua_lychee",
+            "hot_zone": {
+              "port": "xinghua",
+              "district": "xh_hanjiang",
+              "turns": 18,
+              "label": "涵江渡荔枝担"
+            }
+          }
+        },
+        {
+          "id": "buy_lychee",
+          "label": "买两筐荔枝",
+          "result": "你按渡口的价买了两筐，分给船上人。果农说今年雨水匀，甜。",
+          "effects": {
+            "money": -20,
+            "hometown_tendency": 1,
+            "flag": "ev_xinghua_lychee_bought"
+          }
+        },
+        {
+          "id": "wait_tide",
+          "label": "候潮出海",
+          "result": "你没在渡口停，等潮水一转就出了兴化湾。岸上的荔枝担越来越小。",
+          "effects": {
+            "sea_tendency": 1,
+            "flag": "ev_xinghua_sea"
+          }
+        }
+      ],
+      "min_chapter": 1,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "xinghua_harbor",
+        "xinghua"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "harbor",
+        "hometown"
+      ],
+      "cooldown_turns": 60,
+      "mutex_group": "",
+      "weight": 12,
+      "priority": 1,
+      "once": false,
+      "year_range": [
+        1255,
+        1265
+      ],
+      "monsoon": [
+        "sw"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_zhangzhou_kiln_rain",
+      "title": "窑口的连雨",
+      "summary": "漳州窑口连着下了半个月雨，窑里出的一批青白瓷和福建瓷都带着水汽，釉面起了细泡。窑主急着回本，减价出给过路船；海盐场那边晒不了盐，盐价也往上走。",
+      "choices": [
+        {
+          "id": "buy_seconds",
+          "label": "低价收次瓷",
+          "result": "你按六折收了两箱釉面起泡的瓷器，挑出好的装舱底。到广州卖给蕃商做日用器，照样出手。",
+          "effects": {
+            "money": 70,
+            "flag": "ev_zhangzhou_seconds",
+            "market": [
+              {
+                "good_id": "qingbai_porcelain",
+                "mul": 1.12,
+                "ports": [
+                  "zhangzhou",
+                  "quanzhou"
+                ]
+              },
+              {
+                "good_id": "fujian_porcelain",
+                "mul": 1.08,
+                "ports": [
+                  "zhangzhou",
+                  "guangzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "wait_dry",
+          "label": "等天晴再装",
+          "result": "你在漳州多泊了两日，天没放晴。挑了窑里最干的一箱走，价钱没占到便宜。",
+          "effects": {
+            "money": -20,
+            "sea_tendency": 1,
+            "flag": "ev_zhangzhou_wait"
+          }
+        },
+        {
+          "id": "buy_salt",
+          "label": "转收海盐",
+          "result": "瓷没收，你去盐场收了两舱盐。雨停后盐价已经涨了一段，漳州盐场的存货不多。",
+          "effects": {
+            "money": -60,
+            "flag": "ev_zhangzhou_salt",
+            "market": [
+              {
+                "good_id": "sea_salt",
+                "mul": 1.2,
+                "ports": [
+                  "zhangzhou",
+                  "quanzhou"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "min_chapter": 1,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "zhangzhou",
+        "quanzhou"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "kiln",
+        "salt"
+      ],
+      "cooldown_turns": 90,
+      "mutex_group": "",
+      "weight": 10,
+      "priority": 1,
+      "once": false,
+      "year_range": [
+        1255,
+        1275
+      ],
+      "monsoon": [
+        "sw"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_wenzhou_lacquer_fog",
+      "title": "江心潮与漆箱",
+      "summary": "温州朔门外的江面起了雾，漆坊的师傅连夜赶出一批漆箱，箱面还没干透，只能摆在廊下晾。江心屿的渡船停了半日，漆器铺的掌柜来码头问，有没有船愿意等雾散了带一批货去明州。",
+      "choices": [
+        {
+          "id": "order_boxes",
+          "label": "订一批漆箱",
+          "result": "你付了定钱，让漆坊按你的船号做标记。雾散后装上船，到明州正好赶上寺社办供器。",
+          "effects": {
+            "money": -70,
+            "flag": "ev_wenzhou_lacquer_order",
+            "market": [
+              {
+                "good_id": "lacquerware",
+                "mul": 1.16,
+                "ports": [
+                  "wenzhou",
+                  "mingzhou"
+                ]
+              },
+              {
+                "good_id": "raw_silk",
+                "mul": 1.08,
+                "ports": [
+                  "wenzhou",
+                  "mingzhou"
+                ]
+              }
+            ],
+            "hot_zone": {
+              "port": "wenzhou",
+              "district": "wz_lacquer",
+              "turns": 24,
+              "label": "漆坊赶夜工"
+            }
+          }
+        },
+        {
+          "id": "buy_spot",
+          "label": "现钱收现货",
+          "result": "你按现货价收了两箱，箱面还有一点粘手。掌柜多送了一小匣漆器，说路上吹吹风就好。",
+          "effects": {
+            "money": -40,
+            "flag": "ev_wenzhou_lacquer_spot",
+            "market": [
+              {
+                "good_id": "lacquerware",
+                "mul": 1.05,
+                "ports": [
+                  "mingzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "skip",
+          "label": "只看不买",
+          "result": "你在漆器铺转了一圈，没下单。雾散了就起锚，掌柜送到门口，说下回再来。",
+          "effects": {
+            "sea_tendency": 1,
+            "flag": "ev_wenzhou_skip"
+          }
+        }
+      ],
+      "min_chapter": 1,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "wenzhou",
+        "mingzhou"
+      ],
+      "port_tags": [
+        "song",
+        "xu_fu",
+        "lacquer",
+        "harbor"
+      ],
+      "cooldown_turns": 90,
+      "mutex_group": "",
+      "weight": 10,
+      "priority": 1,
+      "once": false,
+      "year_range": [
+        1255,
+        1275
+      ],
+      "monsoon": [
+        "calm",
+        "ne"
+      ],
+      "require_state": {}
+    },
+    {
+      "id": "ev_champa_pepper_rain",
+      "title": "占城雨季的胡椒",
+      "summary": "占城的雨季来得早，胡椒晒场盖上了草席，晒干的货不多。蕃商把去年的陈货翻出来重新筛，胡椒、苏木和象牙的价各不一样。码头上有人说，等雨停再收，货色好；也有人急着装船回宋，肯让价。",
+      "choices": [
+        {
+          "id": "buy_pepper",
+          "label": "趁雨低价收胡椒",
+          "result": "你按陈货价收了两舱胡椒，回舱里用炭盆烘了一夜。到泉州时胡椒价正高。",
+          "effects": {
+            "money": -90,
+            "flag": "ev_champa_pepper",
+            "market": [
+              {
+                "good_id": "pepper",
+                "mul": 1.25,
+                "ports": [
+                  "champa",
+                  "quanzhou",
+                  "guangzhou"
+                ]
+              },
+              {
+                "good_id": "sappanwood",
+                "mul": 1.1,
+                "ports": [
+                  "champa",
+                  "guangzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "wait_dry",
+          "label": "等雨停放晴",
+          "result": "你在占城多泊了五日，雨停后收了新晒的胡椒。货色好，价也高，舱位只剩一半。",
+          "effects": {
+            "money": -60,
+            "flag": "ev_champa_wait",
+            "market": [
+              {
+                "good_id": "pepper",
+                "mul": 1.12,
+                "ports": [
+                  "quanzhou",
+                  "guangzhou"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "buy_ivory",
+          "label": "改换象牙",
+          "result": "胡椒太潮，你换了象牙和珊瑚。象牙压舱，珊瑚怕碰，一路让水手小心搬。",
+          "effects": {
+            "money": -80,
+            "flag": "ev_champa_ivory",
+            "market": [
+              {
+                "good_id": "ivory",
+                "mul": 1.16,
+                "ports": [
+                  "champa",
+                  "quanzhou"
+                ]
+              },
+              {
+                "good_id": "coral",
+                "mul": 1.12,
+                "ports": [
+                  "champa",
+                  "guangzhou"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "min_chapter": 4,
+      "max_chapter": 4,
+      "required_flags": [],
+      "excluded_flags": [],
+      "ports": [
+        "champa"
+      ],
+      "port_tags": [
+        "south_sea",
+        "fanfang",
+        "island_trade"
+      ],
+      "cooldown_turns": 90,
+      "mutex_group": "",
+      "weight": 10,
+      "priority": 1,
+      "once": false,
+      "year_range": [
+        1268,
+        1279
+      ],
+      "monsoon": [
+        "sw",
+        "calm"
+      ],
+      "require_state": {}
+    }
+  ]
+}

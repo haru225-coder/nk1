@@ -83,7 +83,7 @@ Interior of the eastern corridor of the Quanzhou maritime trade office, Southern
 | `qz_shibo_boxes` | 廊柱根码着的香药箱子。 | (0.46, 0.58) | goods | 旁白一句。 | 新增 `look`。不改钱货。 |
 | `qz_shibo_scale` | 廊柱边的官秤。 | (0.52, 0.68) | place | 旁白一句。 | 新增 `look`。 |
 | `qz_shibo_notice` | 柱上贴着的验货条子。 | (0.53, 0.37) | place | 旁白一句。条子不要写成可认的大字，点开才用短讯说明。 | 新增 `look`。 |
-| `qz_shibo_hall` | 廊尽头通向正厅的门。 | (0.66, 0.34) | place | 旁白一句，点明货引不在这里办。 | 新增 `look`。可提示回港口走正厅／市舶旧门，不在本区新开货引。 |
+| `qz_shibo_hall` | 廊尽头通向正厅的门。 | (0.60, 0.34) | place | 旁白一句，点明货引不在这里办。 | 新增 `look`。可提示回港口走正厅／市舶旧门，不在本区新开货引。 |
 | `qz_shibo_huizi` | 案上压着的一叠会子。 | (0.23, 0.74) | goods | 旁白一句。 | 新增 `look`。 |
 
 本区既有互动只有三条，必须三条都有热区。五处新增若未写入 `interactions`，按现行校验会整区退回名单，见第 7 节。

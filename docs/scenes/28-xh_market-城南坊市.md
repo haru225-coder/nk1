@@ -48,7 +48,7 @@
 | `xh_market_hoard` | 近景的米堆。 | (0.38, 0.80) | goods | 两路选择：「囤下」／「出手」。 | 既有 `choice`，每月一次，「囤下」免费，money -30、hometown_tendency 1，「出手」免费，money 20、海商信用 1。 |
 | `xh_market_cabinet` | 左边的米柜。 | (0.28, 0.32) | place | 旁白一句。 | 既有 `look`，现行旁白。 |
 | `xh_market_huizi` | 案上找零的纸签。 | (0.54, 0.46) | goods | 旁白一句。 | 既有 `look`，现行旁白。纸签不可认字。 |
-| `xh_market_canopy` | 坊棚的棚沿。 | (0.64, 0.70) | place | 旁白一句。 | 既有 `look`，现行旁白。x=0.64，不要再右移。 |
+| `xh_market_canopy` | 坊棚的棚沿。 | (0.60, 0.70) | place | 旁白一句。 | 既有 `look`，现行旁白。x=0.60，已在右侧短讯层之外，不要再右移。 |
 
 ## 4. 各热区细致交互
 

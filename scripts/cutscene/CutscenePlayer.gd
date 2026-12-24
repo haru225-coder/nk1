@@ -17,6 +17,7 @@ const Kit := preload("res://scripts/cutscene/cs_kit.gd")
 const InkText := preload("res://scripts/cutscene/cs_ink_text.gd")
 const Seal := preload("res://scripts/cutscene/cs_seal.gd")
 const Fx := preload("res://scripts/cutscene/cs_fx.gd")
+const Voice := preload("res://scripts/audio/VoiceLines.gd")
 
 const LAYER_INDEX := 50
 const PRE_ROLL := 0.45
@@ -235,6 +236,7 @@ func skip() -> void:
 		_phase_t = SKIP_BLACK * clampf(_phase_t / OUTRO_BLACK, 0.0, 1.0)
 		_fast = true
 		return
+	_stop_vo()
 	_begin_outro(true)
 
 
@@ -265,12 +267,14 @@ func _ready() -> void:
 
 
 func _finish_now() -> void:
+	_stop_vo()
 	_emit_finished()
 	_phase = Phase.DONE
 	queue_free()
 
 
 func _exit_tree() -> void:
+	_stop_vo()
 	var paths: Array = []
 	for s in _shots:
 		if typeof(s) == TYPE_DICTIONARY:
@@ -604,6 +608,7 @@ func _begin_shot(i: int) -> void:
 			_cap_old.append(e)
 		else:
 			e["node"].queue_free()
+	_stop_vo()
 	_cap_live = []
 	_build_captions(shot)
 	_swap_fx(shot, grade)
@@ -864,7 +869,8 @@ func _build_captions(shot: Dictionary) -> void:
 			_captions.add_child(node)
 		# 字幕 / 印章不早于新画面露出来（数据里 t=0.4 的方位印，在 fade 转场下会先落在黑底上）
 		_cap_live.append({"node": node, "t": maxf(Kit.float_of(cd.get("t"), 0.0), floor_t),
-			"hold": Kit.float_of(cd.get("hold"), -1.0), "pos": pos, "started": false, "slot": 0})
+			"hold": Kit.float_of(cd.get("hold"), -1.0), "pos": pos, "started": false, "slot": 0,
+			"style": style, "text": str(cd.get("text", ""))})
 	_cap_live.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["t"]) < float(y["t"]))
 	_assign_slots()
 	_place_captions()
@@ -1032,6 +1038,7 @@ func _hang_seal_under_logo() -> void:
 
 func _update_captions(dt: float) -> void:
 	var keep: Array = []
+	var started_lines := PackedStringArray()
 	for e in _cap_live:
 		var node = e["node"]
 		var local := _shot_t - float(e["t"])
@@ -1040,6 +1047,10 @@ func _update_captions(dt: float) -> void:
 				e["started"] = true
 				node.visible = true
 				node.advance(local)
+				if str(e.get("style", "")) == "line":
+					var line_text := str(e.get("text", "")).strip_edges()
+					if line_text != "":
+						started_lines.append(line_text)
 			keep.append(e)
 			continue
 		node.advance(dt)
@@ -1060,6 +1071,23 @@ func _update_captions(dt: float) -> void:
 		else:
 			keep_old.append(e)
 	_cap_old = keep_old
+	if not started_lines.is_empty():
+		_play_vo_lines(started_lines)
+
+
+func _play_vo_lines(lines: PackedStringArray) -> void:
+	if Kit.is_headless() or lines.is_empty():
+		return
+	if lines.size() == 1:
+		Voice.play_text(self, lines[0])
+	else:
+		Voice.play_sequence(self, lines)
+
+
+func _stop_vo() -> void:
+	if Kit.is_headless():
+		return
+	Voice.stop()
 
 
 func _on_seal_impact() -> void:

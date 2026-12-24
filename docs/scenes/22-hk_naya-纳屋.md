@@ -48,7 +48,7 @@
 | `npc_cairong_evidence` | 米包垛后靠墙的暗处。 | (0.56, 0.62) | goods | 确认「查纳屋」。 | 既有 `favour`，一次，需 flag `npc_cairong_met`，flag `npc_cairong_evidence`。一次。需 `npc_cairong_met`。未见蔡荣则「还没到那一步」，热区仍要留。押记画在箱底，不写成可认的字。不要在本区点破「报或不报」。 |
 | `hk_naya_door` | 敞开的仓门。 | (0.38, 0.40) | place | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，原文有错字。 |
 | `hk_naya_rice` | 地上散着的米包。 | (0.50, 0.78) | goods | 旁白一句。 | 既有 `look`，现行旁白。 |
-| `hk_naya_boxes` | 墙边板上的木箱。 | (0.64, 0.48) | goods | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，原文有乱码，且与图不符。 |
+| `hk_naya_boxes` | 墙边板上的木箱。 | (0.60, 0.48) | goods | 旁白一句。 | 既有 `look`，现行旁白。本批改了旁白，原文有乱码，且与图不符。 |
 
 ## 4. 各热区细致交互
 
@@ -115,4 +115,4 @@
 
 ## 7. 实现备注
 
-本稿未改图。顺手改 `data/districts.json` 两句观察：`hk_naya_door` 去掉错字，`hk_naya_boxes` 改成与图相符的一只翻盖木箱。互动与热区未改。点墨点不直接成交。进场禁自动短讯。不要水泥、旱烟、辣椒、吧台。`label` 两到六字，kind 只许 `person` / `ship` / `goods` / `place`。
+本稿未改图。顺手改 `data/districts.json` 两句观察：`hk_naya_door` 去掉错字，`hk_naya_boxes` 改成与图相符的一只翻盖木箱。互动未改；热区坐标后批左移到 `x=0.60`。点墨点不直接成交。进场禁自动短讯。不要水泥、旱烟、辣椒、吧台。`label` 两到六字，kind 只许 `person` / `ship` / `goods` / `place`。

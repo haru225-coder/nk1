@@ -168,6 +168,10 @@
 - [combat_realism_design.md](combat_realism_design.md) / [combat_phases_schema.md](combat_phases_schema.md)：海战写实设计与三份数据契约（阶段 / 兵器 / 海况；lane combat01）
 - [ship_seagoing_vfx.md](ship_seagoing_vfx.md)：出海福船观感与命中手感——船身着装 shader、航迹、炮口焰 / 甲板颤，截图探针 `tools/ship_vfx_probe.gd`（lane combat-ship-vfx）
 
+## Wave 1 大升级设计稿
+- [companion_p1_backfill_spec.md](companion_p1_backfill_spec.md)：伙伴双层结构 P1 12 人五维、港务/海战钩子与史实命运回填规范
+- [wave1_narrative_rewrite_draft.md](wave1_narrative_rewrite_draft.md)：序章 31 幕精炼重写与第 3、4 章扩写草稿及待补录配音清单
+
 ## 协调台账（repo 外，不在 git 里）
 下面两份在简报目录 `/workspace/nk1-agent-briefs/`，不随仓库分发，只写路径、不写链接，`check_docs_index` 不核它们。
 - `/workspace/nk1-agent-briefs/COORDINATION.md`：lane 协调台账正本（规矩、简报头部模板、各 lane SETTLED 行；只追加，过时的事实标注更正时间）

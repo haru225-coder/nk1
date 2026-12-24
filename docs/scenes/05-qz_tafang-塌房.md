@@ -63,7 +63,7 @@ Inside a Southern Song Quanzhou warehouse near the harbour, late afternoon. Rice
 | `qz_tafang_loan` | 塌房主本人，站在柜后。 | (0.40, 0.44) | person | 一次两路：「借他」「照收租」。 | 既有 `choice`。 |
 | `qz_tafang_keys` | 墙上的钥匙串。 | (0.12, 0.36) | goods | 旁白一句。 | 新增 `look`。 |
 | `qz_tafang_marks` | 箱上的粉笔记号。 | (0.20, 0.58) | goods | 旁白一句。 | 新增 `look`。 |
-| `qz_tafang_backdoor` | 后门缝。 | (0.64, 0.48) | place | 旁白一句。 | 新增 `look`。 |
+| `qz_tafang_backdoor` | 后门缝。 | (0.60, 0.48) | place | 旁白一句。 | 新增 `look`。 |
 | `qz_tafang_board` | 门外行情牌的背面。 | (0.50, 0.54) | place | 旁白一句。 | 新增 `look`。 |
 
 ## 4. 各热区细致交互
