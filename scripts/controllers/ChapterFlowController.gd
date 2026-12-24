@@ -94,8 +94,8 @@ static func on_resign_1275(main: Control) -> void:
 		GameState.scholar_tendency += 4
 		GameState.add_ledger_note("复上疏不报")
 		GameManager.advance_days(7)
-		main._show_notice_dialog("出国门而悔", "钱塘江畔",
-			"你在江边客店里写了一夜。天亮时奏疏送进城去。\n等了六天。没有回音。第七天，客店掌柜小心地问你还住不住。\n你付了钱，上了去明州的船。奏疏后来有没有人拆过，你一辈子不知道。")
+		var regret_body := "你在江边客店里写了一夜。天亮时奏疏送进城去。\n等了六天。没有回音。第七天，客店掌柜小心地问你还住不住。\n你付了钱，上了去明州的船。奏疏后来有没有人拆过，你一辈子不知道。"
+		main._show_notice_dialog("出国门而悔", "钱塘江畔", regret_body)
 	)
 	main.choices_container.add_child(again)
 
@@ -107,8 +107,8 @@ static func on_resign_1275(main: Control) -> void:
 		GameState.sea_tendency += 2
 		GameState.hometown_tendency += 4
 		GameManager.advance_days(11)
-		main._show_notice_dialog("不回头", "海上十一日",
-			"船在明州换了一次，在温州又换了一次。海上十一天，你大部分时候在看水色。\n二十年前阿那教过你怎么看，你以为早忘了。\n没忘。")
+		var sea_body := "船在明州换了一次，在温州又换了一次。海上十一天，你大部分时候在看水色。\n二十年前阿那教过你怎么看，你以为早忘了。\n没忘。"
+		main._show_notice_dialog("不回头", "海上十一日", sea_body)
 	)
 	main.choices_container.add_child(quiet)
 
@@ -126,8 +126,8 @@ static func on_resign_1275(main: Control) -> void:
 		GameState.merchant_credit += 10
 		GameState.add_ledger_note("一铺之地")
 		GameManager.advance_days(9)
-		main._show_notice_dialog("一铺之地", "泉州・城南账房",
-			"泉州。二十年。\n码头比你记得的大了一倍，桅杆密得像一片死掉的林子。你问林阿舶的账房在哪，被问的人看了看你的官袍，指了指城南。\n\n账房里坐着的不是林阿舶。是一个和你差不多年纪的人，算盘打得比林阿舶还快。他抬头：「陈大人？林老爹去年走了。他说过要是有个姓陈的读书人来，账上给留了一铺之地。」\n\n他推过来一张纸。上面是二十年前你叔父那笔债的余数——早清了，用红笔划掉的。红笔底下另起一行：「陈子龙，船股一分。」\n\n你还叫陈文龙。可这张纸上写的是另一个名字。")
+		var shop_body := "泉州。二十年。\n码头比你记得的大了一倍，桅杆密得像一片死掉的林子。你问林阿舶的账房在哪，被问的人看了看你的官袍，指了指城南。\n\n账房里坐着的不是林阿舶。是一个和你差不多年纪的人，算盘打得比林阿舶还快。他抬头：「陈大人？林老爹去年走了。他说过要是有个姓陈的读书人来，账上给留了一铺之地。」\n\n他推过来一张纸。上面是二十年前你叔父那笔债的余数——早清了，用红笔划掉的。红笔底下另起一行：「陈子龙，船股一分。」\n\n你还叫陈文龙。可这张纸上写的是另一个名字。"
+		main._show_notice_dialog("一铺之地", "泉州・城南账房", shop_body)
 	)
 	main.choices_container.add_child(defect)
 
