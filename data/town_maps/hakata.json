@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "port_id": "hakata",
+  "title": "博多唐房・筑前港",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_hakata.jpg",
+  "entry_landmark": "hakata_beach",
+  "greybox_zones": [
+    {
+      "id": "hk_town",
+      "label": "博多町・唐房",
+      "rect": [0.16, 0.32, 0.70, 0.34],
+      "kind": "wall"
+    },
+    {
+      "id": "suburb_sw",
+      "label": "锻冶郊野",
+      "rect": [0.08, 0.64, 0.16, 0.18],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "hakata_bay",
+      "label": "博多湾",
+      "points": [[0.06, 0.22], [0.42, 0.20], [0.78, 0.20], [0.94, 0.22]],
+      "width": 36
+    },
+    {
+      "id": "mikasagawa",
+      "label": "御笠川",
+      "points": [[0.06, 0.80], [0.46, 0.76], [0.92, 0.82]],
+      "width": 20
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "hakata_beach",
+      "name": "博多滨",
+      "icon_kind": "port",
+      "pos": [0.33, 0.25],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": ["hk_oki"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "hakozaki_shrine",
+      "name": "箱崎宫",
+      "icon_kind": "temple",
+      "pos": [0.87, 0.25],
+      "facility_ids": [],
+      "district_ids": ["hk_hako"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "箱崎放生会",
+        "any_of": [
+          { "months": [8, 9] },
+          { "days": [1, 15] }
+        ],
+        "closed_stamp": "未逢会期"
+      }
+    },
+    {
+      "id": "hk_hama_ichi",
+      "name": "滨市",
+      "icon_kind": "market",
+      "pos": [0.15, 0.34],
+      "facility_ids": [],
+      "district_ids": ["hk_ichi"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "博多晨潮市",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢晨市"
+      }
+    },
+    {
+      "id": "hk_naya",
+      "name": "纳屋",
+      "icon_kind": "market",
+      "pos": [0.64, 0.34],
+      "facility_ids": ["city_guild"],
+      "district_ids": ["hk_naya"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "tobo_street",
+      "name": "唐房街・牙行",
+      "icon_kind": "market",
+      "pos": [0.35, 0.45],
+      "facility_ids": ["city_market", "city_inn"],
+      "district_ids": ["hk_tobo"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "joten_temple",
+      "name": "承天寺",
+      "icon_kind": "temple",
+      "pos": [0.68, 0.47],
+      "facility_ids": ["city_temple"],
+      "district_ids": ["hk_joten"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "承天禅茶会",
+        "days": [1, 15],
+        "closed_stamp": "未逢茶期"
+      }
+    },
+    {
+      "id": "hk_zen_tea",
+      "name": "禅院茶室・寓所",
+      "icon_kind": "lane",
+      "pos": [0.90, 0.47],
+      "facility_ids": ["city_residence", "city_tavern"],
+      "district_ids": ["hk_cha"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "kushida_shrine",
+      "name": "栉田社",
+      "icon_kind": "temple",
+      "pos": [0.51, 0.62],
+      "facility_ids": [],
+      "district_ids": ["hk_kushida"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "栉田神舆祭",
+        "months": [7, 10],
+        "closed_stamp": "非祭季"
+      }
+    },
+    {
+      "id": "hk_ogi_workshop",
+      "name": "扇屋",
+      "icon_kind": "lane",
+      "pos": [0.15, 0.56],
+      "facility_ids": [],
+      "district_ids": ["hk_ogi"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "hk_kaji_smithy",
+      "name": "锻冶场",
+      "icon_kind": "suburb",
+      "pos": [0.11, 0.77],
+      "facility_ids": [],
+      "district_ids": ["hk_kaji"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "名刀开炉日",
+        "day_mod": [5, 0],
+        "closed_stamp": "待开炉"
+      }
+    },
+    {
+      "id": "dazaifu_gate",
+      "name": "御笠川桥・大宰府门",
+      "icon_kind": "office",
+      "pos": [0.48, 0.81],
+      "facility_ids": ["city_yamen"],
+      "district_ids": ["hk_mikasa", "hk_dazaifu"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "shoni_manor",
+      "name": "少贰馆",
+      "icon_kind": "office",
+      "pos": [0.84, 0.76],
+      "facility_ids": ["city_exam"],
+      "district_ids": ["hk_shoni"],
+      "open_when_siege": true,
+      "special_open": null
+    }
+  ],
+  "roads": [
+    { "from": "hakata_beach", "to": "hk_hama_ichi", "waypoints": [[0.24, 0.29]] },
+    { "from": "hakata_beach", "to": "hk_naya", "waypoints": [[0.49, 0.29]] },
+    { "from": "hakata_beach", "to": "tobo_street", "waypoints": [[0.34, 0.36]] },
+    { "from": "hakozaki_shrine", "to": "hk_naya", "waypoints": [[0.75, 0.30]] },
+    { "from": "hakozaki_shrine", "to": "hk_zen_tea", "waypoints": [[0.89, 0.36]] },
+    { "from": "hk_hama_ichi", "to": "hk_ogi_workshop", "waypoints": [[0.14, 0.45]] },
+    { "from": "hk_hama_ichi", "to": "tobo_street", "waypoints": [[0.25, 0.41]] },
+    { "from": "hk_naya", "to": "joten_temple", "waypoints": [[0.66, 0.41]] },
+    { "from": "tobo_street", "to": "kushida_shrine", "waypoints": [[0.42, 0.54]] },
+    { "from": "tobo_street", "to": "hk_ogi_workshop", "waypoints": [[0.25, 0.51]] },
+    { "from": "joten_temple", "to": "kushida_shrine", "waypoints": [[0.60, 0.57]] },
+    { "from": "joten_temple", "to": "hk_zen_tea", "waypoints": [[0.79, 0.47]] },
+    { "from": "hk_ogi_workshop", "to": "hk_kaji_smithy", "waypoints": [[0.13, 0.66]] },
+    { "from": "kushida_shrine", "to": "dazaifu_gate", "waypoints": [[0.44, 0.74]] },
+    { "from": "hk_zen_tea", "to": "shoni_manor", "waypoints": [[0.87, 0.62]] },
+    { "from": "dazaifu_gate", "to": "shoni_manor", "waypoints": [[0.66, 0.80]] }
+  ]
+}

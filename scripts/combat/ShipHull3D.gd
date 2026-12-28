@@ -53,6 +53,23 @@ func _ready() -> void:
 	call_deferred("_bind_sprite")
 
 
+func _exit_tree() -> void:
+	var s := _smoke
+	_smoke = null
+	if s != null and is_instance_valid(s) and s.get_parent() == null:
+		s.queue_free()
+
+
+func _mount_smoke(p: CPUParticles2D) -> void:
+	if p != _smoke or not is_instance_valid(p) or p.get_parent() != null:
+		return
+	if _host == null or not is_instance_valid(_host) or not is_inside_tree():
+		_smoke = null
+		p.queue_free()
+		return
+	_host.add_child(p)
+
+
 func _build_view() -> void:
 	_vp = SubViewport.new()
 	_vp.name = "View"
@@ -409,8 +426,8 @@ func _ensure_smoke() -> void:
 	p.emitting = false
 	p.visible = false
 	p.add_to_group("nk1_hull_damage")
-	_host.add_child(p)
 	_smoke = p
+	call_deferred("_mount_smoke", p)
 
 
 ## 探针 / 验收读：档位、比例、倾侧、冒烟、破帆一眼取全

@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "port_id": "quanzhou",
+  "title": "泉州・刺桐城",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_quanzhou.jpg",
+  "entry_landmark": "houzhu_dock",
+  "greybox_zones": [
+    {
+      "id": "city_wall",
+      "label": "罗城",
+      "rect": [0.24, 0.26, 0.46, 0.48],
+      "kind": "wall"
+    },
+    {
+      "id": "suburb_sw",
+      "label": "晋江西南・磁灶窑坡",
+      "rect": [0.08, 0.66, 0.16, 0.18],
+      "kind": "suburb"
+    },
+    {
+      "id": "suburb_ne",
+      "label": "城北与洛阳江口",
+      "rect": [0.68, 0.16, 0.22, 0.18],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "jinjiang",
+      "label": "晋江・泉州湾",
+      "points": [[0.06, 0.84], [0.40, 0.82], [0.68, 0.80], [0.94, 0.70]],
+      "width": 36
+    },
+    {
+      "id": "luoyangjiang",
+      "label": "洛阳江",
+      "points": [[0.72, 0.10], [0.78, 0.26], [0.92, 0.44]],
+      "width": 16
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "houzhu_dock",
+      "name": "后渚码头",
+      "icon_kind": "port",
+      "pos": [0.89, 0.72],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": ["qz_houzhu"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "shibo_office",
+      "name": "市舶司",
+      "icon_kind": "office",
+      "pos": [0.68, 0.51],
+      "facility_ids": ["city_yamen"],
+      "district_ids": ["qz_shibo"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "jubao_market",
+      "name": "聚宝街・牙行",
+      "icon_kind": "market",
+      "pos": [0.46, 0.76],
+      "facility_ids": ["city_market"],
+      "district_ids": ["qz_jubao", "qz_spice", "qz_tafang"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "citong_lane",
+      "name": "刺桐巷",
+      "icon_kind": "lane",
+      "pos": [0.47, 0.52],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": ["qz_citong"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "fanfang_quarter",
+      "name": "蕃坊・清净寺",
+      "icon_kind": "lane",
+      "pos": [0.25, 0.65],
+      "facility_ids": [],
+      "district_ids": ["qz_fanfang", "qz_qingjing"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "蕃坊香药集",
+        "any_of": [
+          { "day_mod": [5, 3] },
+          { "months": [5, 6, 7, 8] }
+        ],
+        "closed_stamp": "未逢集期"
+      }
+    },
+    {
+      "id": "kaiyuan_temple",
+      "name": "开元寺双塔",
+      "icon_kind": "temple",
+      "pos": [0.33, 0.30],
+      "facility_ids": ["city_temple"],
+      "district_ids": ["qz_kaiyuan"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "初一十五庙市",
+        "days": [1, 15],
+        "closed_stamp": "未逢市期"
+      }
+    },
+    {
+      "id": "shunji_shrine",
+      "name": "顺济宫",
+      "icon_kind": "temple",
+      "pos": [0.71, 0.77],
+      "facility_ids": [],
+      "district_ids": ["qz_shunji"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "初一十五庙市",
+        "days": [1, 15],
+        "closed_stamp": "未逢市期"
+      }
+    },
+    {
+      "id": "quanzhou_exam",
+      "name": "泉州贡院",
+      "icon_kind": "office",
+      "pos": [0.47, 0.30],
+      "facility_ids": ["city_exam"],
+      "district_ids": ["qz_bang"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "guild_hall",
+      "name": "商行会馆",
+      "icon_kind": "market",
+      "pos": [0.63, 0.30],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "residence_lane",
+      "name": "城中寓所",
+      "icon_kind": "lane",
+      "pos": [0.27, 0.46],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "cizao_kiln",
+      "name": "城郊・磁灶窑",
+      "icon_kind": "suburb",
+      "pos": [0.12, 0.78],
+      "facility_ids": [],
+      "district_ids": ["qz_kiln"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "磁灶窑开窑日",
+        "day_mod": [5, 0],
+        "closed_stamp": "待开窑"
+      }
+    },
+    {
+      "id": "luoyang_jiuri",
+      "name": "城郊・二桥与九日山",
+      "icon_kind": "suburb",
+      "pos": [0.85, 0.30],
+      "facility_ids": [],
+      "district_ids": ["qz_luoyang", "qz_anping", "qz_jiuri"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "九日山祈风仪",
+        "months": [4, 10],
+        "closed_stamp": "非祈风季"
+      }
+    }
+  ],
+  "roads": [
+    { "from": "houzhu_dock", "to": "shunji_shrine", "waypoints": [[0.82, 0.77]] },
+    { "from": "shunji_shrine", "to": "jubao_market", "waypoints": [[0.58, 0.77]] },
+    { "from": "houzhu_dock", "to": "shibo_office", "waypoints": [[0.81, 0.65], [0.76, 0.56]] },
+    { "from": "jubao_market", "to": "shibo_office", "waypoints": [[0.60, 0.68], [0.68, 0.59]] },
+    { "from": "jubao_market", "to": "fanfang_quarter", "waypoints": [[0.35, 0.76]] },
+    { "from": "fanfang_quarter", "to": "citong_lane", "waypoints": [[0.37, 0.59]] },
+    { "from": "fanfang_quarter", "to": "cizao_kiln", "waypoints": [[0.18, 0.71]] },
+    { "from": "shibo_office", "to": "citong_lane", "waypoints": [[0.57, 0.52]] },
+    { "from": "shibo_office", "to": "guild_hall", "waypoints": [[0.68, 0.40]] },
+    { "from": "citong_lane", "to": "residence_lane", "waypoints": [[0.36, 0.49]] },
+    { "from": "citong_lane", "to": "kaiyuan_temple", "waypoints": [[0.40, 0.41]] },
+    { "from": "citong_lane", "to": "quanzhou_exam", "waypoints": [[0.47, 0.41]] },
+    { "from": "kaiyuan_temple", "to": "quanzhou_exam", "waypoints": [] },
+    { "from": "quanzhou_exam", "to": "guild_hall", "waypoints": [] },
+    { "from": "guild_hall", "to": "luoyang_jiuri", "waypoints": [[0.75, 0.30]] },
+    { "from": "kaiyuan_temple", "to": "residence_lane", "waypoints": [[0.28, 0.38]] }
+  ]
+}

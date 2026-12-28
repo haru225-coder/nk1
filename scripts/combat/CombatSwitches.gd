@@ -48,6 +48,7 @@ const DEFAULTS := {
 	"port_life": true,         # w54 收尾 · 岸上见闻：寻常港页行首注下添一行码头光景的纪实短句，按港所在一带、季风、战况写（scripts/core/PortLife.gd；关 = 小笺只一行行首注，逐字回旧）—— w54-port
 	"tutorial_notes": true,    # w54 收尾 · 新手上手小笺：开局头一回进港页、进牙行、开海图、海上遇盗、进市舶司或被蒲家记上一笔后的港页、跑完一程靠港，页边各出一张旁注讲这一页怎么用（data/tutorial_notes.json，借讲解小笺那一层出；只给本机没有存档时新开的一局，定下记旗 tutorial_on / tutorial_off；看过记旗 tutorial_note_<id>；关 = 一张不出、旗标不写；总开关 combat_notes 关时也不出）—— w54-tutorial
 	"sea_event_variants": true, # w54 收尾 · 海上遇事变体：风涛按季节写风（冬北风、五六月南风带雨、七至九月飓母、三四月风向不定，风势重补一句）、无风带夏写烈日春写大雾、不明船影与海上相逢没谈成买卖各添两种起笔、迷航添一句阴天守针盘；只换字，扣数、行程与骰序一字不动（关 = 逐字回旧）—— w54-seaevents
+	"combat_3d_stage": false,   # B 线真 3D 物理海战舞台（开 = 共享 3D 海疆渲染敌我船/海岸/抛物线矢石，保留 2D 战斗逻辑与 HUD；F8 可实时热切）
 }
 
 static var _over: Dictionary = {}
@@ -62,3 +63,9 @@ static func set_on(key: String, v: bool) -> void:
 
 static func reset() -> void:
 	_over.clear()
+
+static func has_override(key: String) -> bool:
+	return _over.has(key)
+
+static func clear_override(key: String) -> void:
+	_over.erase(key)

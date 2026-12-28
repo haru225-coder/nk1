@@ -756,7 +756,7 @@ func finish(ending_name: String, text: String = "") -> bool:
 	ended_text = text
 	ended_head = ""
 	ended_at = "%s・%s" % [Calendar.get_date_string(), GameManager.get_port_name(last_port)]
-	set_flag("game_ended")
+	set_flag("game_ended"); record_chronicle_ending(ending_name)
 	return true
 
 
@@ -1563,7 +1563,7 @@ func _broker_credit_normalize(raw) -> Array:
 # ── 存档 ──────────────────────────────────────────────
 
 func to_dict() -> Dictionary:
-	return {
+	var out := {
 		"money": money,
 		"debt": debt,
 		"fame": fame,
@@ -1616,6 +1616,12 @@ func to_dict() -> Dictionary:
 		"loaded_with_beats": loaded_with_beats,
 		"districts": districts,
 	}
+	if town_ap_day >= 0 or town_ap_left != TOWN_AP_MAX or not town_daily_done.is_empty() or town_landmark != "":
+		out["town_ap_day"] = town_ap_day
+		out["town_ap_left"] = town_ap_left
+		out["town_daily_done"] = town_daily_done.duplicate()
+		out["town_landmark"] = town_landmark
+	return out
 
 
 func from_dict(d: Dictionary) -> void:
@@ -1687,6 +1693,13 @@ func from_dict(d: Dictionary) -> void:
 	beats_seen = d.get("beats_seen", [])
 	loaded_with_beats = bool(d.get("loaded_with_beats", false))
 	districts = _districts_normalize(d.get("districts", {}))
+	var raw_ap_day = d.get("town_ap_day", -1)
+	town_ap_day = int(raw_ap_day) if (typeof(raw_ap_day) == TYPE_INT or typeof(raw_ap_day) == TYPE_FLOAT) else -1
+	var raw_ap_left = d.get("town_ap_left", TOWN_AP_MAX)
+	town_ap_left = clampi(int(raw_ap_left) if (typeof(raw_ap_left) == TYPE_INT or typeof(raw_ap_left) == TYPE_FLOAT) else TOWN_AP_MAX, 0, TOWN_AP_MAX)
+	town_daily_done = _town_daily_done_normalize(d.get("town_daily_done", {}))
+	var raw_lm = d.get("town_landmark", "")
+	town_landmark = str(raw_lm) if typeof(raw_lm) == TYPE_STRING else ""
 
 
 ## 晋升跳年最远跳到这一年（德祐元年）为止。1275 年冬起是时间脊柱的终局段：士人线 1276 兴化守城、海商与乡土线
@@ -1817,3 +1830,94 @@ func _districts_normalize(raw) -> Dictionary:
 				clean[name] = int(v)
 		out[k] = clean
 	return out
+
+const _CHRONICLE := preload("res://scripts/core/Chronicle.gd")
+
+
+## 跨档纪事记入一次结局（真机默认写 user://nk1_chronicle.json；headless 与 -s 探针跳过以免污染玩家纪事，传 chronicle_path 可供单测验证）。
+func record_chronicle_ending(ending_name: String, chronicle_path: String = "") -> bool:
+	if ending_name.strip_edges() == "":
+		return false
+	if chronicle_path == "":
+		if DisplayServer.get_name() == "headless":
+			return false
+		var ml := Engine.get_main_loop()
+		if ml != null and ml.get_script() != null:
+			return false
+	var ch: Node = _CHRONICLE.new(chronicle_path if chronicle_path != "" else _CHRONICLE.DEFAULT_PATH)
+	var ok: bool = bool(ch.call("record_ending", ending_name, {
+		"player_name": player_name,
+		"identity": identity,
+		"ended_at": ended_at,
+		"year": Calendar.year,
+		"month": Calendar.month,
+		"peak_money": peak_money,
+		"fame": fame,
+		"chapter": chapter,
+	}))
+	ch.free()
+	return ok
+
+
+# ── 城镇坊市「3 筹/日」与每日防重（M3，置尾不挪动前文行号）──
+const TOWN_AP_MAX := 3
+var town_ap_day: int = -1
+var town_ap_left: int = TOWN_AP_MAX
+var town_daily_done: Dictionary = {}
+var town_landmark: String = ""
+
+
+func _town_daily_done_normalize(raw) -> Dictionary:
+	var out := {}
+	if typeof(raw) != TYPE_DICTIONARY:
+		return out
+	for k in raw.keys():
+		var key := str(k).strip_edges()
+		if key != "" and bool(raw[k]) == true:
+			out[key] = true
+	return out
+
+
+func town_sync_day() -> void:
+	var today: int = Calendar.absolute_day()
+	if town_ap_day >= 0 and town_ap_day != today:
+		town_ap_day = today
+		town_ap_left = TOWN_AP_MAX
+		town_daily_done = {}
+
+
+func town_on_day_passed() -> void:
+	if town_ap_day >= 0 or town_ap_left != TOWN_AP_MAX or not town_daily_done.is_empty():
+		town_ap_day = Calendar.absolute_day()
+		town_ap_left = TOWN_AP_MAX
+		town_daily_done = {}
+
+
+func town_get_ap() -> int:
+	town_sync_day()
+	return town_ap_left
+
+
+func town_can_spend_ap(cost: int = 1) -> bool:
+	return town_get_ap() >= cost
+
+
+func town_spend_ap(cost: int = 1) -> bool:
+	town_sync_day()
+	if town_ap_left < cost:
+		return false
+	town_ap_day = Calendar.absolute_day()
+	town_ap_left = maxi(0, town_ap_left - cost)
+	return true
+
+
+func town_is_done(key: String) -> bool:
+	town_sync_day()
+	return bool(town_daily_done.get(key, false))
+
+
+func town_mark_done(key: String) -> void:
+	town_sync_day()
+	town_ap_day = Calendar.absolute_day()
+	if key != "":
+		town_daily_done[key] = true

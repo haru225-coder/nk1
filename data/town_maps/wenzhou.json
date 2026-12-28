@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "port_id": "wenzhou",
+  "title": "温州・永嘉城",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_wenzhou.jpg",
+  "entry_landmark": "shuomen_dock",
+  "greybox_zones": [
+    {
+      "id": "wz_wall",
+      "label": "永嘉斗城",
+      "rect": [0.24, 0.36, 0.64, 0.44],
+      "kind": "wall"
+    },
+    {
+      "id": "suburb_w",
+      "label": "西郊柑园坡",
+      "rect": [0.06, 0.46, 0.16, 0.36],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "oujiang",
+      "label": "瓯江",
+      "points": [[0.06, 0.24], [0.44, 0.26], [0.78, 0.28], [0.94, 0.24]],
+      "width": 36
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "shuomen_dock",
+      "name": "朔门码头",
+      "icon_kind": "port",
+      "pos": [0.83, 0.27],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": ["wz_shuomen"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "jiangxin_isle",
+      "name": "江心屿双塔",
+      "icon_kind": "temple",
+      "pos": [0.36, 0.21],
+      "facility_ids": ["city_temple"],
+      "district_ids": ["wz_jiangxin"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "江心屿佛会",
+        "days": [1, 15],
+        "closed_stamp": "未逢佛期"
+      }
+    },
+    {
+      "id": "oujiang_ferry",
+      "name": "瓯江渡",
+      "icon_kind": "port",
+      "pos": [0.46, 0.34],
+      "facility_ids": [],
+      "district_ids": ["wz_ferry"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "wz_shibo",
+      "name": "市舶务",
+      "icon_kind": "office",
+      "pos": [0.66, 0.45],
+      "facility_ids": ["city_yamen"],
+      "district_ids": ["wz_shibo"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "wz_tafang",
+      "name": "江边塌房",
+      "icon_kind": "market",
+      "pos": [0.89, 0.44],
+      "facility_ids": ["city_guild"],
+      "district_ids": ["wz_tafang"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "huagai_hill",
+      "name": "华盖山亭",
+      "icon_kind": "suburb",
+      "pos": [0.79, 0.65],
+      "facility_ids": ["city_residence"],
+      "district_ids": ["wz_huagai"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "华盖山茶会",
+        "day_mod": [5, 0],
+        "closed_stamp": "待开茶会"
+      }
+    },
+    {
+      "id": "wz_lacquer_shop",
+      "name": "漆器铺",
+      "icon_kind": "market",
+      "pos": [0.49, 0.50],
+      "facility_ids": ["city_market"],
+      "district_ids": ["wz_shop"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "永嘉漆器市",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢市期"
+      }
+    },
+    {
+      "id": "wz_lacquer_yard",
+      "name": "漆坊",
+      "icon_kind": "lane",
+      "pos": [0.28, 0.59],
+      "facility_ids": [],
+      "district_ids": ["wz_lacquer"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "wz_teahouse",
+      "name": "永嘉茶坊・客栈",
+      "icon_kind": "lane",
+      "pos": [0.27, 0.42],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": ["wz_tea"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "yongjia_market",
+      "name": "永嘉市・小卖",
+      "icon_kind": "market",
+      "pos": [0.60, 0.77],
+      "facility_ids": [],
+      "district_ids": ["wz_market", "wz_mochi"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "yongjia_academy",
+      "name": "永嘉书院・州学",
+      "icon_kind": "office",
+      "pos": [0.39, 0.76],
+      "facility_ids": ["city_exam"],
+      "district_ids": ["wz_academy", "wz_bang"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "永嘉讲学日",
+        "months": [4, 9],
+        "closed_stamp": "非讲学季"
+      }
+    },
+    {
+      "id": "wz_citrus_grove",
+      "name": "城郊・柑园",
+      "icon_kind": "suburb",
+      "pos": [0.13, 0.76],
+      "facility_ids": [],
+      "district_ids": ["wz_citrus"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "温柑开摘市",
+        "any_of": [
+          { "months": [10, 11] },
+          { "day_mod": [7, 0] }
+        ],
+        "closed_stamp": "未逢摘期"
+      }
+    }
+  ],
+  "roads": [
+    { "from": "shuomen_dock", "to": "oujiang_ferry", "waypoints": [[0.65, 0.30]] },
+    { "from": "shuomen_dock", "to": "wz_shibo", "waypoints": [[0.75, 0.36]] },
+    { "from": "shuomen_dock", "to": "wz_tafang", "waypoints": [[0.87, 0.36]] },
+    { "from": "oujiang_ferry", "to": "jiangxin_isle", "waypoints": [[0.42, 0.27]] },
+    { "from": "oujiang_ferry", "to": "wz_shibo", "waypoints": [[0.56, 0.38]] },
+    { "from": "oujiang_ferry", "to": "wz_lacquer_shop", "waypoints": [[0.47, 0.42]] },
+    { "from": "wz_shibo", "to": "wz_tafang", "waypoints": [[0.78, 0.44]] },
+    { "from": "wz_tafang", "to": "huagai_hill", "waypoints": [[0.86, 0.55]] },
+    { "from": "wz_shibo", "to": "wz_lacquer_shop", "waypoints": [[0.58, 0.47]] },
+    { "from": "huagai_hill", "to": "yongjia_market", "waypoints": [[0.70, 0.72]] },
+    { "from": "wz_lacquer_shop", "to": "yongjia_market", "waypoints": [[0.55, 0.64]] },
+    { "from": "wz_lacquer_shop", "to": "wz_lacquer_yard", "waypoints": [[0.38, 0.55]] },
+    { "from": "wz_lacquer_shop", "to": "wz_teahouse", "waypoints": [[0.38, 0.45]] },
+    { "from": "wz_teahouse", "to": "wz_lacquer_yard", "waypoints": [[0.28, 0.51]] },
+    { "from": "wz_lacquer_yard", "to": "yongjia_academy", "waypoints": [[0.33, 0.69]] },
+    { "from": "yongjia_market", "to": "yongjia_academy", "waypoints": [[0.49, 0.77]] },
+    { "from": "yongjia_academy", "to": "wz_citrus_grove", "waypoints": [[0.25, 0.77]] }
+  ]
+}

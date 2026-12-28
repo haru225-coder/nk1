@@ -931,6 +931,11 @@ static func _event_net_overlay_active(main: Control) -> bool:
 		return true
 	if main._companion_preview != null and is_instance_valid(main._companion_preview):
 		return true
+	if main._companion_deck != null and is_instance_valid(main._companion_deck):
+		return true
+	var tm = main.get("_town_map_view")
+	if tm != null and is_instance_valid(tm) and (tm as CanvasItem).visible:
+		return true
 	if main._ledger_layer != null and is_instance_valid(main._ledger_layer) and main._ledger_layer.visible:
 		return true
 	if main._cg_dialogue:

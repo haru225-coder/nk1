@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "port_id": "xinghua",
+  "title": "兴化军・莆田",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_xinghua.jpg",
+  "entry_landmark": "hanjiang_ferry",
+  "greybox_zones": [
+    {
+      "id": "xinghua_wall",
+      "label": "兴化军城",
+      "rect": [0.24, 0.26, 0.50, 0.44],
+      "kind": "wall"
+    },
+    {
+      "id": "suburb_sw",
+      "label": "木兰溪・木兰陂",
+      "rect": [0.08, 0.62, 0.22, 0.24],
+      "kind": "suburb"
+    },
+    {
+      "id": "suburb_nw",
+      "label": "壶公山麓・荔枝林",
+      "rect": [0.10, 0.20, 0.14, 0.18],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "mulanxi",
+      "label": "木兰溪・兴化湾",
+      "points": [[0.06, 0.80], [0.36, 0.80], [0.70, 0.78], [0.94, 0.66]],
+      "width": 32
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "hanjiang_ferry",
+      "name": "涵江渡",
+      "icon_kind": "port",
+      "pos": [0.81, 0.75],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": ["xh_hanjiang"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "meizhou_ferry",
+      "name": "湄洲渡",
+      "icon_kind": "port",
+      "pos": [0.87, 0.49],
+      "facility_ids": [],
+      "district_ids": ["xh_meizhou"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "湄洲天后祭",
+        "months": [3, 9],
+        "closed_stamp": "非祭期"
+      }
+    },
+    {
+      "id": "xinghua_yamen",
+      "name": "军衙仪门",
+      "icon_kind": "office",
+      "pos": [0.54, 0.36],
+      "facility_ids": ["city_yamen"],
+      "district_ids": ["xh_yamen"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "xinghua_exam",
+      "name": "兴化贡院・军学",
+      "icon_kind": "office",
+      "pos": [0.39, 0.31],
+      "facility_ids": ["city_exam"],
+      "district_ids": ["xh_academy", "xh_bang"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "yuhu_lane",
+      "name": "玉湖坊・旧宅",
+      "icon_kind": "lane",
+      "pos": [0.30, 0.47],
+      "facility_ids": ["city_residence"],
+      "district_ids": ["xh_yuhu"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "xinghua_market",
+      "name": "城南坊市・牙行",
+      "icon_kind": "market",
+      "pos": [0.49, 0.65],
+      "facility_ids": ["city_market"],
+      "district_ids": ["xh_market", "xh_paper"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "xinghua_wine",
+      "name": "官酒库・客栈",
+      "icon_kind": "lane",
+      "pos": [0.51, 0.50],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": ["xh_wine"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "east_gate_guild",
+      "name": "东门瓮城・商行",
+      "icon_kind": "market",
+      "pos": [0.73, 0.50],
+      "facility_ids": ["city_guild"],
+      "district_ids": ["xh_gate", "xh_smith"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "chenghuang_temple",
+      "name": "城隍庙",
+      "icon_kind": "temple",
+      "pos": [0.67, 0.30],
+      "facility_ids": [],
+      "district_ids": ["xh_chenghuang"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "城隍庙会",
+        "days": [1, 15],
+        "closed_stamp": "未逢会期"
+      }
+    },
+    {
+      "id": "guanghua_temple",
+      "name": "南山广化寺",
+      "icon_kind": "temple",
+      "pos": [0.26, 0.62],
+      "facility_ids": ["city_temple"],
+      "district_ids": ["xh_guanghua"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "广化法会",
+        "day_mod": [5, 0],
+        "closed_stamp": "未逢法期"
+      }
+    },
+    {
+      "id": "mulan_dam",
+      "name": "木兰陂",
+      "icon_kind": "suburb",
+      "pos": [0.16, 0.79],
+      "facility_ids": [],
+      "district_ids": ["xh_mulan"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "木兰陂水祀",
+        "months": [4, 10],
+        "closed_stamp": "非祭季"
+      }
+    },
+    {
+      "id": "lychee_grove",
+      "name": "城郊・荔枝林",
+      "icon_kind": "suburb",
+      "pos": [0.12, 0.36],
+      "facility_ids": [],
+      "district_ids": ["xh_lychee"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "荔枝红熟市",
+        "any_of": [
+          { "months": [6, 7] },
+          { "day_mod": [5, 3] }
+        ],
+        "closed_stamp": "未逢熟期"
+      }
+    }
+  ],
+  "roads": [
+    { "from": "hanjiang_ferry", "to": "meizhou_ferry", "waypoints": [[0.85, 0.62]] },
+    { "from": "hanjiang_ferry", "to": "east_gate_guild", "waypoints": [[0.79, 0.62]] },
+    { "from": "meizhou_ferry", "to": "east_gate_guild", "waypoints": [[0.79, 0.49]] },
+    { "from": "hanjiang_ferry", "to": "xinghua_market", "waypoints": [[0.70, 0.77], [0.58, 0.72]] },
+    { "from": "east_gate_guild", "to": "chenghuang_temple", "waypoints": [[0.70, 0.39]] },
+    { "from": "east_gate_guild", "to": "xinghua_yamen", "waypoints": [[0.62, 0.42]] },
+    { "from": "east_gate_guild", "to": "xinghua_wine", "waypoints": [[0.61, 0.49]] },
+    { "from": "chenghuang_temple", "to": "xinghua_yamen", "waypoints": [] },
+    { "from": "xinghua_yamen", "to": "xinghua_exam", "waypoints": [[0.46, 0.32]] },
+    { "from": "xinghua_yamen", "to": "xinghua_wine", "waypoints": [] },
+    { "from": "xinghua_exam", "to": "yuhu_lane", "waypoints": [[0.33, 0.39]] },
+    { "from": "xinghua_exam", "to": "lychee_grove", "waypoints": [[0.23, 0.33]] },
+    { "from": "yuhu_lane", "to": "xinghua_wine", "waypoints": [[0.40, 0.49]] },
+    { "from": "xinghua_wine", "to": "xinghua_market", "waypoints": [] },
+    { "from": "xinghua_market", "to": "guanghua_temple", "waypoints": [[0.37, 0.65]] },
+    { "from": "guanghua_temple", "to": "mulan_dam", "waypoints": [[0.20, 0.72]] }
+  ]
+}

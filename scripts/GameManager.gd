@@ -186,6 +186,7 @@ func advance_days(n: int) -> void:
 		var broke := GameState.tick_contract()
 		if broke != "":
 			monthly_notice.emit(broke)
+		GameState.town_on_day_passed()
 
 
 # ── 资源 ──────────────────────────────────────────────

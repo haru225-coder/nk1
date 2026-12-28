@@ -856,6 +856,21 @@ CHECK = [
      "judge": "（lane treas1）data/treasures.json 骨架：22 件；id / name 唯一且不撞货名；七类；甲 3 / 乙 9 / 丙 8 / 丁 2；价 120–2600；shop 港在 ports、discovery 在 discoveries、event 只作形态；每件有 shop / discovery 途径；恰 7 售港、5 发现钩；effect fame / duty / appraise_only 域与职事在册；待鉴 6 件；era_note 全 GB2312、无明清物名、逐条不同且无 8 字窗重复",
      "green": "零节自检好样本须绿 + 17 格变异逐格红且点名 + 末行 `结果：全部通过`",
      "red": "`✗ …` 行点名（字段缺 / 重号 / 域越界 / 港或发现不存在 / 无来源 / 效果越域 / 非 GB2312 / 重句 / 后世物名 / 撞货名 / 待鉴数错）+ 末行 `结果：N 项问题`，退 1"},
+    {"id": "check_audio_map", "tier": "lane", "when": "动 data/audio_music_map.json、data/ports.json、assets/audio/music/ 或 tools/check_audio_map.py",
+     "kind": "py", "file": "tools/check_audio_map.py",
+     "judge": "（Wave 0）音频音乐映射校验：tracks / ports / combat_layers / storm_layers / ambient_zones 顶层键齐备；14 港与 data/ports.json 一一对齐；所有播放路径与音轨文件在盘",
+     "green": "`PASS: schema_version=…` 退出 0",
+     "red": "`FAIL: …` 逐条列出缺失键、端口不对齐或文件缺失，退出 1"},
+    {"id": "check_copy_hygiene", "tier": "lane", "when": "动 data/*.json 玩家可见文案或 tools/check_copy_hygiene.py",
+     "kind": "py", "file": "tools/check_copy_hygiene.py", "usage": "[--strict]",
+     "judge": "（Wave 2B）文案洁净度扫描：全库 data/*.json 字符串值的 AI 腔 / 时代错置禁用词（寺庙香烟白名单豁免）与同文件重复长整句（>=12 字）；默认恒退 0，加 `--strict` 有命中退 1",
+     "green": "`基线命中合计：0 处`（加 `--strict` 退出 0）",
+     "red": "`--strict` 下输出禁用词或重复整句明细并退出 1"},
+    {"id": "check_hotspot_bounds", "tier": "lane", "when": "动 data/districts.json 街区热区坐标/ID 或 tools/check_hotspot_bounds.py",
+     "kind": "py", "file": "tools/check_hotspot_bounds.py",
+     "judge": "（Wave 1）街区热区边界与间距校验：0.06 <= x < 0.6827、0.12 <= y <= 0.88（避开右侧短讯层与边缘）；同街区两两欧氏距离 >= 0.06；热区 ID 非空且全库唯一",
+     "green": "`PASS` 退出 0",
+     "red": "`FAIL：发现 N 项问题` 列出越界、过近或重复 ID，退出 1"},
 
 ]
 

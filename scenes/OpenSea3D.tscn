@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/sea3d/OpenSea3D.gd" id="1_opensea3d"]
+
+[node name="OpenSea3D" type="Node3D"]
+script = ExtResource("1_opensea3d")

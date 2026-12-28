@@ -28,6 +28,25 @@ static func setup_tavern(main: Control, port_id: String) -> void:
 	# 「打听」费一日（advance_days：耗水粮、推逐日结算）：花时间的动作和花钱的一样不做整卡可点，免得点卡误过一天（第 2 轮工程 m5）
 	main._slip_chip(main._slip_row(intel), "打听", main._on_gather_intel.bind(port_id))
 
+	var toast: VBoxContainer = main._slip_body()
+	main._slip_title(toast, "置酒打听", "20 钱・耗 1 筹・每日一次")
+	var has_rumor: bool = not main._collect_spreads(port_id, 1).is_empty()
+	var toast_btn: Button = main._slip_chip(main._slip_row(toast), "置酒打听", main._on_tavern_toast_intel.bind(port_id))
+	if not has_rumor:
+		toast_btn.disabled = true
+		toast_btn.tooltip_text = "今日港中无新风闻，不必破费。"
+	elif GameState.town_is_done("tavern_intel:" + port_id):
+		toast_btn.disabled = true
+		toast_btn.tooltip_text = "今日此港风闻已探，明日再来。"
+	elif not GameState.town_can_spend_ap(1):
+		toast_btn.disabled = true
+		toast_btn.tooltip_text = "日暮筹尽，明日再探风闻。"
+	elif GameState.money < 20:
+		toast_btn.disabled = true
+		toast_btn.tooltip_text = "囊中不足 20 钱。"
+	else:
+		toast_btn.tooltip_text = "温一壶老酒探听远港价差（费 20 钱・耗 1 筹，本港每日一次）。"
+
 	main._setup_hiring(port_id)
 	main._setup_treasure_rumors(port_id)
 	main._end_benches()

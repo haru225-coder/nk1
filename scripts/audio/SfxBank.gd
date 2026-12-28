@@ -80,7 +80,8 @@ const _BED_NODE := &"NK1AmbienceBed"
 const _MUSIC_NODE := &"NK1MusicBed"  # 背景音乐（MusicBed.gd，音量开关独立）
 ## 翻开这几样册页时一声纸响
 const PAGE_SCRIPTS := ["res://scripts/ui/LedgerPage.gd", "res://scripts/ui/SaveSheet.gd",
-	"res://scripts/ui/CharacterCodex.gd", "res://scripts/ui/ChapterSheet.gd", "res://scripts/ui/TavernNewsWall.gd"]
+	"res://scripts/ui/CharacterCodex.gd", "res://scripts/ui/ChapterSheet.gd", "res://scripts/ui/TavernNewsWall.gd",
+	"res://scripts/ui/CompanionDeckPage.gd"]
 const CANCEL_WORDS := ["返回", "取消", "关上", "收起", "作罢", "不去了", "不理会", "离开", "回港", "算了"]
 
 

@@ -4,6 +4,10 @@ extends Control
 
 ## 内部：船标一日走完 / 作废的唤醒（lane gd17），只由 _wake_marker 与 _cancel_marker 发
 signal _marker_woken
+## 内部：S3 遭遇前置预告结束 / 跳过 / 作废的唤醒
+signal _precursor_woken
+## 内部：S4 进出港过渡完成的唤醒
+signal _port_transition_woken
 
 const _CombatFx := preload("res://scripts/combat/CombatFx.gd")
 const _Letterbox := preload("res://scripts/ui/CombatLetterbox.gd")
@@ -15,6 +19,10 @@ const _Notes := preload("res://scripts/ui/CombatNotes.gd")
 ## lane w54-audio：音效挂点表（启程 / 风涛 / 浅滩 / 靠港钟 / 海上沉没各一行挂点；开关 sfx_cues）
 const _SFX := preload("res://scripts/audio/SfxCues.gd")
 const _SeaState := preload("res://scripts/combat/SeaState.gd")
+const _CompassWidget := preload("res://scripts/ui/CompassWidget.gd")
+const _ChartSoundscape := preload("res://scripts/chart/ChartSoundscape.gd")
+const _EncounterPrecursor := preload("res://scripts/chart/EncounterPrecursor.gd")
+const _PortTransition := preload("res://scripts/chart/ChartPortTransition.gd")
 
 var origin_port: String = ""
 var selected_port: String = ""
@@ -73,6 +81,15 @@ const DAY_SECONDS_FAST := 0.05
 var _sail_serial: int = 0
 ## 船标挂起点序号：作废（下一段顶掉 / 离树）后 +1，醒来对不上就是被作废
 var _marker_seq: int = 0
+var _soundscape: Node = null
+var _precursor_active: bool = false
+var _precursor_seq: int = 0
+var _precursor_skipped: bool = false
+var _force_precursor: bool = false
+var _map_stage: Control = null
+var _port_veil: ColorRect = null
+var _port_transition: Node = null
+var _returning_to_port: bool = false
 ## 二十四向（自正北顺时针，每向 15 度）：宋元罗盘的方位字，海图罗盘与「某针」文案用它
 const COMPASS_24 := ["子", "癸", "丑", "艮", "寅", "甲", "卯", "乙", "辰", "巽", "巳", "丙", "午", "丁", "未", "坤", "申", "庚", "酉", "辛", "戌", "乾", "亥", "壬"]
 const MAP_INK := Color(0.165, 0.141, 0.114)
@@ -107,12 +124,14 @@ func _ready() -> void:
 	# 海图数据接入：岸线、绕岸折线、标注、已至港。船标先停在起点港。
 	map.setup(GameManager.unlocked_ports(), GameManager.coastline_data, GameManager.sealanes_data, GameManager.chart_labels_data, GameState.visited_ports)
 	map.show_ship_at_port(origin_port)
+	_sync_order_atmosphere(true)
 	_refresh_hand()
 	_refresh_status()
 	_log_departure()
 	# 首帧取景要等视口有尺寸
 	await get_tree().process_frame
 	_frame_home(0.0)
+	_sync_order_atmosphere(true)
 	# 进海图首帧淡入（美术线评审 M5 ③）：一层绢色盖住整屏，半秒褪去，不挡鼠标
 	var veil := ColorRect.new()
 	veil.color = MAP_PAPER
@@ -159,6 +178,13 @@ func _build_ui() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	# ── 海图：SubViewport 里的 MapView 铺满全屏，摄像机只影响它；容器挂后期纸纹 ──
+	# S4：外包一层 _map_stage 作为进出港 0.4s 视觉缩放壳层，绝不改写 ChartProjection 与 MapView.camera
+	_map_stage = Control.new()
+	_map_stage.name = "MapStage"
+	_map_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_map_stage.clip_contents = true
+	_map_stage.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(_map_stage)
 	map_container = SubViewportContainer.new()
 	# 验收 code:CR-3：原为 FULL_RECT + stretch=true，子视口恒按逻辑 1280x720 渲染再被根视口放大，Retina / 全屏发糊。
 	# 改为不拉伸，容器尺寸、缩放与子视口分辨率由 _fit_map_viewport 按物理像素设（默认锚点即左上）
@@ -166,7 +192,19 @@ func _build_ui() -> void:
 	var post := ShaderMaterial.new()
 	post.shader = load("res://assets/map/ChartPost.gdshader")
 	map_container.material = post
-	add_child(map_container)
+	_map_stage.add_child(map_container)
+	_port_veil = ColorRect.new()
+	_port_veil.name = "PortTransitionVeil"
+	_port_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_port_veil.color = Color(MAP_PAPER.r, MAP_PAPER.g, MAP_PAPER.b, 0.0)
+	_port_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_port_veil.visible = false
+	_map_stage.add_child(_port_veil)
+	_port_transition = _PortTransition.new()
+	_port_transition.name = "ChartPortTransition"
+	_port_transition.call("attach", _map_stage, _port_veil, _on_port_transition_reset)
+	_port_transition.connect("transition_finished", func(_k: String) -> void: _port_transition_woken.emit())
+	add_child(_port_transition)
 	var vp := SubViewport.new()
 	vp.disable_3d = true
 	vp.transparent_bg = false
@@ -245,16 +283,22 @@ func _build_ui() -> void:
 	_map_clear = center
 	# 占位一变（首帧布局、H 收牌、拉窗口）就把露出的图带高度告诉图
 	center.resized.connect(_push_view_inset)
-	compass = Control.new()
-	compass.custom_minimum_size = Vector2(150, 172)
-	compass.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	compass.offset_left = -150 - 6
-	compass.offset_right = -6
-	compass.offset_top = 8
-	compass.offset_bottom = 8 + 172
-	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	compass.draw.connect(_draw_compass)
-	center.add_child(compass)
+	var cw := _CompassWidget.new()
+	cw.custom_minimum_size = _CompassWidget.WIDGET_SIZE
+	cw.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	cw.offset_left = -_CompassWidget.WIDGET_SIZE.x - 6.0
+	cw.offset_right = -6.0
+	cw.offset_top = 8.0
+	cw.offset_bottom = 8.0 + _CompassWidget.WIDGET_SIZE.y
+	cw.set_fonts(UiTheme.font(), map.font_title if (map != null and map.font_title != null) else UiTheme.font())
+	cw.set_order_tooltips({
+		Voyage.CourseOrder.COAST: Voyage.order_blurb(Voyage.CourseOrder.COAST),
+		Voyage.CourseOrder.RUMB: Voyage.order_blurb(Voyage.CourseOrder.RUMB),
+		Voyage.CourseOrder.OFFSHORE: Voyage.order_blurb(Voyage.CourseOrder.OFFSHORE),
+	})
+	cw.course_order_selected.connect(_on_order_pressed)
+	center.add_child(cw)
+	compass = cw
 	# 题记框：仿《禹迹图》图首方框，竖写图名与「每方折地百里」
 	var cartouche := Control.new()
 	cartouche.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
@@ -293,11 +337,8 @@ func _build_ui() -> void:
 	_deck_hint.visible = false
 	center.add_child(_deck_hint)
 
-	# 航法三策一栏（云端 bed9），放在航向牌上方
-	order_row = _build_order_row()
-	# 验收 interact:F4：横贯全宽的空白处不吃鼠标，牌区两侧露出的图也能拖、能滚轮缩放（按钮自己仍是 STOP，照样可点）
-	order_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(order_row)
+	# 航法三策拨签已集成于宋式水罗盘下缘，避免重复栏位与双罗盘
+	order_row = cw.get_order_row()
 
 	heading_row = HBoxContainer.new()
 	heading_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -361,6 +402,9 @@ func _build_ui() -> void:
 	# ── 事件浮层 ──
 	_build_event_panel()
 	_mount_condition()
+	_soundscape = _ChartSoundscape.new()
+	_soundscape.name = "ChartSoundscape"
+	add_child(_soundscape)
 
 
 func _toggle_mode() -> void:
@@ -434,7 +478,16 @@ func _fit_map_viewport() -> void:
 func _sync_map() -> void:
 	if map == null:
 		return
-	map.set_wind(Calendar.get_wind_bearing())
+	var ms := "calm"
+	match Calendar.get_monsoon():
+		Calendar.Monsoon.NORTHEAST:
+			ms = "ne"
+		Calendar.Monsoon.SOUTHWEST:
+			ms = "sw"
+	if map.has_method("set_monsoon_state"):
+		map.set_monsoon_state(ms, Calendar.get_wind_bearing(), Calendar.get_monsoon_strength())
+	else:
+		map.set_wind(Calendar.get_wind_bearing())
 	map.set_calendar(Calendar.month, Calendar.year)
 	var offered: Array = [origin_port]
 	for pid in _hand:
@@ -457,8 +510,29 @@ func _sync_map() -> void:
 				map.clear_route_preview()
 			else:
 				map.set_route_preview(_map_preview_lines(plan))
-	if compass:
-		compass.queue_redraw()
+	_sync_compass()
+
+
+func _monsoon_state_key() -> String:
+	match Calendar.get_monsoon():
+		Calendar.Monsoon.NORTHEAST:
+			return "ne"
+		Calendar.Monsoon.SOUTHWEST:
+			return "sw"
+	return "calm"
+
+
+func _sync_compass() -> void:
+	if compass == null or not compass.has_method("set_monsoon"):
+		return
+	compass.call("set_monsoon", _monsoon_state_key(), Calendar.get_wind_bearing(), Calendar.get_monsoon_strength())
+	compass.call("set_sailing", sailing)
+	compass.call("set_course_order", course_order)
+	compass.call("set_orders_disabled", sailing)
+	if selected_port != "":
+		compass.call("set_course", _compass_bearing(), true)
+	else:
+		compass.call("set_course", 0.0, false)
 
 
 func _map_preview_lines(plan: Dictionary) -> Array:
@@ -656,7 +730,7 @@ func _run_gate() -> bool:
 	if Voyage.blockade_patrol_met():
 		var ev := Voyage.blockade_event(pid)
 		_log("第 %d 日・%s" % [days_elapsed, ev.get("title", "")])
-		_show_event(ev)
+		_present_encounter(ev)
 		return true
 	_log(_ink(UiTheme.MOSS, "港外的哨船正巧换班，趁潮进了港。"))
 	_run_sell()
@@ -752,69 +826,6 @@ func _run_seize(how: String) -> void:
 		t += "船进不了%s，只得折回%s。" % [GameManager.get_port_name(pid), GameManager.get_port_name(back)]
 	_log(_ink(UiTheme.CINNABAR, t))
 	_refresh_status()
-
-
-## 二十四向罗盘（宋元针盘）：内环四维（朱砂）、中环十二支（墨）、外环八干（淡墨），最外 48 刻度（每 7.5 度，缝针短刻）。
-## 朱针指当前航向并写「某针」或「某某针」（缝针 = 两向之间），青箭示季风。中心一圈淡青取「指南浮针」之意。
-func _draw_compass() -> void:
-	var c := compass
-	var font := UiTheme.font()
-	var center := c.size * 0.5
-	var r := minf(c.size.x, c.size.y) * 0.5 - 3.0
-	c.draw_circle(center, r + 2.0, Color(MAP_INK, 0.35))
-	c.draw_circle(center, r, Color(MAP_PAPER, 0.93))
-	c.draw_arc(center, r, 0, TAU, 96, Color(MAP_INK, 0.85), 1.6, true)
-	c.draw_arc(center, r * 0.74, 0, TAU, 96, Color(MAP_INK, 0.35), 1.0, true)
-	c.draw_arc(center, r * 0.55, 0, TAU, 96, Color(MAP_INK, 0.30), 1.0, true)
-	# 浮针水面
-	c.draw_circle(center, r * 0.36, Color(MAP_AZURITE, 0.16))
-	c.draw_arc(center, r * 0.36, 0, TAU, 64, Color(MAP_AZURITE, 0.45), 1.0, true)
-	# 48 刻度
-	for i in range(48):
-		var ang := deg_to_rad(i * 7.5) - PI * 0.5
-		var dir := Vector2(cos(ang), sin(ang))
-		var single := i % 2 == 0
-		var major := i % 12 == 0
-		var len := 7.0 if major else (5.0 if single else 2.5)
-		c.draw_line(center + dir * r, center + dir * (r - len), Color(MAP_INK, 0.85 if single else 0.45), 1.0, true)
-	# 三环文字：干（外）、支（中）、维（内）
-	for i in range(24):
-		var ang := deg_to_rad(i * 15.0) - PI * 0.5
-		var dir := Vector2(cos(ang), sin(ang))
-		var ch: String = str(COMPASS_24[i])
-		var is_branch := i % 2 == 0          # 子丑寅卯…（偶数位）
-		var is_corner := ch in ["乾", "坤", "艮", "巽"]
-		var ring := 0.645 if is_branch else 0.85
-		var col := MAP_INK if is_branch else Color(MAP_INK, 0.62)
-		var fs := 11 if is_branch else 10
-		if is_corner:
-			ring = 0.46
-			col = MAP_CINNABAR
-			fs = 11
-		var w := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var tp := center + dir * (r * ring)
-		c.draw_string(font, tp + Vector2(-w * 0.5, fs * 0.36), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
-	var wb := Calendar.get_wind_bearing()
-	if wb >= 0.0:
-		var d := Vector2(sin(deg_to_rad(wb)), -cos(deg_to_rad(wb)))
-		var a := center - d * r * 0.30
-		var b := center + d * r * 0.30
-		var perp := Vector2(-d.y, d.x)
-		c.draw_line(a, b, Color(MAP_AZURITE, 0.8), 2.0, true)
-		c.draw_line(b, b - d * 6.0 + perp * 3.5, Color(MAP_AZURITE, 0.8), 2.0, true)
-		c.draw_line(b, b - d * 6.0 - perp * 3.5, Color(MAP_AZURITE, 0.8), 2.0, true)
-	if selected_port != "":
-		var bearing := _compass_bearing()
-		var d2 := Vector2(sin(deg_to_rad(bearing)), -cos(deg_to_rad(bearing)))
-		var perp2 := Vector2(-d2.y, d2.x)
-		var tip := center + d2 * r * 0.70
-		var tail := center - d2 * r * 0.18
-		c.draw_colored_polygon(PackedVector2Array([tip, center + perp2 * 3.0, tail, center - perp2 * 3.0]), MAP_CINNABAR)
-		var needle := needle_name(bearing)
-		var w2 := font.get_string_size(needle, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		c.draw_string_outline(font, center + Vector2(-w2 * 0.5, r + 16), needle, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(MAP_PAPER, 0.9))
-		c.draw_string(font, center + Vector2(-w2 * 0.5, r + 16), needle, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MAP_CINNABAR)
-	c.draw_circle(center, 2.5, MAP_INK)
 
 
 ## 罗盘朱针与盘下针名指的方位：航行中是当日所在那一段的罗经（course_bearing，逐日跟段）；未发舶时与去向牌同取起讫两港
@@ -1133,47 +1144,27 @@ func _set_margins(m: MarginContainer, v: int) -> void:
 	m.add_theme_constant_override("margin_bottom", v)
 
 
-func _build_order_row() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	var specs: Array = [
-		[Voyage.CourseOrder.RUMB, "针路"],
-		[Voyage.CourseOrder.OFFSHORE, "外洋"],
-		[Voyage.CourseOrder.COAST, "傍岸"],
-	]
-	for spec in specs:
-		var b := Button.new()
-		b.toggle_mode = true
-		b.text = str(spec[1])
-		b.custom_minimum_size = Vector2(120, 36)
-		b.focus_mode = Control.FOCUS_NONE  # 验收 code:CR-5：航法按钮不拿焦点
-		b.tooltip_text = Voyage.order_blurb(int(spec[0]))
-		b.pressed.connect(_on_order_pressed.bind(int(spec[0])))
-		row.add_child(b)
-		UiTheme.style_button(b)
-	return row
-
-
 func _on_order_pressed(order: int) -> void:
 	if sailing:
 		_sync_order_buttons()
 		return
 	course_order = order
 	_sync_order_buttons()
+	_sync_order_atmosphere(false)
 	_refresh_hand()
 
 
+func _sync_order_atmosphere(immediate: bool = false) -> void:
+	if map != null and map.has_method("set_course_order_atmosphere"):
+		map.call("set_course_order_atmosphere", course_order, immediate)
+	if _soundscape != null and _soundscape.has_method("set_course_order"):
+		_soundscape.call("set_course_order", course_order)
+
+
 func _sync_order_buttons() -> void:
-	if order_row == null:
-		return
-	var orders: Array = [Voyage.CourseOrder.RUMB, Voyage.CourseOrder.OFFSHORE, Voyage.CourseOrder.COAST]
-	var i := 0
-	for c in order_row.get_children():
-		if c is Button and i < orders.size():
-			c.button_pressed = course_order == int(orders[i])
-			c.disabled = sailing
-			i += 1
+	if compass != null and compass.has_method("set_course_order"):
+		compass.call("set_course_order", course_order)
+		compass.call("set_orders_disabled", sailing)
 
 
 # ══════════════════════════════════════════════════════
@@ -1183,6 +1174,16 @@ func _sync_order_buttons() -> void:
 func _refresh_status() -> void:
 	# 船况每变一回（起锚、每日行程、遇事）顺手记下海上「所在位置」，月初推日时 Economy 按它排战况
 	Economy.sea_here = _sea_here()
+	if map != null and map.has_method("set_monsoon_state"):
+		var ms_now := "calm"
+		match Calendar.get_monsoon():
+			Calendar.Monsoon.NORTHEAST:
+				ms_now = "ne"
+			Calendar.Monsoon.SOUTHWEST:
+				ms_now = "sw"
+		map.set_monsoon_state(ms_now, Calendar.get_wind_bearing(), Calendar.get_monsoon_strength())
+		map.set_calendar(Calendar.month, Calendar.year)
+	_sync_compass()
 	var supply_d := Fleet.supply_days()
 	var supply_color := UiTheme.MOSS
 	if supply_d <= 3:
@@ -1756,7 +1757,7 @@ func _debug_force_pirate() -> void:
 		_lock_hand()
 		_log(_ink(UiTheme.HONEY, "点验　中途遭遇。"))
 		_refresh_status()
-	_show_event(Voyage.pirate_sighting())
+	_present_encounter(Voyage.pirate_sighting())
 
 
 # ══════════════════════════════════════════════════════
@@ -1803,7 +1804,49 @@ func _on_sail_pressed() -> void:
 	else:
 		_log(_ink(UiTheme.GOLD, "启程往 %s，航程 %d 里。" % [GameManager.get_port_name(selected_port), int(total_li)]))
 	_SFX.play(self, &"chart_depart")  # lane w54-audio：帆吃满风、船头破浪
+	_play_depart_transition()
 	_sail_next_day()
+
+
+## S4 进出港 0.4s 过渡控制与热区刷新
+func set_force_port_transition(on: bool) -> void:
+	if _port_transition != null and _port_transition.has_method("set_force_enabled"):
+		_port_transition.call("set_force_enabled", on)
+
+
+func get_port_transition_state() -> Dictionary:
+	if _port_transition == null or not _port_transition.has_method("get_state"):
+		return {}
+	return _port_transition.call("get_state")
+
+
+func _on_port_transition_reset() -> void:
+	_push_view_inset()
+	if map != null and map.has_method("_redraw_all"):
+		map.call("_redraw_all")
+
+
+func _play_depart_transition() -> void:
+	if _soundscape != null and _soundscape.has_method("play_port_transition_cue"):
+		_soundscape.call("play_port_transition_cue", "depart")
+	if _port_transition == null or map == null:
+		return
+	var anchor: Vector2 = map.call("port_screen_pos", origin_port) if map.has_method("port_screen_pos") else size * 0.5
+	_port_transition.call("play_depart", anchor)
+
+
+func _play_arrive_transition_and_enter() -> void:
+	if _returning_to_port:
+		return
+	if _port_transition == null or not voyage_started or bool(_port_transition.call("should_instant")):
+		_return_to_port()
+		return
+	_returning_to_port = true
+	var anchor: Vector2 = map.call("port_screen_pos", selected_port) if (map != null and map.has_method("port_screen_pos")) else size * 0.5
+	_port_transition.call("play_arrive", anchor, true)
+	await _port_transition_woken
+	if is_inside_tree():
+		_return_to_port()
 
 
 ## 发舶取景：框住起讫两港（缩到最小也装不下就保起点），镜头从此跟船（lane w53-1，见 MapView.set_follow）
@@ -1856,7 +1899,7 @@ func _sail_next_day() -> void:
 		if Fleet.total_durability() <= 0.0:
 			_sink(str(event.get("text", "")))
 			return
-		_show_event(event)
+		await _present_encounter(event)
 		return
 
 	if remaining_li <= 0.0:
@@ -1903,7 +1946,108 @@ func _cancel_marker() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_EXIT_TREE:
 		_cancel_marker()
+		_cancel_precursor()
+		if _port_transition != null and _port_transition.has_method("reset_transform"):
+			_port_transition.call("reset_transform")
+		if _soundscape != null and _soundscape.has_method("cleanup"):
+			_soundscape.call("cleanup")
 		Economy.sea_here = ""
+
+
+## S3 遭遇前置演出（0.9s）：点击或空格可立即跳过；headless 及 -s 探针模式默认 0 秒直通既有弹窗
+func set_force_encounter_precursor(on: bool) -> void:
+	_force_precursor = on
+
+
+func is_encounter_precursor_active() -> bool:
+	return _precursor_active
+
+
+func was_last_precursor_skipped() -> bool:
+	return _precursor_skipped
+
+
+func _should_skip_encounter_precursor() -> bool:
+	if _force_precursor:
+		return false
+	if DisplayServer.get_name() == "headless":
+		return true
+	var ml := Engine.get_main_loop()
+	return ml != null and ml.get_script() != null
+
+
+func _present_encounter(event: Dictionary) -> void:
+	var kind := int(event.get("kind", Voyage.EventKind.NONE))
+	var pkey := _EncounterPrecursor.classify_event_kind(kind)
+	if pkey != "" and not _should_skip_encounter_precursor() and map != null and map.encounter_precursor != null:
+		if not await _play_encounter_precursor(pkey):
+			return
+	_show_event(event)
+
+
+func _play_encounter_precursor(pkey: String) -> bool:
+	_cancel_precursor()
+	_precursor_seq += 1
+	var seq := _precursor_seq
+	var serial := _sail_serial
+	_precursor_active = true
+	_precursor_skipped = false
+	var anc: Dictionary = map.call("compute_encounter_anchor")
+	if _soundscape != null and _soundscape.has_method("play_precursor_cue"):
+		_soundscape.call("play_precursor_cue", pkey)
+	var ep: Node2D = map.encounter_precursor
+	ep.connect("finished", _on_precursor_finished.bind(seq), CONNECT_ONE_SHOT)
+	ep.call("start", pkey, anc["pos"], anc["heading"], anc["zoom"])
+	await _precursor_woken
+	_precursor_active = false
+	return seq == _precursor_seq and serial == _sail_serial and is_inside_tree()
+
+
+func _on_precursor_finished(_skipped: bool, seq: int) -> void:
+	if seq == _precursor_seq:
+		_precursor_active = false
+		_precursor_woken.emit()
+
+
+func _skip_encounter_precursor() -> void:
+	if not _precursor_active:
+		return
+	_precursor_skipped = true
+	_precursor_active = false
+	if map != null and map.encounter_precursor != null:
+		map.encounter_precursor.call("skip")
+	else:
+		_precursor_woken.emit()
+
+
+func _cancel_precursor() -> void:
+	_precursor_seq += 1
+	_precursor_active = false
+	if map != null and map.encounter_precursor != null:
+		map.encounter_precursor.call("cancel")
+	_precursor_woken.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if not _precursor_active:
+		return
+	var skip_now := false
+	if event is InputEventKey:
+		var k := event as InputEventKey
+		if k.pressed and not k.echo and k.keycode == KEY_SPACE:
+			skip_now = true
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
+			skip_now = true
+	elif event is InputEventScreenTouch:
+		if (event as InputEventScreenTouch).pressed:
+			skip_now = true
+	if skip_now:
+		_skip_encounter_precursor()
+		var vp := get_viewport()
+		if vp != null:
+			vp.set_input_as_handled()
 
 
 func _show_event(event: Dictionary) -> void:
@@ -2128,7 +2272,7 @@ func _on_fight_pirates() -> void:
 
 ## 实例化 WorldMap 叠加到 SeaChart 上（add_child 保留航行状态，战斗结束 queue_free 即回）
 func _enter_battle() -> void:
-	back_button.disabled = true
+	back_button.disabled = true; _stage3d_before_battle()
 	var wm := preload("res://scenes/WorldMap.tscn").instantiate()
 	if not wm.has_signal("battle_finished"):
 		_log(_ink(UiTheme.CINNABAR, "海上接战不成，船队照旧行船。"))
@@ -2253,7 +2397,7 @@ func _on_battle_result(outcome: String, data: Dictionary) -> void:
 		_log(_ink(UiTheme.INK, escort_note))
 	if run_fight and _run_port != "":
 		_run_settle(outcome, data)
-	GameManager.pending_battle = {}
+	GameManager.pending_battle = {}; _stage3d_after_battle()
 	if not _after_action_pending():
 		# 没挂卡（开关全关 / 无可挂行 / 非胜局）：照旧当帧续航行
 		_finish_battle(outcome)
@@ -2694,6 +2838,11 @@ func _arrive() -> void:
 	_log(_ink(UiTheme.GOLD, "历 %d 日，抵 %s。" % [days_elapsed, GameManager.get_port_name(selected_port)]))
 	GameManager.settle_ashore()  # 海上到了月份没走成的人，靠岸这会儿下船（lane w54-tavern）
 	_SFX.play(self, &"chart_arrive")  # lane w54-audio：靠港钟
+	if _soundscape != null and _soundscape.has_method("play_port_transition_cue"):
+		_soundscape.call("play_port_transition_cue", "arrive")
+	if _port_transition != null and map != null:
+		var arr_anchor: Vector2 = map.call("port_screen_pos", selected_port) if map.has_method("port_screen_pos") else size * 0.5
+		_port_transition.call("play_arrive", arr_anchor, false)
 
 	event_title.text = "到　港"
 	event_text.text = "历 %d 日海路，%s 的岸线终于在雾里显出来。\n\n%s" % [
@@ -2703,7 +2852,7 @@ func _arrive() -> void:
 	]
 	for c in event_actions.get_children():
 		c.queue_free()
-	_add_event_action("下船入港", _return_to_port)
+	_add_event_action("下船入港", _play_arrive_transition_and_enter)
 	_open_event_panel()
 
 
@@ -2744,6 +2893,8 @@ func _return_to_port() -> void:
 	# 海战进行中回港会丢掉 battle_finished，战中已扣的耐久和舱货留在舰队上，赏罚不结算。（云端 be04）
 	if GameManager.pending_battle.get("battle", false):
 		return
+	if _port_transition != null and _port_transition.has_method("reset_transform"):
+		_port_transition.call("reset_transform")
 	_sail_serial += 1
 	Fleet.at_sea = false
 	GameState.set_flag("return_to_port")
@@ -3087,3 +3238,19 @@ func _cost_label(what: String, cost: int) -> String:
 	if GameState.money < cost:
 		return "%s（要 %d 钱，囊中不足）" % [what, cost]
 	return "%s（%d 钱）" % [what, cost]
+
+
+var _stage3d_auto_enabled := false
+
+
+func _stage3d_before_battle() -> void:
+	_stage3d_auto_enabled = false
+	if DisplayServer.get_name() != "headless" and not _Switches.has_override("combat_3d_stage"):
+		_Switches.set_on("combat_3d_stage", true)
+		_stage3d_auto_enabled = true
+
+
+func _stage3d_after_battle() -> void:
+	if _stage3d_auto_enabled:
+		_Switches.clear_override("combat_3d_stage")
+		_stage3d_auto_enabled = false

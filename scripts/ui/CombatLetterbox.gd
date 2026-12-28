@@ -540,7 +540,11 @@ func _build_after_action(choices: Array, callback: Callable) -> void:
 	tail_pad.custom_minimum_size = Vector2(0, 6)
 	vb.add_child(tail_pad)
 	# 卡片本体按内容反推尺寸，底沿贴画布底留一缝；宽度取「最长行题」与画布折中
-	await get_tree().process_frame
+	var wait_id := _run_id
+	if not await _await_frame(wait_id):
+		return
+	if not is_instance_valid(vb) or not is_instance_valid(_choice_panel):
+		return
 	var cv := Kit.canvas_size(self)
 	var want := vb.get_combined_minimum_size() + Vector2(32, 20)
 	# 行题按最长那行估（SIZE_BODY+2 × 字宽 ≈ ×0.62），放画布宽对折到九成之间

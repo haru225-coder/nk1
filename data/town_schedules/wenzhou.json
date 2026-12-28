@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "port_id": "wenzhou",
+  "residents": [
+    {
+      "npc_id": "he_wenzhou",
+      "name": "何抢风",
+      "rules": [
+        { "id": "hw_dock", "when": { "monsoon_in": ["ne", "sw"], "time_slot": "any" }, "landmark": "shuomen_dock", "status": "在朔门码头看风候潮" },
+        { "id": "hw_default", "when": { "time_slot": "any" }, "landmark": "oujiang_ferry", "status": "在瓯江渡口听水情" }
+      ]
+    },
+    {
+      "npc_id": "sun_qiaoshou",
+      "name": "孙巧手",
+      "rules": [
+        { "id": "sq_market", "when": { "day_mod": [5, 3], "time_slot": "any" }, "landmark": "wz_lacquer_shop", "status": "在漆器铺挑拣新漆盒" },
+        { "id": "sq_default", "when": { "time_slot": "any" }, "landmark": "wz_lacquer_yard", "status": "在漆坊监督髹漆阴干" }
+      ]
+    },
+    {
+      "npc_id": "wang_xin",
+      "name": "王信",
+      "rules": [
+        { "id": "wx_war", "when": { "war_in": ["contested", "besieged", "closed"], "time_slot": "any" }, "landmark": "wz_shibo", "status": "守市舶务查验入江船引" },
+        { "id": "wx_default", "when": { "time_slot": "any" }, "landmark": "wz_tafang", "status": "在江边塌房点验大宗货箱" }
+      ]
+    },
+    {
+      "npc_id": "chen_yizhong",
+      "name": "陈宜中",
+      "rules": [
+        { "id": "cy_temple", "when": { "days": [1, 15], "time_slot": "any" }, "landmark": "jiangxin_isle", "status": "渡江赴江心寺拜佛赏塔" },
+        { "id": "cy_default", "when": { "time_slot": "any" }, "landmark": "yongjia_academy", "status": "在永嘉书院讲事功旧章" }
+      ]
+    },
+    {
+      "npc_id": "shao_xiaoyi",
+      "name": "邵小乙",
+      "rules": [
+        { "id": "sx_citrus", "when": { "months": [10, 11], "time_slot": "any" }, "landmark": "wz_citrus_grove", "status": "往西郊柑园采买新熟温柑" },
+        { "id": "sx_default", "when": { "time_slot": "any" }, "landmark": "wz_teahouse", "status": "在茶坊里打探瓯越商信" }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": ["shuomen_dock", "wz_teahouse", "yongjia_market"],
+    "candidates": ["xie_ao", "zhu_qing", "zhang_jin", "merchant_lin", "monk_jinghai"]
+  }
+}

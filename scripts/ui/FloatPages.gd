@@ -11,6 +11,7 @@ extends RefCounted
 
 ## 人物志：一层浮页盖在当前画面上（港口页底、标题页进）。focus_id 非空直接开此人详页。不入存档。
 static func open_codex(main: Control, focus_id := "") -> void:
+	main._close_companion_deck()
 	main._close_companion_preview()
 	main._close_ledger()
 	main._dismiss_banner()
@@ -28,6 +29,7 @@ static func open_codex(main: Control, focus_id := "") -> void:
 
 ## chars 线：岸上名册浮页（CharRoster + CharPortraitPanel）。与人物志互斥；不入存档。
 static func open_chars_wire(main: Control, focus_id := "") -> void:
+	main._close_companion_deck()
 	main._close_companion_preview()
 	main._close_ledger()
 	main._dismiss_banner()
@@ -58,6 +60,7 @@ static func toggle_companion_preview(main: Control) -> void:
 
 
 static func open_companion_preview(main: Control) -> void:
+	main._close_companion_deck()
 	main._close_ledger()
 	main._dismiss_banner()
 	main._close_chars_wire()
@@ -83,6 +86,7 @@ static func close_companion_preview(main: Control) -> void:
 
 ## Lane L：叠一层 VisionStage（立像裱框 + 海战定格）。B/Esc 合上；不入存档、不过日子。
 static func open_vision_stage(main: Control) -> void:
+	main._close_companion_deck()
 	main._close_companion_preview()
 	main._close_ledger()
 	main._dismiss_banner()

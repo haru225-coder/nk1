@@ -874,6 +874,8 @@ func _setup_combat(pb: Dictionary) -> void:
 	_CombatShoreHook.mount_combat_ui(self, ship)
 	# lane atmos：海面着色器驱动、航迹、敌我旗旒与轮廓、落水涟漪
 	_SeaAtmosphere.attach(self, ship)
+	# B 线（Milestone 3D-2）：真 3D 物理海战舞台（受 CombatSwitches.combat_3d_stage 控制，默认关零开销）
+	load("res://scripts/sea3d/CombatStage3D.gd").call("attach", self, ship, pb)
 	# lane w54-polish：旁注小笺观察件——新玩法头一回露面时页边出一张讲解（只读场面、不掷骰；开关 combat_notes 关时不挂）
 	load("res://scripts/combat/CombatNoteWatch.gd").call("attach", self)
 

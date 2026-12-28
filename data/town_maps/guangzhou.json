@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "port_id": "guangzhou",
+  "title": "广州・南海大港",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_guangzhou.jpg",
+  "entry_landmark": "fuxu_dock",
+  "greybox_zones": [
+    {
+      "id": "gz_wall",
+      "label": "广州三城",
+      "rect": [0.16, 0.24, 0.58, 0.42],
+      "kind": "wall"
+    },
+    {
+      "id": "suburb_sw",
+      "label": "广船坞",
+      "rect": [0.08, 0.70, 0.16, 0.16],
+      "kind": "suburb"
+    },
+    {
+      "id": "suburb_se",
+      "label": "河南塌房",
+      "rect": [0.58, 0.70, 0.18, 0.16],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "zhujiang",
+      "label": "珠江・狮子洋",
+      "points": [[0.06, 0.74], [0.40, 0.74], [0.72, 0.72], [0.94, 0.62]],
+      "width": 36
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "fuxu_dock",
+      "name": "扶胥码头",
+      "icon_kind": "port",
+      "pos": [0.89, 0.72],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": ["gz_fuxu"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "nanhai_temple",
+      "name": "南海神庙",
+      "icon_kind": "temple",
+      "pos": [0.83, 0.43],
+      "facility_ids": [],
+      "district_ids": ["gz_nanhai"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "南海波罗诞",
+        "any_of": [
+          { "months": [2, 3] },
+          { "days": [1, 15] }
+        ],
+        "closed_stamp": "非诞期"
+      }
+    },
+    {
+      "id": "gz_shibo",
+      "name": "市舶司廊",
+      "icon_kind": "office",
+      "pos": [0.64, 0.45],
+      "facility_ids": ["city_yamen"],
+      "district_ids": ["gz_shibo"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "haishan_tower",
+      "name": "海山楼",
+      "icon_kind": "lane",
+      "pos": [0.57, 0.59],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": ["gz_haishan"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "xiangyao_market",
+      "name": "香药市・牙行",
+      "icon_kind": "market",
+      "pos": [0.43, 0.51],
+      "facility_ids": ["city_market"],
+      "district_ids": ["gz_xiang", "gz_suxin"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "素馨花香市",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢花市"
+      }
+    },
+    {
+      "id": "gz_fanfang",
+      "name": "蕃坊石巷",
+      "icon_kind": "lane",
+      "pos": [0.27, 0.53],
+      "facility_ids": ["city_guild"],
+      "district_ids": ["gz_fanfang"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "蕃坊互市",
+        "months": [5, 6, 7, 8],
+        "closed_stamp": "非互市季"
+      }
+    },
+    {
+      "id": "liurong_pagoda",
+      "name": "净慧寺花塔",
+      "icon_kind": "temple",
+      "pos": [0.28, 0.28],
+      "facility_ids": ["city_temple"],
+      "district_ids": ["gz_liurong"],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "花塔庙市",
+        "days": [1, 15],
+        "closed_stamp": "未逢市期"
+      }
+    },
+    {
+      "id": "gz_academy_exam",
+      "name": "州学宫・贡院",
+      "icon_kind": "office",
+      "pos": [0.49, 0.28],
+      "facility_ids": ["city_exam"],
+      "district_ids": ["gz_xue", "gz_bang"],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "west_teahouse",
+      "name": "西城茶坊・寓所",
+      "icon_kind": "lane",
+      "pos": [0.13, 0.34],
+      "facility_ids": ["city_residence"],
+      "district_ids": ["gz_tea"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "gz_dan_ferry",
+      "name": "珠江蛋排",
+      "icon_kind": "port",
+      "pos": [0.35, 0.80],
+      "facility_ids": [],
+      "district_ids": ["gz_dan"],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "gz_shipyard_zone",
+      "name": "广船坞",
+      "icon_kind": "suburb",
+      "pos": [0.18, 0.81],
+      "facility_ids": [],
+      "district_ids": ["gz_yard"],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "船坞上水日",
+        "day_mod": [5, 0],
+        "closed_stamp": "非上水日"
+      }
+    },
+    {
+      "id": "henan_tafang",
+      "name": "河南塌房",
+      "icon_kind": "market",
+      "pos": [0.73, 0.81],
+      "facility_ids": [],
+      "district_ids": ["gz_tafang"],
+      "open_when_siege": false,
+      "special_open": null
+    }
+  ],
+  "roads": [
+    { "from": "fuxu_dock", "to": "nanhai_temple", "waypoints": [[0.88, 0.58]] },
+    { "from": "fuxu_dock", "to": "henan_tafang", "waypoints": [[0.82, 0.78]] },
+    { "from": "fuxu_dock", "to": "gz_shibo", "waypoints": [[0.78, 0.58]] },
+    { "from": "nanhai_temple", "to": "gz_shibo", "waypoints": [[0.74, 0.43]] },
+    { "from": "gz_shibo", "to": "gz_academy_exam", "waypoints": [[0.59, 0.34]] },
+    { "from": "gz_shibo", "to": "haishan_tower", "waypoints": [[0.61, 0.53]] },
+    { "from": "henan_tafang", "to": "gz_dan_ferry", "waypoints": [[0.54, 0.82]] },
+    { "from": "haishan_tower", "to": "henan_tafang", "waypoints": [[0.66, 0.71]] },
+    { "from": "haishan_tower", "to": "xiangyao_market", "waypoints": [] },
+    { "from": "xiangyao_market", "to": "gz_dan_ferry", "waypoints": [[0.39, 0.66]] },
+    { "from": "xiangyao_market", "to": "gz_academy_exam", "waypoints": [[0.46, 0.40]] },
+    { "from": "xiangyao_market", "to": "gz_fanfang", "waypoints": [] },
+    { "from": "gz_fanfang", "to": "west_teahouse", "waypoints": [[0.20, 0.44]] },
+    { "from": "west_teahouse", "to": "liurong_pagoda", "waypoints": [[0.20, 0.30]] },
+    { "from": "liurong_pagoda", "to": "gz_academy_exam", "waypoints": [] },
+    { "from": "gz_dan_ferry", "to": "gz_shipyard_zone", "waypoints": [[0.26, 0.81]] }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "port_id": "xinghua",
+  "residents": [
+    {
+      "npc_id": "chen_zan",
+      "name": "陈瓒",
+      "rules": [
+        { "id": "cz_war", "when": { "war_in": ["contested", "besieged", "closed"], "time_slot": "any" }, "landmark": "east_gate_guild", "status": "督率石手军守东门瓮城" },
+        { "id": "cz_dam", "when": { "months": [4, 10], "time_slot": "any" }, "landmark": "mulan_dam", "status": "巡视木兰陂春修秋祭" },
+        { "id": "cz_default", "when": { "time_slot": "any" }, "landmark": "xinghua_yamen", "status": "在军衙理事议防" }
+      ]
+    },
+    {
+      "npc_id": "chen_uncle",
+      "name": "陈氏叔父",
+      "rules": [
+        { "id": "cu_exam", "when": { "day_mod": [3, 0], "time_slot": "any" }, "landmark": "xinghua_exam", "status": "往贡院军学看榜问学" },
+        { "id": "cu_default", "when": { "time_slot": "any" }, "landmark": "yuhu_lane", "status": "在玉湖旧宅核账" }
+      ]
+    },
+    {
+      "npc_id": "chen_mother",
+      "name": "黄氏",
+      "rules": [
+        { "id": "cm_temple", "when": { "days": [1, 15], "time_slot": "any" }, "landmark": "guanghua_temple", "status": "赴南山广化寺烧香祈安" },
+        { "id": "cm_default", "when": { "time_slot": "any" }, "landmark": "yuhu_lane", "status": "在玉湖庭中料理家务" }
+      ]
+    },
+    {
+      "npc_id": "guild_head",
+      "name": "兴化商长",
+      "rules": [
+        { "id": "gh_dock", "when": { "monsoon_in": ["ne", "sw"], "time_slot": "any" }, "landmark": "hanjiang_ferry", "status": "在涵江渡督办装船" },
+        { "id": "gh_default", "when": { "time_slot": "any" }, "landmark": "east_gate_guild", "status": "在东门商行议定货价" }
+      ]
+    },
+    {
+      "npc_id": "shishou_chief",
+      "name": "石手军头目",
+      "rules": [
+        { "id": "ss_war", "when": { "war_in": ["contested", "besieged", "closed"], "time_slot": "any" }, "landmark": "east_gate_guild", "status": "整队巡查东门城堞" },
+        { "id": "ss_wine", "when": { "day_mod": [2, 0], "time_slot": "any" }, "landmark": "xinghua_wine", "status": "在官酒库歇脚喝碗粗酒" },
+        { "id": "ss_default", "when": { "time_slot": "any" }, "landmark": "xinghua_market", "status": "巡视城南坊市治安" }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": ["hanjiang_ferry", "xinghua_wine", "xinghua_market"],
+    "candidates": ["xinghua_messenger", "chen_servant", "xie_ao", "lin_hua", "merchant_lin", "monk_jinghai"]
+  }
+}

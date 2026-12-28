@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "port_id": "quanzhou",
+  "time_slots": ["any", "morning", "noon", "dusk"],
+  "residents": [
+    {
+      "npc_id": "pu_shougeng",
+      "name": "蒲寿庚",
+      "rules": [
+        {
+          "id": "pu_war",
+          "when": {
+            "war_in": ["contested", "besieged", "closed"],
+            "time_slot": "any"
+          },
+          "landmark": "shibo_office",
+          "status": "坐镇市舶司，查核出港船籍"
+        },
+        {
+          "id": "pu_fanfang",
+          "when": {
+            "days": [1, 15],
+            "time_slot": "any"
+          },
+          "landmark": "fanfang_quarter",
+          "status": "与蕃商议抽解"
+        },
+        {
+          "id": "pu_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "shibo_office",
+          "status": "批阅市舶引册"
+        }
+      ]
+    },
+    {
+      "npc_id": "merchant_lin",
+      "name": "林阿舶",
+      "rules": [
+        {
+          "id": "lin_monsoon",
+          "when": {
+            "monsoon_in": ["ne", "sw"],
+            "time_slot": "any"
+          },
+          "landmark": "houzhu_dock",
+          "status": "盯船舱点货"
+        },
+        {
+          "id": "lin_market",
+          "when": {
+            "day_mod": [2, 0],
+            "time_slot": "any"
+          },
+          "landmark": "jubao_market",
+          "status": "在聚宝街探行情"
+        },
+        {
+          "id": "lin_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "citong_lane",
+          "status": "在刺桐巷吃茶听风"
+        }
+      ]
+    },
+    {
+      "npc_id": "monk_jinghai",
+      "name": "净海",
+      "rules": [
+        {
+          "id": "jinghai_rub",
+          "when": {
+            "day_mod": [7, 0],
+            "time_slot": "any"
+          },
+          "landmark": "luoyang_jiuri",
+          "status": "赴九日山与石桥拓碑"
+        },
+        {
+          "id": "jinghai_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "kaiyuan_temple",
+          "status": "在双塔院中校碑录"
+        }
+      ]
+    },
+    {
+      "npc_id": "maruding",
+      "name": "马鲁丁",
+      "rules": [
+        {
+          "id": "maru_market",
+          "when": {
+            "day_mod": [5, 3],
+            "time_slot": "any"
+          },
+          "landmark": "jubao_market",
+          "status": "在香料牙巷议价"
+        },
+        {
+          "id": "maru_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "fanfang_quarter",
+          "status": "守清净寺外旧货肆"
+        }
+      ]
+    },
+    {
+      "npc_id": "lin_hua",
+      "name": "林华",
+      "rules": [
+        {
+          "id": "linhua_dock",
+          "when": {
+            "day_mod": [2, 0],
+            "time_slot": "any"
+          },
+          "landmark": "houzhu_dock",
+          "status": "在码头理缆候雇"
+        },
+        {
+          "id": "linhua_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "citong_lane",
+          "status": "在酒馆角落歇脚"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": ["citong_lane", "houzhu_dock", "jubao_market"]
+  }
+}

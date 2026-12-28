@@ -38,8 +38,21 @@ var proj: ChartProjection
 var font: Font
 var font_title: Font   # 海名 / 地区名用的仿宋；缺则同 font
 var terrain: Sprite2D
+var silk_overlay: Sprite2D = null
+var silk_filter_enabled: bool = true
+var monsoon_layer: Node2D = null
+var monsoon_layer_enabled: bool = true
+var atmosphere_layer: Node2D = null
+var encounter_precursor: Node2D = null
+var monsoon_state: String = "calm"
+var wind_strength: float = 0.3
 var camera: Camera2D
 var ship: ShipMarker
+
+const MonsoonWindLayerScript := preload("res://scripts/chart/MonsoonWindLayer.gd")
+const ChartAtmosphereLayerScript := preload("res://scripts/chart/ChartAtmosphereLayer.gd")
+const EncounterPrecursorScript := preload("res://scripts/chart/EncounterPrecursor.gd")
+const SILK_SETTING_KEY := "nk1/chart_silk_filter"
 
 var layer_paper: Node2D
 var layer_coast: Node2D
@@ -146,11 +159,43 @@ func _build_nodes() -> void:
 		push_warning("MapView: 底图缺失，只画矢量层")
 	add_child(terrain)
 
+	# S1 古海图宋绢本青绿滤镜（零改动 terrain_4096.png；headless 下跳过 shader）
+	silk_filter_enabled = bool(ProjectSettings.get_setting(SILK_SETTING_KEY, true))
+	silk_overlay = Sprite2D.new()
+	silk_overlay.name = "SilkOverlay"
+	silk_overlay.centered = false
+	var blank := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	blank.fill(Color.WHITE)
+	silk_overlay.texture = ImageTexture.create_from_image(blank)
+	silk_overlay.scale = map_size * 0.5
+	if DisplayServer.get_name() != "headless":
+		var silk_mat := ShaderMaterial.new()
+		silk_mat.shader = load("res://assets/shaders/ChartSilkOverlay.gdshader")
+		if data_tex != null:
+			silk_mat.set_shader_parameter("mapdata", data_tex)
+		silk_mat.set_shader_parameter("canvas_px", map_size)
+		silk_mat.set_shader_parameter("mode", mode)
+		silk_mat.set_shader_parameter("zoom", 0.5)
+		silk_overlay.material = silk_mat
+		silk_overlay.visible = silk_filter_enabled
+	else:
+		silk_overlay.visible = false
+	add_child(silk_overlay)
+
 	layer_coast = _make_layer("Coast", _draw_coast)
+	monsoon_layer = MonsoonWindLayerScript.new()
+	monsoon_layer.name = "MonsoonWindLayer"
+	monsoon_layer.call("configure", map_size, data_tex.get_image() if data_tex != null else null)
+	add_child(monsoon_layer)
 	layer_flow = _make_layer("Flow", _draw_flow)
 	layer_lanes = _make_layer("Lanes", _draw_lanes)
 	layer_route = _make_layer("Route", _draw_route)
 	layer_mat = _make_layer("Mat", _draw_mat)
+	# S3 航法三策氛围压迫感层：严格置于 layer_labels / layer_ports / ship 之下，不压暗文字与 UI
+	atmosphere_layer = ChartAtmosphereLayerScript.new()
+	atmosphere_layer.name = "ChartAtmosphereLayer"
+	atmosphere_layer.call("configure", map_size, data_tex)
+	add_child(atmosphere_layer)
 	layer_labels = _make_layer("Labels", _draw_labels)
 	layer_ports = _make_layer("Ports", _draw_ports)
 	layer_preview = _make_layer("Preview", _draw_preview)
@@ -159,6 +204,13 @@ func _build_nodes() -> void:
 	ship.visible = false
 	ship.z_index = 5
 	add_child(ship)
+
+	# S3 遭遇前置预告层：SubViewport 内 z_index=8，物理保证不遮挡 SeaChart 顶层 UI
+	encounter_precursor = EncounterPrecursorScript.new()
+	encounter_precursor.name = "EncounterPrecursor"
+	encounter_precursor.z_index = 8
+	encounter_precursor.visible = false
+	add_child(encounter_precursor)
 
 	camera = Camera2D.new()
 	camera.zoom = Vector2(0.5, 0.5)
@@ -307,13 +359,78 @@ func set_mode(terrain_mode: bool) -> void:
 		mode = v
 		if terrain and terrain.material:
 			terrain.material.set_shader_parameter("mode", v)
+		if silk_overlay and silk_overlay.material:
+			silk_overlay.material.set_shader_parameter("mode", v)
 		layer_coast.queue_redraw()
 		layer_labels.queue_redraw()
 	, mode, target, 0.5).set_trans(Tween.TRANS_SINE)
 
 
+func set_silk_filter_enabled(on: bool) -> void:
+	silk_filter_enabled = on
+	if silk_overlay != null:
+		silk_overlay.visible = on and DisplayServer.get_name() != "headless"
+
+
+func set_monsoon_layer_enabled(on: bool) -> void:
+	monsoon_layer_enabled = on
+	if monsoon_layer != null:
+		monsoon_layer.call("set_enabled", on)
+	layer_flow.queue_redraw()
+
+
+func set_course_order_atmosphere(order: int, immediate: bool = false) -> void:
+	if atmosphere_layer == null:
+		return
+	atmosphere_layer.call("set_view_rect", world_visible_rect())
+	atmosphere_layer.call("set_course_order", order, immediate)
+
+
+## 计算当前船标前方海域的遭遇前置预告锚点（避开顶匾、牌区、港框与右上角罗盘）
+func compute_encounter_anchor() -> Dictionary:
+	var z := maxf(camera.zoom.x if camera != null else 0.5, 0.25)
+	var heading := ship.rotation if ship != null else 0.0
+	var base := ship.position if (ship != null and ship.visible) else (camera.position if camera != null else map_size * 0.5)
+	var forward := Vector2(sin(heading), -cos(heading))
+	var raw := base + forward * (135.0 / z)
+	# 若航线向南或西南且当前在海面，优先沿航向方向取一段开阔海面（距起锚港更远）
+	if route_points.size() >= 2:
+		var sample_p := route_pose(0.28)[0] as Vector2
+		if _band_world_rect().grow(-56.0 / z).has_point(sample_p):
+			raw = sample_p
+	var band := _band_world_rect().grow(-76.0 / z)
+	if band.size.x > 40.0 and band.size.y > 40.0:
+		raw.x = clampf(raw.x, band.position.x, band.end.x)
+		raw.y = clampf(raw.y, band.position.y, band.end.y)
+		# 若落进右上角罗盘侧，轻向左移避开
+		var compass_guard_x := band.end.x - (185.0 / z)
+		var compass_guard_y := band.position.y + (210.0 / z)
+		if raw.x > compass_guard_x and raw.y < compass_guard_y:
+			raw.x = maxf(band.position.x, compass_guard_x - 36.0 / z)
+	return {"pos": raw, "heading": heading, "zoom": z}
+
+
+func set_monsoon_state(state: String, bearing_deg: float, strength: float = 0.8) -> void:
+	monsoon_state = state
+	wind_bearing = bearing_deg
+	wind_strength = clampf(strength, 0.0, 1.0)
+	if monsoon_layer != null:
+		monsoon_layer.call("set_view_state", world_visible_rect(), camera.zoom.x)
+		monsoon_layer.call("set_monsoon", state, bearing_deg, wind_strength)
+	layer_flow.queue_redraw()
+
+
 func set_wind(bearing: float) -> void:
 	wind_bearing = bearing
+	var inferred := "calm"
+	if bearing >= 0.0:
+		var d_ne := absf(wrapf(bearing - 225.0, -180.0, 180.0))
+		var d_sw := absf(wrapf(bearing - 45.0, -180.0, 180.0))
+		inferred = "ne" if d_ne <= d_sw else "sw"
+	monsoon_state = inferred
+	if monsoon_layer != null:
+		monsoon_layer.call("set_view_state", world_visible_rect(), camera.zoom.x)
+		monsoon_layer.call("set_monsoon", inferred, bearing, wind_strength)
 	layer_flow.queue_redraw()
 
 
@@ -606,10 +723,15 @@ func _process(delta: float) -> void:
 		_clamp_camera()
 		_on_camera_moved()
 	layer_flow.queue_redraw()
+	if monsoon_layer != null and monsoon_layer_enabled:
+		monsoon_layer.call("set_view_state", world_visible_rect(), camera.zoom.x)
+		monsoon_layer.call("step_phase", delta)
 	if dest_id != "":
 		layer_route.queue_redraw()
 	if terrain and terrain.material:
 		terrain.material.set_shader_parameter("zoom", camera.zoom.x)
+	if silk_overlay and silk_overlay.material:
+		silk_overlay.material.set_shader_parameter("zoom", camera.zoom.x)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -702,6 +824,13 @@ func _band_world_rect() -> Rect2:
 
 func _on_camera_moved() -> void:
 	_update_ship_scale()
+	if monsoon_layer != null:
+		monsoon_layer.call("set_view_state", world_visible_rect(), camera.zoom.x)
+		monsoon_layer.call("compute_visible_streams")
+		if DisplayServer.get_name() != "headless":
+			monsoon_layer.queue_redraw()
+	if atmosphere_layer != null:
+		atmosphere_layer.call("set_view_rect", world_visible_rect())
 	_redraw_all()
 	camera_changed.emit()
 
@@ -780,6 +909,14 @@ func set_view_inset(top: float, bottom: float) -> void:
 		_cam_tween.tween_property(camera, "position", target, 0.35)
 		_cam_tween.tween_method(func(_v: float): _on_camera_moved(), 0.0, 1.0, 0.35)
 		return
+
+
+## 只读查询指定港口在当前相机下的视口逻辑屏幕坐标（不改变 ChartProjection 或相机状态）
+func port_screen_pos(port_id: String) -> Vector2:
+	var half := get_viewport_rect().size * 0.5
+	if camera == null or not port_px.has(port_id):
+		return half
+	return (port_px[port_id] - camera.position) * camera.zoom.x + half
 
 
 ## 取景到一组港口（世界矩形外扩 pad 比例），平滑过去。
@@ -1003,7 +1140,8 @@ func _draw_coast(ci: CanvasItem) -> void:
 func _draw_flow(ci: CanvasItem) -> void:
 	var view := world_visible_rect()
 	var z := camera.zoom.x
-	if wind_bearing >= 0.0:
+	# S1：启用海域季风层后，旧版全局（含陆地）小箭头仅在回退开关关闭时绘制。
+	if (monsoon_layer == null or not monsoon_layer_enabled) and wind_bearing >= 0.0:
 		var dir := Vector2(sin(deg_to_rad(wind_bearing)), -cos(deg_to_rad(wind_bearing)))
 		var perp := Vector2(-dir.y, dir.x)
 		var spacing := _px(72.0)
@@ -1123,36 +1261,68 @@ func _draw_lanes(ci: CanvasItem) -> void:
 				ci.draw_polyline(pts, Color(COL_INK, 0.26), _px(1.0), true)
 
 
-## 当前航段：流动虚线 + 起终点
+## 按弧长比例 t（0..1）精确切分当前航线：返回已走段 walked、未走段 remaining 与前沿点 head。
+func split_route_at_progress(t: float) -> Dictionary:
+	var walked := PackedVector2Array()
+	var remaining := PackedVector2Array()
+	if route_points.size() < 2 or route_total <= 0.0:
+		return {"walked": walked, "remaining": remaining, "head": ship.position if ship else Vector2.ZERO}
+	var clamped := clampf(t, 0.0, 1.0)
+	if clamped <= 0.0:
+		return {"walked": walked, "remaining": PackedVector2Array(route_points), "head": route_points[0]}
+	if clamped >= 1.0:
+		return {"walked": PackedVector2Array(route_points), "remaining": remaining, "head": route_points[route_points.size() - 1]}
+	var want := clamped * route_total
+	var acc := 0.0
+	var head := route_points[route_points.size() - 1]
+	walked.append(route_points[0])
+	var split_done := false
+	for i in range(route_lengths.size()):
+		var seg := route_lengths[i]
+		var a := route_points[i]
+		var b := route_points[i + 1]
+		if not split_done and acc + seg >= want:
+			var f := 0.0 if seg <= 0.0 else clampf((want - acc) / seg, 0.0, 1.0)
+			head = a.lerp(b, f)
+			if walked[walked.size() - 1].distance_to(head) >= 0.001:
+				walked.append(head)
+			remaining.append(head)
+			if head.distance_to(b) >= 0.001:
+				remaining.append(b)
+			split_done = true
+		elif not split_done:
+			walked.append(b)
+		else:
+			remaining.append(b)
+		acc += seg
+	if not split_done:
+		head = route_points[route_points.size() - 1]
+	return {"walked": walked, "remaining": remaining, "head": head}
+
+
+## 当前航段（S1）：未航行段淡墨虚线 + 流动方向点；已航行段随 ship_progress 以朱砂墨笔平滑生长。
 func _draw_route(ci: CanvasItem) -> void:
 	if route_points.size() < 2:
 		return
-	# 底衬：蛤粉宽线。沿岸航段的赭石 / 淡墨线压在赭石岸上会消失（第三章明州→广州实测），衬一层纸色才读得出
-	ci.draw_polyline(route_points, Color(COL_SHELL, 0.62), _px(6.5), true)
-	ci.draw_polyline(route_points, Color(route_color, 0.18), _px(4.0), true)
-	if known_route and route_color != COL_ROUTE_FOUL:
-		ci.draw_polyline(route_points, route_color, _px(2.2), true)
-	else:
-		# 生路或逆风：虚线（《舆地图》式：可行段实线，逆风段淡墨虚线）
-		_draw_flow_dashes(ci, route_points, route_color, _px(2.2), _px(9.0), _px(7.0), 0.0)
-	# 流向：沿线滑动的亮点
-	_draw_flow_dashes(ci, route_points, Color(COL_SHELL, 0.9), _px(2.6), _px(4.0), _px(26.0), route_phase * _px(40.0))
-	# 已走过的部分描深
-	if ship_visible and ship_progress > 0.0:
-		var walked := PackedVector2Array()
-		var want := ship_progress * route_total
-		var acc := 0.0
-		walked.append(route_points[0])
-		for i in range(route_lengths.size()):
-			var seg := route_lengths[i]
-			if acc + seg >= want:
-				var f := 0.0 if seg <= 0.0 else (want - acc) / seg
-				walked.append(route_points[i].lerp(route_points[i + 1], f))
-				break
-			walked.append(route_points[i + 1])
-			acc += seg
-		if walked.size() >= 2:
-			ci.draw_polyline(walked, Color(COL_INK, 0.55), _px(2.6), true)
+	var prog := ship_progress if ship_visible else 0.0
+	var split := split_route_at_progress(prog)
+	var walked: PackedVector2Array = split["walked"]
+	var remaining: PackedVector2Array = split["remaining"]
+
+	# 未航行剩余航段：蛤粉护边 + 风向淡晕 + 淡墨虚线 + 流动方向微点
+	if remaining.size() >= 2:
+		ci.draw_polyline(remaining, Color(COL_SHELL, 0.58), _px(5.4), true)
+		ci.draw_polyline(remaining, Color(route_color, 0.20), _px(3.6), true)
+		_draw_flow_dashes(ci, remaining, Color(COL_INK_SOFT, 0.78), _px(2.0), _px(9.0), _px(7.0), 0.0)
+		_draw_flow_dashes(ci, remaining, Color(COL_SHELL, 0.85), _px(2.2), _px(3.5), _px(24.0), route_phase * _px(36.0))
+
+	# 已航行生长航段：三层朱砂墨笔（蛤粉护边 + 朱砂墨晕 + 朱砂实笔 + 起点朱印）
+	if ship_visible and ship_progress > 0.0 and walked.size() >= 2:
+		ci.draw_polyline(walked, Color(COL_SHELL, 0.78), _px(6.8), true)
+		ci.draw_polyline(walked, Color(COL_CINNABAR, 0.28), _px(4.8), true)
+		ci.draw_polyline(walked, Color(COL_CINNABAR, 0.94), _px(2.8), true)
+		ci.draw_circle(walked[0], _px(3.4), COL_CINNABAR)
+		ci.draw_circle(walked[walked.size() - 1], _px(2.4), COL_CINNABAR)
 
 
 ## 港口标：宋《地理图》式「州府加方框」——朱砂方框、蛤粉内填；市舶司港双框；当前所在加墨圈，目的地加金圈。

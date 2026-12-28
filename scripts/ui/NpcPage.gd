@@ -173,10 +173,12 @@ static func add_npc_button(main: Control, npc_id: String, fallback_name: String)
 
 
 static func on_meet_npc(main: Control, npc_id: String, fallback_name: String) -> void:
+	main._town_npc_pinned = false
 	main._show_npc_mode(npc_id, fallback_name)
 
 
 static func show_npc_mode(main: Control, npc_id: String, fallback_name: String) -> void:
+	main._town_npc_active_id = npc_id
 	main.investigation_mode.visible = false
 	main.npc_mode.visible = true
 
@@ -223,7 +225,29 @@ static func show_npc_mode(main: Control, npc_id: String, fallback_name: String) 
 		var bribe: VBoxContainer = main._slip_body()
 		main._slip_title(bribe, "疏通", "蒲家留意　减 15")
 		# 花钱的动作不做整卡可点，免得点卡误塞了钱
-		main._slip_chip(main._slip_row(bribe), "塞　50", main._on_npc_bribe.bind(n_name), true)
+		var bribe_btn: Button = main._slip_chip(main._slip_row(bribe), "塞　50", main._on_npc_bribe.bind(n_name), true)
+		if not main._town_npc_can_deep(npc_id):
+			bribe_btn.disabled = true
+			bribe_btn.tooltip_text = main._town_npc_block_reason(npc_id)
+	var deep: VBoxContainer = main._slip_body()
+	main._slip_title(deep, "深谈・赠礼", "要事不耗筹" if main._town_npc_pinned else "耗 1 筹・同人每日一次")
+	var deep_row: HFlowContainer = main._slip_row(deep)
+	var deep_btn: Button = main._slip_chip(deep_row, "深谈", main._on_npc_deep_talk.bind(npc_id, n_name))
+	var gift_btn: Button = main._slip_chip(deep_row, "赠茶礼　30", main._on_npc_gift.bind(npc_id, n_name))
+	var can_deep: bool = main._town_npc_can_deep(npc_id)
+	var why_deep: String = main._town_npc_block_reason(npc_id)
+	if not can_deep:
+		deep_btn.disabled = true
+		deep_btn.tooltip_text = why_deep
+		gift_btn.disabled = true
+		gift_btn.tooltip_text = why_deep
+	else:
+		deep_btn.tooltip_text = "细谈近来港中人事与风声（人脉 +1）。"
+		if GameState.money < 30:
+			gift_btn.disabled = true
+			gift_btn.tooltip_text = "囊中不足 30 钱。"
+		else:
+			gift_btn.tooltip_text = "奉上建瓯茗茶（费 30 钱，本港人情 +1）。"
 	main._end_benches()
 
 	var spacer := Control.new()
@@ -253,8 +277,12 @@ static func on_npc_intel(main: Control, n_name: String) -> void:
 
 
 static func on_npc_bribe(main: Control, n_name: String) -> void:
+	if not main._town_npc_can_deep(main._town_npc_active_id):
+		main._set_npc_speech(main._town_npc_block_reason(main._town_npc_active_id))
+		return
 	if GameState.spend_money(50):
 		GameState.pu_attention = maxi(0, GameState.pu_attention - 15)
+		main._town_npc_consume_deep(main._town_npc_active_id)
 		main.update_status_panel()
 		main._set_npc_speech("%s掂了掂手里的铜钱：「算你懂事。近来风声紧，自己当心。」" % n_name)
 	else:
@@ -264,6 +292,9 @@ static func on_npc_bribe(main: Control, n_name: String) -> void:
 static func on_npc_leave(main: Control) -> void:
 	_VO.stop()
 	main.npc_mode.visible = false
+	main._town_npc_pinned = false
+	if main.has_method("_return_to_town_map_if_pending") and main._return_to_town_map_if_pending(GameState.last_port):
+		return
 	main.investigation_mode.visible = true
 	# 见面时打听过了日子、塞过钱改了蒲家留意：回到设施页按此刻重排，不留见面之前那一页（月初的告示、留意数都是旧的）
 	main.load_scene(main.current_scene_id)

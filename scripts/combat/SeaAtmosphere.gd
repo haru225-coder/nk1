@@ -52,6 +52,9 @@ var _ropes: Array = []
 var _last_pos := {}  # instance_id → [Vector2, 是否敌船]
 var _boardable := {}  # instance_id → 此刻够得着接舷
 var _clock := 0.0
+var _wind_drift := 0.0
+var _parallax_x := 0.0
+var _horizon_state: Dictionary = {}
 
 
 ## 挂到 world（WorldMap）下；已挂过返回原节点
@@ -177,10 +180,7 @@ func _process(delta: float) -> void:
 	_feed_surface(delta, wind, force, gust)
 	_feed_pennants(wind, force)
 	_tick_drama(delta)
-	if _haze != null and is_instance_valid(_haze):
-		var hm := _haze.material as ShaderMaterial
-		if hm != null:
-			hm.set_shader_parameter("focus", _haze_focus)
+	_feed_horizon(delta, wind, force)
 
 
 func _feed_surface(delta: float, wind: Vector2, force: float, gust: float) -> void:
@@ -416,6 +416,145 @@ func _crown(at: Vector2, s: float) -> void:
 	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
 
 
+## 纯静态地平线配置推演（零 autoload 依赖、零随机流消耗）
+## 近海/港湾现淡青远屿剪影；东海外洋/南海/外海为纯水天一色（island_amount = 0.0）。
+static func horizon_profile_for(region_id: String, weather: String, waters_name: String, force_01: float) -> Dictionary:
+	var f := clampf(force_01, 0.0, 1.0)
+	var is_yashan := waters_name.find("崖山") >= 0
+	var coastal := is_yashan or (region_id in ["min", "zhe", "penghu", "luoji"])
+	var w := weather.strip_edges().to_lower()
+
+	if is_yashan:
+		return {
+			"preset_id": "yashan_fog",
+			"horizon_y": 0.250,
+			"cloud_amount": 0.82,
+			"island_amount": 0.78,
+			"fog_amount": 0.72,
+			"sky_top": Color(0.45, 0.51, 0.53, 1.0),
+			"horizon_glow": Color(0.68, 0.71, 0.69, 1.0),
+			"cloud_tint": Color(0.24, 0.30, 0.33, 1.0),
+			"island_tint": Color(0.18, 0.25, 0.29, 1.0),
+		}
+	if w == "fog":
+		return {
+			"preset_id": "fog",
+			"horizon_y": 0.248,
+			"cloud_amount": 0.70,
+			"island_amount": 0.55 if coastal else 0.0,
+			"fog_amount": 0.64,
+			"sky_top": Color(0.56, 0.62, 0.63, 1.0),
+			"horizon_glow": Color(0.76, 0.79, 0.76, 1.0),
+			"cloud_tint": Color(0.32, 0.39, 0.42, 1.0),
+			"island_tint": Color(0.22, 0.30, 0.34, 1.0),
+		}
+	if w == "rain" or w == "overcast" or f >= 0.72:
+		return {
+			"preset_id": "gale",
+			"horizon_y": 0.245,
+			"cloud_amount": 0.74,
+			"island_amount": 0.52 if coastal else 0.0,
+			"fog_amount": 0.38,
+			"sky_top": Color(0.48, 0.58, 0.64, 1.0),
+			"horizon_glow": Color(0.74, 0.79, 0.79, 1.0),
+			"cloud_tint": Color(0.26, 0.34, 0.40, 1.0),
+			"island_tint": Color(0.18, 0.29, 0.35, 1.0),
+		}
+	if coastal:
+		return {
+			"preset_id": "coastal_clear",
+			"horizon_y": 0.245,
+			"cloud_amount": 0.48 + 0.16 * f,
+			"island_amount": 0.62,
+			"fog_amount": 0.18,
+			"sky_top": Color(0.76, 0.84, 0.84, 1.0),
+			"horizon_glow": Color(0.90, 0.88, 0.80, 1.0),
+			"cloud_tint": Color(0.44, 0.53, 0.57, 1.0),
+			"island_tint": Color(0.24, 0.38, 0.42, 1.0),
+		}
+	return {
+		"preset_id": "open_clear",
+		"horizon_y": 0.242,
+		"cloud_amount": 0.52 + 0.18 * f,
+		"island_amount": 0.0,
+		"fog_amount": 0.24,
+		"sky_top": Color(0.68, 0.78, 0.82, 1.0),
+		"horizon_glow": Color(0.84, 0.86, 0.81, 1.0),
+		"cloud_tint": Color(0.36, 0.46, 0.52, 1.0),
+		"island_tint": Color(0.22, 0.34, 0.40, 1.0),
+	}
+
+
+func get_horizon_state() -> Dictionary:
+	return _horizon_state.duplicate(true)
+
+
+func _feed_horizon(delta: float, wind: Vector2, force: float) -> void:
+	var region_id := "open"
+	var weather := "clear"
+	var waters_name := ""
+	var sea = _sea()
+	if sea != null:
+		var r_val: Variant = sea.get("region_id")
+		if r_val != null:
+			region_id = str(r_val)
+		var w_val: Variant = sea.get("weather")
+		if w_val != null:
+			weather = str(w_val)
+		var wn_val: Variant = sea.get("waters_name")
+		if wn_val != null:
+			waters_name = str(wn_val)
+
+	var prof := horizon_profile_for(region_id, weather, waters_name, force)
+	var cam: Camera2D = null
+	if _drama_t >= 0.0 and _drama_cam != null and is_instance_valid(_drama_cam):
+		cam = _drama_cam
+	elif get_viewport() != null:
+		cam = get_viewport().get_camera_2d()
+	if cam == null and _hull_ok(ship):
+		cam = ship.get_node_or_null("Camera2D") as Camera2D
+
+	var cam_zoom := cam.zoom.x if cam != null else 0.5
+	var cam_x := cam.get_screen_center_position().x if cam != null else 0.0
+	var zoom_fade := 1.0 - smoothstep(0.72, 1.25, cam_zoom)
+	var horizon_amt := clampf(zoom_fade, 0.0, 1.0)
+	_wind_drift += wind.x * (0.18 + 0.45 * force) * maxf(delta, 0.0)
+	_parallax_x = cam_x * 0.00035
+
+	_horizon_state = {
+		"preset_id": str(prof["preset_id"]),
+		"region_id": region_id,
+		"weather": weather,
+		"waters_name": waters_name,
+		"island_amount": float(prof["island_amount"]),
+		"horizon_amount": horizon_amt,
+		"horizon_y": float(prof["horizon_y"]),
+		"cloud_amount": float(prof["cloud_amount"]),
+		"fog_amount": float(prof["fog_amount"]),
+		"wind_drift": _wind_drift,
+		"parallax_x": _parallax_x,
+		"cam_zoom": cam_zoom,
+		"focus": _haze_focus,
+	}
+
+	if _haze != null and is_instance_valid(_haze):
+		var hm := _haze.material as ShaderMaterial
+		if hm != null:
+			hm.set_shader_parameter("focus", _haze_focus)
+			hm.set_shader_parameter("horizon_amount", horizon_amt)
+			hm.set_shader_parameter("horizon_y", float(prof["horizon_y"]))
+			hm.set_shader_parameter("cloud_amount", float(prof["cloud_amount"]))
+			hm.set_shader_parameter("island_amount", float(prof["island_amount"]))
+			hm.set_shader_parameter("fog_amount", float(prof["fog_amount"]))
+			hm.set_shader_parameter("wind_drift", _wind_drift)
+			hm.set_shader_parameter("parallax_x", _parallax_x)
+			hm.set_shader_parameter("u_time", _clock)
+			hm.set_shader_parameter("sky_top", prof["sky_top"])
+			hm.set_shader_parameter("horizon_glow", prof["horizon_glow"])
+			hm.set_shader_parameter("cloud_tint", prof["cloud_tint"])
+			hm.set_shader_parameter("island_tint", prof["island_tint"])
+
+
 # ── 水气暗角 ─────────────────────────────────────────────────────
 
 func _setup_haze() -> void:
@@ -438,6 +577,7 @@ func _setup_haze() -> void:
 	var hud_layer := world.get_node_or_null("CanvasLayer")
 	if hud_layer != null:
 		world.move_child(layer, hud_layer.get_index())
+	_feed_horizon(0.0, Vector2(0.7, 0.7), 0.5)
 
 
 # ── 接舷 ─────────────────────────────────────────────────────────

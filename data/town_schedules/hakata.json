@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "port_id": "hakata",
+  "residents": [
+    {
+      "npc_id": "wang_zhiku",
+      "name": "王直库",
+      "rules": [
+        { "id": "wz_beach", "when": { "monsoon_in": ["sw"], "time_slot": "any" }, "landmark": "hakata_beach", "status": "候南风来舶在博多滨验货" },
+        { "id": "wz_default", "when": { "time_slot": "any" }, "landmark": "hk_naya", "status": "在纳屋库房清点瓷箱鹿皮" }
+      ]
+    },
+    {
+      "npc_id": "nampo_shomyo",
+      "name": "南浦绍明",
+      "rules": [
+        { "id": "ns_tea", "when": { "days": [1, 15], "time_slot": "any" }, "landmark": "hk_zen_tea", "status": "于禅院茶室点宋茶论道" },
+        { "id": "ns_default", "when": { "time_slot": "any" }, "landmark": "joten_temple", "status": "在承天寺讲习禅规" }
+      ]
+    },
+    {
+      "npc_id": "kondo_saburo",
+      "name": "近藤三郎",
+      "rules": [
+        { "id": "ks_war", "when": { "war_in": ["contested", "besieged", "closed"], "time_slot": "any" }, "landmark": "dazaifu_gate", "status": "奉命驻守大宰府门查验过客" },
+        { "id": "ks_default", "when": { "time_slot": "any" }, "landmark": "hakozaki_shrine", "status": "在箱崎松原巡视海防" }
+      ]
+    },
+    {
+      "npc_id": "shoni_kageyasu",
+      "name": "少弐景資",
+      "rules": [
+        { "id": "sk_shrine", "when": { "months": [7, 10], "time_slot": "any" }, "landmark": "kushida_shrine", "status": "随町众参拜栉田社祈岁" },
+        { "id": "sk_default", "when": { "time_slot": "any" }, "landmark": "shoni_manor", "status": "在少贰馆点检郎党马匹" }
+      ]
+    },
+    {
+      "npc_id": "cai_qixing",
+      "name": "蔡七星",
+      "rules": [
+        { "id": "cq_market", "when": { "day_mod": [5, 3], "time_slot": "any" }, "landmark": "hk_hama_ichi", "status": "在滨市草棚算宋钱收海产" },
+        { "id": "cq_default", "when": { "time_slot": "any" }, "landmark": "tobo_street", "status": "在唐房街铺面招徕宋客" }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": ["hakata_beach", "tobo_street", "hk_hama_ichi"],
+    "candidates": ["takezaki_suenaga", "tsushima_kotaro", "folian", "so_sukekuni", "jinghai_shami", "ban_bu"]
+  }
+}

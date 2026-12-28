@@ -140,6 +140,20 @@ static func open_district(main, port_id: String, dist_id: String, flash := "", c
 	_leave(main, _back.bind(main, port_id))
 
 
+static func _ix_costs_ap(ix: Dictionary) -> bool:
+	return str(ix.get("type", "")) != "look"
+
+
+static func _ap_block_reason(ix_id: String, ix: Dictionary) -> String:
+	if not _ix_costs_ap(ix):
+		return ""
+	if GameState.town_is_done("dist_ix:" + ix_id):
+		return "今日已办，明日再来"
+	if not GameState.town_can_spend_ap(1):
+		return "日暮筹尽，再候一日"
+	return ""
+
+
 static func _hotspot_data(port_id: String, ixs: Array, raw_hotspots) -> Dictionary:
 	if typeof(raw_hotspots) != TYPE_ARRAY or raw_hotspots.is_empty():
 		return {}
@@ -152,6 +166,15 @@ static func _hotspot_data(port_id: String, ixs: Array, raw_hotspots) -> Dictiona
 		var view: Dictionary = Book.view(port_id, ix)
 		if bool(view.get("hidden", false)):
 			continue
+		if _ix_costs_ap(ix) and bool(view.get("open", false)) and str(view.get("mode", "")) != "dismiss":
+			var ap_why := _ap_block_reason(id, ix)
+			if ap_why != "":
+				view["mode"] = "stamp"
+				view["open"] = false
+				view["reason"] = ap_why
+				view["note"] = ap_why
+				view["aside"] = ap_why
+				view["mark"] = "已办" if ap_why.begins_with("今日已办") else "筹尽"
 		visible_ids[id] = true
 		view["text"] = str(ix.get("text", ""))
 		view["again"] = str(ix.get("again", ""))
@@ -207,6 +230,8 @@ static func _select_hotspot(view, port_id: String, id) -> void:
 		return
 	var seen: Dictionary = Book.view(port_id, interaction)
 	var mode := str(seen.get("mode", "stamp"))
+	if mode != "dismiss" and _ap_block_reason(str(id), interaction) != "":
+		return
 	if mode == "chip" or mode == "dismiss":
 		view.show_confirmation(id)
 	elif mode == "choice":
@@ -290,14 +315,18 @@ static func _paint(main, port_id: String, dist_id: String, ix: Dictionary) -> vo
 		chip.tooltip_text = "辞退帮手，月俸不再发。"
 		return
 	if mode == "choice":
+		var ap_why_c := _ap_block_reason(str(ix.get("id", "")), ix)
 		for opt in ix.get("options", []):
 			if typeof(opt) != TYPE_DICTIONARY:
 				continue
 			var ov: Dictionary = Book.view_option(port_id, ix, opt)
 			var chip: Button = main._slip_chip(line, str(ov.get("label", "就这样")), _press.bind(main, port_id, dist_id, str(ix.get("id", "")), str(opt.get("id", ""))))
-			chip.disabled = not bool(ov.get("open", false))
+			var can_open := bool(ov.get("open", false)) and ap_why_c == ""
+			chip.disabled = not can_open
 			var reason := str(ov.get("reason", ""))
-			if reason != "":
+			if ap_why_c != "":
+				chip.tooltip_text = ap_why_c
+			elif reason != "":
 				chip.tooltip_text = reason
 			elif not bool(ov.get("open", false)):
 				chip.tooltip_text = "囊中不足"
@@ -309,9 +338,13 @@ static func _paint(main, port_id: String, dist_id: String, ix: Dictionary) -> vo
 					chip.tooltip_text = "办理"
 		return
 	if mode == "chip":
+		var ap_why := _ap_block_reason(str(ix.get("id", "")), ix)
 		var chip2: Button = main._slip_chip(line, str(v.get("label", "办理")), _press.bind(main, port_id, dist_id, str(ix.get("id", "")), ""), true)
-		chip2.disabled = not bool(v.get("affordable", false))
-		if not bool(v.get("affordable", false)):
+		var afford := bool(v.get("affordable", false))
+		chip2.disabled = (not afford) or ap_why != ""
+		if ap_why != "":
+			chip2.tooltip_text = ap_why
+		elif not afford:
 			chip2.tooltip_text = "囊中不足"
 		else:
 			var hint := _cost_hint(port_id, ix, v)
@@ -350,7 +383,16 @@ static func _cost_hint(port_id: String, ix: Dictionary, v: Dictionary) -> String
 
 
 static func _press(main, port_id: String, dist_id: String, ix_id: String, opt_id: String) -> void:
+	var ix := Book.interaction(ix_id)
+	var ap_why := _ap_block_reason(ix_id, ix)
+	if ap_why != "":
+		main.log_msg(ap_why)
+		open_district(main, port_id, dist_id, ap_why, false, ix_id)
+		return
 	var res: Dictionary = Book.apply(ix_id, opt_id)
+	if bool(res.get("ok", false)) and _ix_costs_ap(ix):
+		GameState.town_spend_ap(1)
+		GameState.town_mark_done("dist_ix:" + ix_id)
 	var msg := str(res.get("msg", ""))
 	if msg != "":
 		main.log_msg(msg)
@@ -371,6 +413,8 @@ static func _enter(main, port_id: String, dist_id: String) -> void:
 
 
 static func _back(main, port_id: String) -> void:
+	if main.has_method("_return_to_town_map_if_pending") and main._return_to_town_map_if_pending(port_id):
+		return
 	main._set_background_file(main._port_bg(port_id))
 	open_index(main, port_id)
 
@@ -433,6 +477,8 @@ static func _enter_hook(kind: String) -> StringName:
 
 
 static func _to_port(main, port_id: String) -> void:
+	if main.has_method("_return_to_town_map_if_pending") and main._return_to_town_map_if_pending(port_id):
+		return
 	main.body_text.visible = true
 	main.load_scene(port_id)
 

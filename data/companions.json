@@ -6081,7 +6081,7 @@
    "p1": false,
    "verify": "待核",
    "portrait": "res://assets/portraits/pu_shougeng.png",
-   "portrait_status": "placeholder",
+   "portrait_status": "painted",
    "portrait_note": "本批新增·真名史实·待用户出图",
    "attrs": {
     "hang": 20,

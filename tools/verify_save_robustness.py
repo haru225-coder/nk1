@@ -968,7 +968,7 @@ MUTANTS = (
      lambda s: re.sub(r'^const SAVE_SCHEMA := (\d+)$', lambda mm: f"const SAVE_SCHEMA := {int(mm.group(1)) + 1}", s,
                       count=1, flags=re.M)),
     ("_check_partitions 不给 state.met_ids 判数组（lane fx6）",
-     lambda s: s.replace('"crew_history", "met_ids"])', '"crew_history"])')),
+     lambda s: s.replace('"crew_history", "met_ids"', '"crew_history"')),
     ("load_game 不回写", lambda s: re.sub(r'(\n\t\t)_write_back_migrated\([^\n]*', r'\1pass', s, count=1)),
     ("回写不留原件",
      lambda s: s.replace("if not FileAccess.file_exists(keep) and DirAccess.copy_absolute(path, keep) != OK:", "if false:")),

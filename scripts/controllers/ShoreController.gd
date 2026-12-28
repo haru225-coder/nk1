@@ -24,6 +24,8 @@ static func build_shore(main: Control) -> void:
 	shore_list.append_array(main._special_cards())
 	main._shore_facilities = shore_list
 	main._refresh_shore(); main._shore_life()  # 寻常岸带行首注下添一行岸上见闻（开关 port_life，lane w54-port）
+	if main.has_method("_should_auto_open_town_map") and main._should_auto_open_town_map(main.current_scene_id):
+		main._open_town_map(main._town_map_return_landmark)
 
 
 ## 清岸带：岸门带、旧左右栏（云端港页已不用，守城 / 终局旧代码往里塞过卡）一律清空并按页型设可见。
@@ -167,7 +169,7 @@ static func refresh_shore(main: Control) -> void:
 
 	var actions := HBoxContainer.new()
 	actions.name = "ShoreActions"
-	actions.add_theme_constant_override("separation", 12)
+	actions.add_theme_constant_override("separation", 8)
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.add_child(actions)
@@ -183,16 +185,16 @@ static func refresh_shore(main: Control) -> void:
 		# 围城中不出海：动作行去掉「看风」
 		actions.add_child(main._shore_action("再候一日", Vector2(160, 42), false, main._on_shore_wait))
 	else:
-		actions.add_child(main._shore_action("看风", Vector2(220, 48), true, main._on_set_sail))
-		actions.add_child(main._shore_action("再候一日", Vector2(160, 42), false, main._on_shore_wait))
-	actions.add_child(main._shore_action("航海日志", Vector2(140, 42), false, main._show_save_dialog))
+		actions.add_child(main._shore_action("看风", Vector2(154, 48), true, main._on_set_sail))
+		actions.add_child(main._shore_action("再候一日", Vector2(136, 42), false, main._on_shore_wait))
+	actions.add_child(main._shore_action("航海日志", Vector2(118, 42), false, main._show_save_dialog))
 	# characters 线：人物志（浮页，不过日子、不入存档）
 	if not GameManager.all_characters().is_empty():
-		actions.add_child(main._shore_action("人物志", Vector2(120, 42), false, main._open_codex.bind("")))
+		actions.add_child(main._shore_action("人物志", Vector2(98, 42), false, main._open_codex.bind("")))
 		# chars 线薄接入：名册 / 立绘面板（CharRoster + CharPortraitPanel）
-		actions.add_child(main._shore_action("名册", Vector2(100, 42), false, main._open_chars_wire.bind("")))
+		actions.add_child(main._shore_action("名册", Vector2(82, 42), false, main._open_chars_wire.bind(""))); actions.add_child(main._shore_action("伙伴", Vector2(82, 42), false, main._open_companion_deck.bind("")))
 	# Lane L：市舶纪事册页（立像裱框 + 海战定格示意）；论文纪实题签，不入存档
-	actions.add_child(main._shore_action("市舶纪事", Vector2(140, 42), false, main._open_vision_stage)); main._tutorial_shore()  # 新手小笺（lane w54-tutorial）
+	actions.add_child(main._shore_action("市舶纪事", Vector2(116, 42), false, main._open_vision_stage)); main._tutorial_shore()  # 新手小笺（lane w54-tutorial）
 
 
 ## 岸带上方的墨底小笺（守城城防账、终局航海札记共用）：log_well 暗墨底、泥金淡边，16px 起。
@@ -548,6 +550,13 @@ static func tutorial_shore(main: Control) -> void:
 	if main._shore_mode != "port":
 		return
 	main._mount_districts()
+	var _acts: Node = main.port_mode.find_child("ShoreActions", true, false)
+	if _acts != null and _acts.get_node_or_null("SailOpenSea3D") == null and main.has_method("_on_set_sail_3d"):
+		var btn3d: Button = main._shore_action("亲航", Vector2(106, 48), true, main._on_set_sail_3d)
+		btn3d.name = "SailOpenSea3D"
+		btn3d.tooltip_text = "亲驾福船直入 3D 开放海疆（途中按 M 可切回传统海图）"
+		_acts.add_child(btn3d)
+		_acts.move_child(btn3d, mini(1, _acts.get_child_count() - 1))
 	var on_shore := func() -> bool: return main.port_mode.visible and main._shore_mode == "port"
 	main._TUTORIAL.offer(main, "port", on_shore)
 	if GameState.pu_attention > 0:
@@ -571,7 +580,9 @@ static func mount_districts(main: Control) -> void:
 	var actions: Node = main.port_mode.find_child("ShoreActions", true, false)
 	if actions == null:
 		return
-	actions.add_child(main._shore_action("城中各处", Vector2(160, 42), false, main._open_districts))
+	if main.has_method("_has_town_map") and main._has_town_map(main.current_scene_id):
+		actions.add_child(main._shore_action("坊市全图", Vector2(118, 42), false, main._open_town_map.bind("")))
+	actions.add_child(main._shore_action("城中各处", Vector2(118, 42), false, main._open_districts))
 
 
 static func begin_benches(main: Control, host: Node = null) -> void:
