@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "port_id": "champa",
+  "title": "占城・新州港",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_champa.jpg",
+  "entry_landmark": "cp_harbor",
+  "greybox_zones": [
+    {
+      "id": "cp_city",
+      "label": "新州商馆与红砖门",
+      "rect": [0.10, 0.36, 0.68, 0.40],
+      "kind": "wall"
+    },
+    {
+      "id": "cp_jungle",
+      "label": "沉香林",
+      "rect": [0.76, 0.16, 0.18, 0.28],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "cp_bay",
+      "label": "新州海湾",
+      "points": [[0.06, 0.88], [0.46, 0.84], [0.88, 0.86]],
+      "width": 38
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "cp_harbor",
+      "name": "新州码头",
+      "icon_kind": "port",
+      "pos": [0.50, 0.80],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "cp_office",
+      "name": "番商馆",
+      "icon_kind": "office",
+      "pos": [0.43, 0.60],
+      "facility_ids": ["city_yamen"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "cp_market",
+      "name": "新州香市・牙行",
+      "icon_kind": "market",
+      "pos": [0.23, 0.72],
+      "facility_ids": ["city_market"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "新州香料大集",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢香集"
+      }
+    },
+    {
+      "id": "cp_warehouse",
+      "name": "海边塌房",
+      "icon_kind": "market",
+      "pos": [0.88, 0.82],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "cp_gate",
+      "name": "红砖城门・文书亭",
+      "icon_kind": "office",
+      "pos": [0.40, 0.41],
+      "facility_ids": ["city_exam"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "cp_ferry",
+      "name": "河口渡・客棚",
+      "icon_kind": "lane",
+      "pos": [0.11, 0.83],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "cp_bridge",
+      "name": "木桥客舍",
+      "icon_kind": "lane",
+      "pos": [0.83, 0.66],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "cp_tower",
+      "name": "占婆红砖塔",
+      "icon_kind": "temple",
+      "pos": [0.54, 0.21],
+      "facility_ids": ["city_temple"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "红砖塔花祭",
+        "days": [1, 15],
+        "closed_stamp": "未逢花期"
+      }
+    },
+    {
+      "id": "cp_workshop",
+      "name": "象牙工坊",
+      "icon_kind": "suburb",
+      "pos": [0.14, 0.53],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "象牙开雕市",
+        "day_mod": [5, 0],
+        "closed_stamp": "待开雕市"
+      }
+    },
+    {
+      "id": "cp_grove",
+      "name": "沉香林",
+      "icon_kind": "suburb",
+      "pos": [0.86, 0.30],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "沉香采香日",
+        "months": [5, 6, 7, 8],
+        "closed_stamp": "非采香季"
+      }
+    },
+    {
+      "id": "cp_rice_barn",
+      "name": "占城稻仓",
+      "icon_kind": "suburb",
+      "pos": [0.71, 0.46],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "新稻开仓市",
+        "any_of": [
+          { "months": [6, 10] },
+          { "day_mod": [7, 0] }
+        ],
+        "closed_stamp": "未逢开仓"
+      }
+    },
+    {
+      "id": "cp_hill_watch",
+      "name": "港后山亭",
+      "icon_kind": "suburb",
+      "pos": [0.19, 0.25],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    }
+  ],
+  "roads": [
+    { "from": "cp_harbor", "to": "cp_market", "waypoints": [[0.36, 0.77]] },
+    { "from": "cp_harbor", "to": "cp_office", "waypoints": [[0.47, 0.70]] },
+    { "from": "cp_harbor", "to": "cp_warehouse", "waypoints": [[0.70, 0.82]] },
+    { "from": "cp_harbor", "to": "cp_bridge", "waypoints": [[0.67, 0.72]] },
+    { "from": "cp_market", "to": "cp_ferry", "waypoints": [[0.17, 0.78]] },
+    { "from": "cp_market", "to": "cp_workshop", "waypoints": [[0.18, 0.62]] },
+    { "from": "cp_market", "to": "cp_office", "waypoints": [[0.33, 0.66]] },
+    { "from": "cp_workshop", "to": "cp_hill_watch", "waypoints": [[0.16, 0.39]] },
+    { "from": "cp_workshop", "to": "cp_gate", "waypoints": [[0.27, 0.47]] },
+    { "from": "cp_hill_watch", "to": "cp_gate", "waypoints": [[0.29, 0.33]] },
+    { "from": "cp_hill_watch", "to": "cp_tower", "waypoints": [[0.37, 0.23]] },
+    { "from": "cp_gate", "to": "cp_tower", "waypoints": [[0.47, 0.31]] },
+    { "from": "cp_gate", "to": "cp_office", "waypoints": [[0.42, 0.50]] },
+    { "from": "cp_gate", "to": "cp_rice_barn", "waypoints": [[0.56, 0.43]] },
+    { "from": "cp_tower", "to": "cp_grove", "waypoints": [[0.70, 0.25]] },
+    { "from": "cp_rice_barn", "to": "cp_grove", "waypoints": [[0.79, 0.38]] },
+    { "from": "cp_rice_barn", "to": "cp_office", "waypoints": [[0.58, 0.53]] },
+    { "from": "cp_rice_barn", "to": "cp_bridge", "waypoints": [[0.78, 0.56]] },
+    { "from": "cp_bridge", "to": "cp_warehouse", "waypoints": [[0.86, 0.74]] }
+  ]
+}

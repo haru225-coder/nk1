@@ -349,6 +349,53 @@ const SCRIPTS := [
 	"res://tools/qa_w57_depth_probe.gd",  # lane bal2 按货深浅探针
 	"res://tools/qa_w57_quest_probe.gd",  # lane quest1 章二三条港岸委托线探针
 	"res://tools/qa_w57_endings_probe.gd",  # lane end2 第四章终局判定与崖山 / 蒲家两条新结局探针
+	# 2026-12-28 视听 S1-S4 / 真 3D 海疆 / 五城鸟瞰坊市（3789b6f5）
+	"res://scripts/chart/ChartAtmosphereLayer.gd",
+	"res://scripts/chart/ChartPortTransition.gd",
+	"res://scripts/chart/ChartSoundscape.gd",
+	"res://scripts/chart/EncounterPrecursor.gd",
+	"res://scripts/chart/MonsoonWindLayer.gd",
+	"res://scripts/sea3d/CombatStage3D.gd",
+	"res://scripts/sea3d/OpenSea3D.gd",
+	"res://scripts/sea3d/OpenSeaEntry.gd",
+	"res://scripts/sea3d/OpenSeaMapOverlay.gd",
+	"res://scripts/sea3d/OpenSeaTraffic3D.gd",
+	"res://scripts/sea3d/SeaCamera3D.gd",
+	"res://scripts/sea3d/SeaChunkStreamer3D.gd",
+	"res://scripts/sea3d/SeaCoastChunk3D.gd",
+	"res://scripts/sea3d/SeaGeoHeight.gd",
+	"res://scripts/sea3d/SeaOcean3D.gd",
+	"res://scripts/sea3d/SeaShip3D.gd",
+	"res://scripts/sea3d/SeaSky3D.gd",
+	"res://scripts/sea3d/SeaWaveField.gd",
+	"res://scripts/sea3d/SeaWorld3D.gd",
+	"res://scripts/town/TownNpcScheduler.gd",
+	"res://scripts/town/TownRoadGraph.gd",
+	"res://scripts/town/TownRuntime.gd",
+	"res://scripts/ui/CompassWidget.gd",
+	"res://scripts/ui/TownMapView.gd",
+	"res://tools/qa_chart_s1_visual_probe.gd",
+	"res://tools/qa_chart_s3_atmosphere_probe.gd",
+	"res://tools/qa_chart_s4_transition_probe.gd",
+	"res://tools/qa_compass_widget_probe.gd",
+	"res://tools/qa_main_3d_entry_probe.gd",
+	"res://tools/qa_sea3d_m1_probe.gd",
+	"res://tools/qa_sea3d_m2_combat_probe.gd",
+	"res://tools/qa_sea3d_m3_opensea_probe.gd",
+	"res://tools/qa_sea3d_m4_ecosystem_probe.gd",
+	"res://tools/qa_sea_horizon_probe.gd",
+	"res://tools/qa_town_map_view_probe.gd",
+	"res://tools/qa_town_multicity_probe.gd",
+	"res://tools/qa_town_mvp_logic_probe.gd",
+	"res://tools/qa_town_mvp_m3_probe.gd",
+	# 2026-12-29 十四城活城作息与开放世界漫游（M5-C/D/E + M6 + M7）
+	"res://scripts/town/TownFlavor.gd",
+	"res://scripts/town/TownLivingWorld.gd",
+	"res://tools/qa_mature_systems_probe.gd",
+	"res://tools/qa_town_expand3_probe.gd",
+	"res://tools/qa_town_expand6_probe.gd",
+	"res://tools/qa_town_living_world_probe.gd",
+	"res://tools/qa_town_open_world_probe.gd",
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；
@@ -388,6 +435,9 @@ const SCENES := [
 	"res://tools/qa_yard_transition_probe.tscn",
 	"res://tools/qa_w53_9_cutscene_input_probe.tscn",
 	"res://tools/qa_w53_9_port_banner_probe.tscn",
+	# 2026-12-28 真 3D 海疆场景（3789b6f5）
+	"res://scenes/OpenSea3D.tscn",
+	"res://scenes/SeaWorld3D.tscn",
 ]
 
 ## lane-z4 把 Ship/PirateShip 的炮弹场景改成 lazy load() 后，这几个弹道场景已确认无解析错误；

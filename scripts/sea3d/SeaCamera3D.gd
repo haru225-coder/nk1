@@ -21,6 +21,10 @@ var target_pitch_deg: float = -10.5
 var target_dist: float = 29.0
 var _dragging: bool = false
 var _manual_pitch: bool = false
+var _shake_amp: float = 0.0
+var _shake_left: float = 0.0
+var _shake_dur: float = 0.0
+var _shake_phase: float = 0.0
 
 
 func _ready() -> void:
@@ -41,6 +45,14 @@ func setup(p_target: Node3D, wf) -> void:
 
 func set_ocean_time(t: float) -> void:
 	_ocean_t = t
+
+
+func trigger_shake(amp: float = 0.35, dur: float = 0.16) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_shake_amp = maxf(_shake_amp, amp)
+	_shake_dur = maxf(dur, 0.05)
+	_shake_left = _shake_dur
 
 
 func set_orbit(p_yaw_offset_deg: float, p_pitch_deg: float, p_dist: float, snap: bool = false) -> void:
@@ -102,6 +114,16 @@ func update_pose(delta: float, instant: bool = false) -> void:
 	if _wave_field != null:
 		min_y = float(_wave_field.sample_surface_y(cam_pos.x, cam_pos.z, _ocean_t, 1.0)) + 1.85
 	cam_pos.y = maxf(cam_pos.y, min_y)
+
+	if not instant and _shake_left > 0.0:
+		_shake_left = maxf(_shake_left - maxf(delta, 0.0), 0.0)
+		var falloff := (_shake_left / maxf(_shake_dur, 0.05))
+		_shake_phase += maxf(delta, 0.0) * 46.0
+		var right_axis := Vector3(cos(look_yaw), 0.0, sin(look_yaw))
+		var shake_off := right_axis * (sin(_shake_phase) * _shake_amp * falloff) + Vector3.UP * (cos(_shake_phase * 1.37) * _shake_amp * 0.6 * falloff)
+		look_pt += shake_off
+		if _shake_left <= 0.0:
+			_shake_amp = 0.0
 
 	cam.look_at_from_position(cam_pos, look_pt, Vector3.UP)
 

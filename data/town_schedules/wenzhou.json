@@ -6,46 +6,267 @@
       "npc_id": "he_wenzhou",
       "name": "何抢风",
       "rules": [
-        { "id": "hw_dock", "when": { "monsoon_in": ["ne", "sw"], "time_slot": "any" }, "landmark": "shuomen_dock", "status": "在朔门码头看风候潮" },
-        { "id": "hw_default", "when": { "time_slot": "any" }, "landmark": "oujiang_ferry", "status": "在瓯江渡口听水情" }
+        {
+          "id": "hw_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "shuomen_dock",
+          "status": "晨潮立朔门码头辨瓯江风势"
+        },
+        {
+          "id": "hw_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "oujiang_ferry",
+          "status": "午在瓯江渡口听上下游水情"
+        },
+        {
+          "id": "hw_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "wz_teahouse",
+          "status": "暮至永嘉茶坊吃茶叙海路"
+        },
+        {
+          "id": "hw_dock",
+          "when": {
+            "monsoon_in": [
+              "ne",
+              "sw"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "shuomen_dock",
+          "status": "在朔门码头看风候潮"
+        },
+        {
+          "id": "hw_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "oujiang_ferry",
+          "status": "在瓯江渡口听水情"
+        }
       ]
     },
     {
       "npc_id": "sun_qiaoshou",
       "name": "孙巧手",
       "rules": [
-        { "id": "sq_market", "when": { "day_mod": [5, 3], "time_slot": "any" }, "landmark": "wz_lacquer_shop", "status": "在漆器铺挑拣新漆盒" },
-        { "id": "sq_default", "when": { "time_slot": "any" }, "landmark": "wz_lacquer_yard", "status": "在漆坊监督髹漆阴干" }
+        {
+          "id": "sq_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "wz_lacquer_yard",
+          "status": "晨查漆坊阴干漆胎成色"
+        },
+        {
+          "id": "sq_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "wz_lacquer_shop",
+          "status": "午坐漆器铺接待南北客商"
+        },
+        {
+          "id": "sq_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "huagai_hill",
+          "status": "暮登华盖山亭乘凉听松"
+        },
+        {
+          "id": "sq_market",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "wz_lacquer_shop",
+          "status": "在漆器铺挑拣新漆盒"
+        },
+        {
+          "id": "sq_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "wz_lacquer_yard",
+          "status": "在漆坊监督髹漆阴干"
+        }
       ]
     },
     {
       "npc_id": "wang_xin",
       "name": "王信",
       "rules": [
-        { "id": "wx_war", "when": { "war_in": ["contested", "besieged", "closed"], "time_slot": "any" }, "landmark": "wz_shibo", "status": "守市舶务查验入江船引" },
-        { "id": "wx_default", "when": { "time_slot": "any" }, "landmark": "wz_tafang", "status": "在江边塌房点验大宗货箱" }
+        {
+          "id": "wx_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "wz_shibo",
+          "status": "守市舶务查验入江船引"
+        },
+        {
+          "id": "wx_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "wz_shibo",
+          "status": "晨赴市舶务查验入江船引"
+        },
+        {
+          "id": "wx_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "wz_tafang",
+          "status": "午在江边塌房点验大宗货箱"
+        },
+        {
+          "id": "wx_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "yongjia_market",
+          "status": "暮巡永嘉市问丝漆时价"
+        },
+        {
+          "id": "wx_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "wz_tafang",
+          "status": "在江边塌房点验大宗货箱"
+        }
       ]
     },
     {
       "npc_id": "chen_yizhong",
       "name": "陈宜中",
       "rules": [
-        { "id": "cy_temple", "when": { "days": [1, 15], "time_slot": "any" }, "landmark": "jiangxin_isle", "status": "渡江赴江心寺拜佛赏塔" },
-        { "id": "cy_default", "when": { "time_slot": "any" }, "landmark": "yongjia_academy", "status": "在永嘉书院讲事功旧章" }
+        {
+          "id": "cy_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "yongjia_academy",
+          "status": "晨在永嘉书院讲授事功旧章"
+        },
+        {
+          "id": "cy_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "huagai_hill",
+          "status": "午登华盖山亭俯览斗城"
+        },
+        {
+          "id": "cy_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "jiangxin_isle",
+          "status": "暮渡江心屿望双塔晚钟"
+        },
+        {
+          "id": "cy_temple",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "jiangxin_isle",
+          "status": "渡江赴江心寺拜佛赏塔"
+        },
+        {
+          "id": "cy_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "yongjia_academy",
+          "status": "在永嘉书院讲事功旧章"
+        }
       ]
     },
     {
       "npc_id": "shao_xiaoyi",
       "name": "邵小乙",
       "rules": [
-        { "id": "sx_citrus", "when": { "months": [10, 11], "time_slot": "any" }, "landmark": "wz_citrus_grove", "status": "往西郊柑园采买新熟温柑" },
-        { "id": "sx_default", "when": { "time_slot": "any" }, "landmark": "wz_teahouse", "status": "在茶坊里打探瓯越商信" }
+        {
+          "id": "sx_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "yongjia_market",
+          "status": "晨逛永嘉市打听茶米行情"
+        },
+        {
+          "id": "sx_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "shuomen_dock",
+          "status": "午赴朔门码头探北上船期"
+        },
+        {
+          "id": "sx_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "wz_teahouse",
+          "status": "暮回永嘉茶坊记商信短札"
+        },
+        {
+          "id": "sx_citrus",
+          "when": {
+            "months": [
+              10,
+              11
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "wz_citrus_grove",
+          "status": "往西郊柑园采买新熟温柑"
+        },
+        {
+          "id": "sx_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "wz_teahouse",
+          "status": "在茶坊里打探瓯越商信"
+        }
       ]
     }
   ],
   "visitor_pool": {
     "daily_count": 2,
-    "preferred_landmarks": ["shuomen_dock", "wz_teahouse", "yongjia_market"],
-    "candidates": ["xie_ao", "zhu_qing", "zhang_jin", "merchant_lin", "monk_jinghai"]
+    "preferred_landmarks": [
+      "shuomen_dock",
+      "wz_teahouse",
+      "yongjia_market"
+    ],
+    "candidates": [
+      "xie_ao",
+      "zhu_qing",
+      "zhang_jin",
+      "merchant_lin",
+      "monk_jinghai"
+    ]
   }
 }

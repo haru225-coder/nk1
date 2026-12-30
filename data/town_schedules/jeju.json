@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "port_id": "jeju",
+  "residents": [
+    {
+      "npc_id": "jin_tanluo",
+      "name": "金耽罗",
+      "rules": [
+        {
+          "id": "jt_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "jj_market",
+          "status": "晨在耽罗市通事评议参皮价"
+        },
+        {
+          "id": "jt_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "jj_horse",
+          "status": "午赴高原牧马场察看马群成色"
+        },
+        {
+          "id": "jt_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "jj_stone",
+          "status": "暮归黑石墙村客栈与客商夜话"
+        },
+        {
+          "id": "jt_horse",
+          "when": {
+            "months": [
+              9,
+              10
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "jj_horse",
+          "status": "赴高原牧马场点验秋驹"
+        },
+        {
+          "id": "jt_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "jj_market",
+          "status": "在耽罗市通事评议参皮行情"
+        }
+      ]
+    },
+    {
+      "npc_id": "jeong_yusun",
+      "name": "郑有淳",
+      "rules": [
+        {
+          "id": "jy_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "jj_paper",
+          "status": "晨在溪边纸栈翻检新晒高丽纸"
+        },
+        {
+          "id": "jy_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "jj_warehouse",
+          "status": "午在石墙塌房清点往来货单"
+        },
+        {
+          "id": "jy_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "jj_ferry",
+          "status": "暮赴黑石渡海口候晚潮船信"
+        },
+        {
+          "id": "jy_paper",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "jj_paper",
+          "status": "在溪边纸栈翻检新晒高丽厚纸"
+        },
+        {
+          "id": "jy_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "jj_warehouse",
+          "status": "在石墙塌房清点往来货单"
+        }
+      ]
+    },
+    {
+      "npc_id": "kim_tongjeong",
+      "name": "金通精",
+      "rules": [
+        {
+          "id": "kt_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "jj_halla_watch",
+          "status": "登汉拿了望台戒严观海"
+        },
+        {
+          "id": "kt_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "jj_gate",
+          "status": "晨坐耽罗官衙门楼查核来船"
+        },
+        {
+          "id": "kt_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "jj_halla_watch",
+          "status": "午登汉拿了望台远眺全岛海面"
+        },
+        {
+          "id": "kt_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "jj_gate",
+          "status": "暮回官衙门楼签发夜禁令"
+        },
+        {
+          "id": "kt_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "jj_gate",
+          "status": "坐镇耽罗官衙门楼查核来船"
+        }
+      ]
+    },
+    {
+      "npc_id": "bae_jungsong",
+      "name": "裴仲孙",
+      "rules": [
+        {
+          "id": "bj_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "jj_stone",
+          "status": "晨在黑石墙村与乡老议岛防"
+        },
+        {
+          "id": "bj_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "jj_temple",
+          "status": "午赴汉拿法华寺静思问禅"
+        },
+        {
+          "id": "bj_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "jj_sable",
+          "status": "暮巡石崖貂皮滩看北来皮船"
+        },
+        {
+          "id": "bj_temple",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "jj_temple",
+          "status": "赴汉拿法华寺敬香静思"
+        },
+        {
+          "id": "bj_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "jj_stone",
+          "status": "在黑石墙村与乡老议事"
+        }
+      ]
+    },
+    {
+      "npc_id": "ban_bu",
+      "name": "潘阜",
+      "rules": [
+        {
+          "id": "bb_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "jj_ferry",
+          "status": "晨在黑石渡海口候东来风帆"
+        },
+        {
+          "id": "bb_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "jj_ginseng",
+          "status": "午赴山脚人参栈分拣白须好参"
+        },
+        {
+          "id": "bb_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "jj_haenyeo",
+          "status": "暮访海女村收鲜鲍海菜"
+        },
+        {
+          "id": "bb_ginseng",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "jj_ginseng",
+          "status": "在山脚人参栈分拣白须好参"
+        },
+        {
+          "id": "bb_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "jj_ferry",
+          "status": "在黑石渡海口候东来风帆"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": [
+      "jj_ferry",
+      "jj_market",
+      "jj_stone"
+    ],
+    "candidates": [
+      "kim_banggyeong",
+      "zhu_qing",
+      "tsushima_kotaro",
+      "han_deukryong",
+      "behali"
+    ]
+  }
+}

@@ -111,12 +111,18 @@ func _run() -> void:
 	root.add_child(main)
 	await _settle(6)
 
-	# --- Suite 1: 泉州与福州岸带双轨入口 & 1280×720 零越界重叠 & 守城/终局屏蔽 ---
+	# --- Suite 1: 泉州（默认坊市→回岸带）与福州（传统岸带）双轨入口 & 1280×720 零越界重叠 & 守城/终局屏蔽 ---
 	print("== S1 岸带双轨入口与 1280×720 布局")
 	for pid in ["quanzhou", "fuzhou"]:
 		_reset_port(gs, gm, cal, fleet, crew, eco, pid)
 		main.load_scene(pid)
 		await _settle(4)
+		if pid == "quanzhou":
+			var tmv_def: Control = main.get("_town_map_view")
+			var btn_t3d := _find_button_by_name(tmv_def, "BtnLeavePort3D")
+			_check(tmv_def != null and tmv_def.visible and btn_t3d != null and btn_t3d.text == "亲航", "quanzhou 默认弹出坊市且底栏含「亲航」钮")
+			main.call("_on_town_return_shore")
+			await _settle(3)
 		var btn_classic := _find_button_by_text(main.port_mode, "看风")
 		var btn_3d := _find_button_by_name(main.port_mode, "SailOpenSea3D")
 		_check(btn_classic != null and btn_3d != null and btn_3d.text == "亲航", "%s 岸带同时显示「看风」与「亲航」" % pid)

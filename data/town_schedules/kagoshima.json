@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "port_id": "kagoshima",
+  "residents": [
+    {
+      "npc_id": "takezaki_suenaga",
+      "name": "竹崎季长",
+      "rules": [
+        {
+          "id": "ts_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "kg_gate",
+          "status": "披甲值守海防郡门盘查外来船客"
+        },
+        {
+          "id": "ts_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "kg_gun",
+          "status": "晨在萨摩郡衙呈递海防军状"
+        },
+        {
+          "id": "ts_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "kg_gate",
+          "status": "午巡海防郡门检视来往文书"
+        },
+        {
+          "id": "ts_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "kg_bridge",
+          "status": "暮过川桥寓所歇马看川流"
+        },
+        {
+          "id": "ts_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "kg_gun",
+          "status": "在萨摩郡衙呈递海防军状"
+        }
+      ]
+    },
+    {
+      "npc_id": "tsushima_kotaro",
+      "name": "对马小太郎",
+      "rules": [
+        {
+          "id": "tk_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "kg_bonotsu",
+          "status": "晨在坊津港照看候潮入港宋船"
+        },
+        {
+          "id": "tk_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "kg_sulfur",
+          "status": "午赴硫黄浜与唐商议价点袋"
+        },
+        {
+          "id": "tk_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "kg_mannose",
+          "status": "暮看万之濑川口潮退沙浅"
+        },
+        {
+          "id": "tk_sulfur",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "kg_sulfur",
+          "status": "在硫黄浜与唐商议价点袋"
+        },
+        {
+          "id": "tk_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "kg_bonotsu",
+          "status": "在坊津港照看候潮入港的宋船"
+        }
+      ]
+    },
+    {
+      "npc_id": "tsushima_tajiro_yajiro",
+      "name": "塔二郎、弥二郎",
+      "rules": [
+        {
+          "id": "tt_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "kg_naya",
+          "status": "晨开海边纳屋清点硫黄米包"
+        },
+        {
+          "id": "tt_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "kg_gold",
+          "status": "午在砂金浜帮衬秤检川口砂金"
+        },
+        {
+          "id": "tt_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "kg_bonotsu",
+          "status": "暮回坊津港守船装货"
+        },
+        {
+          "id": "tt_gold",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "kg_gold",
+          "status": "在砂金浜帮衬秤检川口砂金"
+        },
+        {
+          "id": "tt_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "kg_naya",
+          "status": "在海边纳屋清点硫黄米包"
+        }
+      ]
+    },
+    {
+      "npc_id": "so_sukekuni",
+      "name": "宗助国",
+      "rules": [
+        {
+          "id": "ss_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "kg_shrine",
+          "status": "晨登火山神社参拜祈海波宁"
+        },
+        {
+          "id": "ss_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "kg_smith",
+          "status": "午在刀工场察看萨摩刀淬刃火候"
+        },
+        {
+          "id": "ss_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "kg_gun",
+          "status": "暮赴萨摩郡衙议定防务"
+        },
+        {
+          "id": "ss_shrine",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "kg_shrine",
+          "status": "登火山神社参拜祈求海波安宁"
+        },
+        {
+          "id": "ss_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "kg_smith",
+          "status": "在刀工场察看萨摩刀淬刃火候"
+        }
+      ]
+    },
+    {
+      "npc_id": "shoni_yukiyasu",
+      "name": "少弐経資",
+      "rules": [
+        {
+          "id": "sy_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "kg_tea",
+          "status": "晨于宋茶茶室点抹茶听西海讯"
+        },
+        {
+          "id": "sy_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "kg_grove",
+          "status": "午巡山间柑橘园视察果收"
+        },
+        {
+          "id": "sy_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "kg_bridge",
+          "status": "暮至川桥寓所读宋船来信"
+        },
+        {
+          "id": "sy_grove",
+          "when": {
+            "months": [
+              11,
+              12,
+              1
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "kg_grove",
+          "status": "巡视山间柑橘园采办冬果"
+        },
+        {
+          "id": "sy_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "kg_tea",
+          "status": "在宋茶茶室品抹茶听西海消息"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": [
+      "kg_bonotsu",
+      "kg_tea",
+      "kg_sulfur"
+    ],
+    "candidates": [
+      "kondo_saburo",
+      "nampo_shomyo",
+      "wang_zhiku",
+      "jinghai_shami",
+      "hojo_tokimune"
+    ]
+  }
+}

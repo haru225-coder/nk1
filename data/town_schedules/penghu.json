@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "port_id": "penghu",
+  "residents": [
+    {
+      "npc_id": "niu_lver",
+      "name": "牛驴儿",
+      "rules": [
+        {
+          "id": "nl_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "ph_yugang",
+          "status": "晨立澎湖渔港石阶守船看潮"
+        },
+        {
+          "id": "nl_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "ph_chuanwu",
+          "status": "午赴避风澳船坞帮衬修船板"
+        },
+        {
+          "id": "nl_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "ph_shiwu",
+          "status": "暮归玄武石屋村补网烤鱼"
+        },
+        {
+          "id": "nl_yard",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "ph_chuanwu",
+          "status": "在避风澳船坞帮衬修船板"
+        },
+        {
+          "id": "nl_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "ph_yugang",
+          "status": "在澎湖渔港石阶守船看潮"
+        }
+      ]
+    },
+    {
+      "npc_id": "pisheye_tiezai",
+      "name": "铁仔",
+      "rules": [
+        {
+          "id": "pt_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "ph_pirate",
+          "status": "晨守石缝暗澳查望外海帆影"
+        },
+        {
+          "id": "pt_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "ph_liehu",
+          "status": "午上猎户坡晾晒新剥鹿皮"
+        },
+        {
+          "id": "pt_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "ph_shichang",
+          "status": "暮到澳口岛市换盐米酒水"
+        },
+        {
+          "id": "pt_hunt",
+          "when": {
+            "months": [
+              10,
+              11
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "ph_liehu",
+          "status": "上猎户坡晾晒新剥鹿皮"
+        },
+        {
+          "id": "pt_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "ph_pirate",
+          "status": "守石缝暗澳查望过路帆影"
+        }
+      ]
+    },
+    {
+      "npc_id": "wang_dayou",
+      "name": "汪大猷",
+      "rules": [
+        {
+          "id": "wd_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "ph_yuzhai",
+          "status": "晨驻屿寨门楼巡视晋江外防"
+        },
+        {
+          "id": "wd_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "ph_wangtou",
+          "status": "午登望头山书亭远眺外洋海道"
+        },
+        {
+          "id": "wd_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "ph_tianhou",
+          "status": "暮赴灵惠妃庙敬香祈海静"
+        },
+        {
+          "id": "wd_temple",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "ph_tianhou",
+          "status": "赴灵惠妃庙敬香祈海静"
+        },
+        {
+          "id": "wd_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "ph_yuzhai",
+          "status": "驻屿寨门楼巡视晋江外防"
+        }
+      ]
+    },
+    {
+      "npc_id": "sanyu_alon",
+      "name": "阿隆",
+      "rules": [
+        {
+          "id": "sa_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "ph_shiwu",
+          "status": "晨在石屋村整理渔具晒干鱼"
+        },
+        {
+          "id": "sa_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "ph_shichang",
+          "status": "午在澳口岛市以鱼干换米盐"
+        },
+        {
+          "id": "sa_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "ph_yantian",
+          "status": "暮过石堤盐田帮运白盐袋"
+        },
+        {
+          "id": "sa_market",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "ph_shichang",
+          "status": "在澳口岛市以干鱼换盐米"
+        },
+        {
+          "id": "sa_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "ph_shiwu",
+          "status": "在石屋村补网闲谈风汛"
+        }
+      ]
+    },
+    {
+      "npc_id": "mayi_batu",
+      "name": "巴都",
+      "rules": [
+        {
+          "id": "mb_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "ph_bushui",
+          "status": "晨带水手往补水井汲取淡水"
+        },
+        {
+          "id": "mb_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "ph_cang",
+          "status": "午在石墙塌房点检寄存鹿皮"
+        },
+        {
+          "id": "mb_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "ph_yugang",
+          "status": "暮回澎湖渔港核看泊舟缆绳"
+        },
+        {
+          "id": "mb_well",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "ph_bushui",
+          "status": "带水手往补水井汲取淡水"
+        },
+        {
+          "id": "mb_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "ph_cang",
+          "status": "在石墙塌房点检寄存鹿皮"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": [
+      "ph_yugang",
+      "ph_shiwu",
+      "ph_shichang"
+    ],
+    "candidates": [
+      "malik_al_saleh",
+      "zhao_rushi",
+      "wu_zhen",
+      "yang_xiang",
+      "ruan_jian",
+      "pilot_ana"
+    ]
+  }
+}

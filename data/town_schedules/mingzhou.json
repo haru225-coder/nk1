@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "port_id": "mingzhou",
+  "residents": [
+    {
+      "npc_id": "ye_shibo",
+      "name": "叶市舶",
+      "rules": [
+        {
+          "id": "ys_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "mz_shibo",
+          "status": "坐镇庆元市舶司查核倭韩船引"
+        },
+        {
+          "id": "ys_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "mz_shibo",
+          "status": "晨坐庆元市舶司验倭韩船引"
+        },
+        {
+          "id": "ys_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "mz_sanjiang_dock",
+          "status": "午赴三江口码头巡视来船"
+        },
+        {
+          "id": "ys_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "mz_teahouse",
+          "status": "暮至码头茶坊听四明船讯"
+        },
+        {
+          "id": "ys_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "mz_shibo",
+          "status": "在市舶司廊下按会子核抽解"
+        }
+      ]
+    },
+    {
+      "npc_id": "gu_sanjiang",
+      "name": "顾三江",
+      "rules": [
+        {
+          "id": "gs_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "mz_sanjiang_dock",
+          "status": "晨在三江口看甬江水色候潮"
+        },
+        {
+          "id": "gs_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "mz_dongjin_bridge",
+          "status": "午立东津浮桥察奉化江急流"
+        },
+        {
+          "id": "gs_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "mz_houtao_hill",
+          "status": "暮登候涛山亭望海门晚潮"
+        },
+        {
+          "id": "gs_dock",
+          "when": {
+            "monsoon_in": [
+              "ne",
+              "sw"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "mz_sanjiang_dock",
+          "status": "在三江口看水色候东航潮汛"
+        },
+        {
+          "id": "gs_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "mz_dongjin_bridge",
+          "status": "立东津浮桥望奉化江水流"
+        }
+      ]
+    },
+    {
+      "npc_id": "zhu_qing",
+      "name": "朱清",
+      "rules": [
+        {
+          "id": "zq_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "mz_shipyard_yard",
+          "status": "晨赴四明船坞督看福船合拢"
+        },
+        {
+          "id": "zq_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "mz_tafang",
+          "status": "午在江边塌房点数北运货箱"
+        },
+        {
+          "id": "zq_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "mz_teahouse",
+          "status": "暮坐茶坊与船头议北路风信"
+        },
+        {
+          "id": "zq_yard",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "mz_shipyard_yard",
+          "status": "在四明船坞盯看福船肋骨合拢"
+        },
+        {
+          "id": "zq_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "mz_tafang",
+          "status": "在江边塌房点数北运货箱"
+        }
+      ]
+    },
+    {
+      "npc_id": "zhang_xuan",
+      "name": "张瑄",
+      "rules": [
+        {
+          "id": "zx_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "mz_market",
+          "status": "晨巡三江坊市问生丝茶价"
+        },
+        {
+          "id": "zx_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "mz_tafang",
+          "status": "午去江边塌房核对仓单"
+        },
+        {
+          "id": "zx_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "mz_residence",
+          "status": "暮归城西寓所整理航账"
+        },
+        {
+          "id": "zx_market",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "mz_market",
+          "status": "在三江坊市问询生丝茶价"
+        },
+        {
+          "id": "zx_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "mz_teahouse",
+          "status": "在码头茶坊听四明船客闲话"
+        }
+      ]
+    },
+    {
+      "npc_id": "jinghai_shami",
+      "name": "净海记名沙弥",
+      "rules": [
+        {
+          "id": "jh_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "mz_tiantong",
+          "status": "晨在太白天童寺迎送东国僧"
+        },
+        {
+          "id": "jh_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "mz_ashoka",
+          "status": "午赴阿育王舍利塔抄经"
+        },
+        {
+          "id": "jh_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "mz_academy_exam",
+          "status": "暮游府学廊下拜访乡贤"
+        },
+        {
+          "id": "jh_ashoka",
+          "when": {
+            "months": [
+              4,
+              9
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "mz_ashoka",
+          "status": "赴阿育王寺随喜舍利瞻礼"
+        },
+        {
+          "id": "jh_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "mz_tiantong",
+          "status": "在太白天童寺迎送东国僧侣"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": [
+      "mz_sanjiang_dock",
+      "mz_teahouse",
+      "mz_market"
+    ],
+    "candidates": [
+      "nampo_shomyo",
+      "cai_qixing",
+      "folian",
+      "han_deukryong",
+      "xie_ao"
+    ]
+  }
+}

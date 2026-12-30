@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "port_id": "ryukyu",
+  "residents": [
+    {
+      "npc_id": "pilot_ana",
+      "name": "阿那",
+      "rules": [
+        {
+          "id": "pa_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "rk_jetty",
+          "status": "晨立泊岸石埠观云色辨黑潮"
+        },
+        {
+          "id": "pa_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "rk_pilot",
+          "status": "午在舵工楼校订南岛针路图"
+        },
+        {
+          "id": "pa_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "rk_coral",
+          "status": "暮巡珊瑚浜察看退潮暗礁"
+        },
+        {
+          "id": "pa_jetty",
+          "when": {
+            "monsoon_in": [
+              "ne",
+              "sw"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "rk_jetty",
+          "status": "在泊岸石埠观云辩潮"
+        },
+        {
+          "id": "pa_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "rk_pilot",
+          "status": "在舵工楼校订南岛针路"
+        }
+      ]
+    },
+    {
+      "npc_id": "ana_tongxiang",
+      "name": "阿那同乡",
+      "rules": [
+        {
+          "id": "at_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "rk_beach",
+          "status": "晨在白浜沙滩晾晒修补布帆"
+        },
+        {
+          "id": "at_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "rk_coral",
+          "status": "午下珊瑚浜摸探航标水深"
+        },
+        {
+          "id": "at_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "rk_pilot",
+          "status": "暮回舵工楼歇脚喝碗热汤"
+        },
+        {
+          "id": "at_coral",
+          "when": {
+            "months": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "rk_coral",
+          "status": "于珊瑚浜摸探航标浅礁"
+        },
+        {
+          "id": "at_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "rk_beach",
+          "status": "在白浜沙滩晾晒布帆"
+        }
+      ]
+    },
+    {
+      "npc_id": "eiso",
+      "name": "英祖",
+      "rules": [
+        {
+          "id": "ei_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "rk_gusuku",
+          "status": "晨坐珊瑚石城砦听岛民禀事"
+        },
+        {
+          "id": "ei_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "rk_temple",
+          "status": "午往石坡祈年祠查看岁祀供具"
+        },
+        {
+          "id": "ei_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "rk_watch",
+          "status": "暮登城砦了望台眺北来商舶"
+        },
+        {
+          "id": "ei_temple",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "rk_temple",
+          "status": "往石坡祈年祠主持岁祷"
+        },
+        {
+          "id": "ei_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "rk_gusuku",
+          "status": "坐镇珊瑚石城砦接见海客"
+        }
+      ]
+    },
+    {
+      "npc_id": "han_deukryong",
+      "name": "韩得龙",
+      "rules": [
+        {
+          "id": "hd_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "rk_sulfur",
+          "status": "晨随山民往硫黄谷点验黄袋"
+        },
+        {
+          "id": "hd_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "rk_warehouse",
+          "status": "午在珊瑚石塌房查点存货"
+        },
+        {
+          "id": "hd_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "rk_market",
+          "status": "暮到珊瑚互市滩问瓷铜换价"
+        },
+        {
+          "id": "hd_sulfur",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "rk_sulfur",
+          "status": "随山民往硫黄谷点验黄袋"
+        },
+        {
+          "id": "hd_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "rk_warehouse",
+          "status": "在珊瑚石塌房看管货袋"
+        }
+      ]
+    },
+    {
+      "npc_id": "chen_hui",
+      "name": "陳輝",
+      "rules": [
+        {
+          "id": "ch_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "rk_watch",
+          "status": "晨登城砦了望台记风向水势"
+        },
+        {
+          "id": "ch_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "rk_market",
+          "status": "午在珊瑚互市滩以瓷换鹿皮"
+        },
+        {
+          "id": "ch_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "rk_inlet",
+          "status": "暮查礁缝暗澳夜泊舟楫"
+        },
+        {
+          "id": "ch_market",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "rk_market",
+          "status": "在珊瑚互市滩以瓷换鹿皮"
+        },
+        {
+          "id": "ch_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "rk_watch",
+          "status": "登城砦了望台眺北来帆影"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": [
+      "rk_jetty",
+      "rk_pilot",
+      "rk_market"
+    ],
+    "candidates": [
+      "liu_run",
+      "zhang_hao",
+      "yang_xiang",
+      "wu_zhidou",
+      "mayi_batu",
+      "sanyu_alon"
+    ]
+  }
+}

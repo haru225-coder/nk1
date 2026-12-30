@@ -170,6 +170,16 @@ func set_orders_disabled(disabled: bool) -> void:
 	_sync_order_ui()
 
 
+## 显示或隐藏下缘航法三策拨签（供 3D 开放海疆等无需三策拨签的场景复用罗盘）
+func set_orders_visible(vis: bool) -> void:
+	_ensure_order_row()
+	_order_row.visible = vis
+	var target_sz := WIDGET_SIZE if vis else Vector2(WIDGET_SIZE.x, 196.0)
+	custom_minimum_size = target_sz
+	size = target_sz
+	queue_redraw()
+
+
 ## 按航法枚举值注入拨签悬停提示
 func set_order_tooltips(tooltips: Dictionary) -> void:
 	_order_tooltips = tooltips.duplicate()

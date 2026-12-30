@@ -1,7 +1,12 @@
 {
   "schema_version": 1,
   "port_id": "quanzhou",
-  "time_slots": ["any", "morning", "noon", "dusk"],
+  "time_slots": [
+    "any",
+    "morning",
+    "noon",
+    "dusk"
+  ],
   "residents": [
     {
       "npc_id": "pu_shougeng",
@@ -10,16 +15,47 @@
         {
           "id": "pu_war",
           "when": {
-            "war_in": ["contested", "besieged", "closed"],
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
             "time_slot": "any"
           },
           "landmark": "shibo_office",
           "status": "坐镇市舶司，查核出港船籍"
         },
         {
+          "id": "ps_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "shibo_office",
+          "status": "晨间批阅市舶引册"
+        },
+        {
+          "id": "ps_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "houzhu_dock",
+          "status": "午时巡检后渚番舶抽解"
+        },
+        {
+          "id": "ps_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "jubao_market",
+          "status": "暮时核看聚宝街牙行账目"
+        },
+        {
           "id": "pu_fanfang",
           "when": {
-            "days": [1, 15],
+            "days": [
+              1,
+              15
+            ],
             "time_slot": "any"
           },
           "landmark": "fanfang_quarter",
@@ -40,9 +76,36 @@
       "name": "林阿舶",
       "rules": [
         {
+          "id": "ml_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "houzhu_dock",
+          "status": "晨潮盯舱点验来货"
+        },
+        {
+          "id": "ml_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "jubao_market",
+          "status": "午市在聚宝街问丝瓷价"
+        },
+        {
+          "id": "ml_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "citong_lane",
+          "status": "暮归刺桐巷吃茶听风"
+        },
+        {
           "id": "lin_monsoon",
           "when": {
-            "monsoon_in": ["ne", "sw"],
+            "monsoon_in": [
+              "ne",
+              "sw"
+            ],
             "time_slot": "any"
           },
           "landmark": "houzhu_dock",
@@ -51,7 +114,10 @@
         {
           "id": "lin_market",
           "when": {
-            "day_mod": [2, 0],
+            "day_mod": [
+              2,
+              0
+            ],
             "time_slot": "any"
           },
           "landmark": "jubao_market",
@@ -72,9 +138,36 @@
       "name": "净海",
       "rules": [
         {
+          "id": "mj_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "kaiyuan_temple",
+          "status": "晨钟下在双塔院中校碑"
+        },
+        {
+          "id": "mj_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "quanzhou_exam",
+          "status": "午赴贡院访士子借抄旧志"
+        },
+        {
+          "id": "mj_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "shunji_shrine",
+          "status": "暮游顺济宫观香客归舟"
+        },
+        {
           "id": "jinghai_rub",
           "when": {
-            "day_mod": [7, 0],
+            "day_mod": [
+              7,
+              0
+            ],
             "time_slot": "any"
           },
           "landmark": "luoyang_jiuri",
@@ -95,9 +188,36 @@
       "name": "马鲁丁",
       "rules": [
         {
+          "id": "mr_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "fanfang_quarter",
+          "status": "晨礼罢守清净寺外旧货肆"
+        },
+        {
+          "id": "mr_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "jubao_market",
+          "status": "午间在聚宝街香药巷议价"
+        },
+        {
+          "id": "mr_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "guild_hall",
+          "status": "暮至商行会馆结清蕃商账"
+        },
+        {
           "id": "maru_market",
           "when": {
-            "day_mod": [5, 3],
+            "day_mod": [
+              5,
+              3
+            ],
             "time_slot": "any"
           },
           "landmark": "jubao_market",
@@ -118,9 +238,36 @@
       "name": "林华",
       "rules": [
         {
+          "id": "lh_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "houzhu_dock",
+          "status": "晨起在后渚码头理缆候雇"
+        },
+        {
+          "id": "lh_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "guild_hall",
+          "status": "午在商行会馆打听船缺"
+        },
+        {
+          "id": "lh_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "citong_lane",
+          "status": "暮坐刺桐巷酒馆歇脚"
+        },
+        {
           "id": "linhua_dock",
           "when": {
-            "day_mod": [2, 0],
+            "day_mod": [
+              2,
+              0
+            ],
             "time_slot": "any"
           },
           "landmark": "houzhu_dock",
@@ -139,6 +286,10 @@
   ],
   "visitor_pool": {
     "daily_count": 2,
-    "preferred_landmarks": ["citong_lane", "houzhu_dock", "jubao_market"]
+    "preferred_landmarks": [
+      "citong_lane",
+      "houzhu_dock",
+      "jubao_market"
+    ]
   }
 }

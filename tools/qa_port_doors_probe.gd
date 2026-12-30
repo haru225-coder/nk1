@@ -37,6 +37,11 @@ func _init() -> void:
 	call_deferred("_run")
 
 
+func _quit_restored(code: int) -> void:
+	ProjectSettings.set_setting("nk1/town_map_default", true)
+	quit(code)
+
+
 func _run() -> void:
 	root.size = Vector2i(VIEW)
 	_contract = ShotGate.contract_mode()
@@ -46,6 +51,7 @@ func _run() -> void:
 		return
 	if not _contract:
 		DirAccess.make_dir_recursive_absolute(OUT_DIR)
+	ProjectSettings.set_setting("nk1/town_map_default", false)
 	print("QA_PORT_DOORS_BEGIN")
 
 	var cine_src: GDScript = load("res://scripts/cutscene/Cinematics.gd") as GDScript
@@ -61,12 +67,12 @@ func _run() -> void:
 	# 被测树自检（lane w24-b5 接 wave23-a9 共用面）：Main 挂不出 / 挂空壳秒级判红；字段在过帧后点名
 	_main = ShotGate.start_tree_probe("res://scenes/Main.tscn", _fails, "PortDoors Main")
 	if _main == null:
-		quit(ShotGate.finish_contract(TAG, _fails) if _contract else ShotGate.finish_shots(TAG, _saved, EXPECTED_SHOTS, OUT_DIR, _fails))
+		_quit_restored(ShotGate.finish_contract(TAG, _fails) if _contract else ShotGate.finish_shots(TAG, _saved, EXPECTED_SHOTS, OUT_DIR, _fails))
 		return
 	root.add_child(_main)
 	await _settle(10)
 	if not ShotGate.check_fields(_main, {"current_scene_id": "Main.gd Parse Error / load_scene 断"}, _fails, "PortDoors Main"):
-		quit(ShotGate.finish_contract(TAG, _fails) if _contract else ShotGate.finish_shots(TAG, _saved, EXPECTED_SHOTS, OUT_DIR, _fails))
+		_quit_restored(ShotGate.finish_contract(TAG, _fails) if _contract else ShotGate.finish_shots(TAG, _saved, EXPECTED_SHOTS, OUT_DIR, _fails))
 		return
 
 	gs.from_dict({})
@@ -112,7 +118,7 @@ func _run() -> void:
 			await _settle(4)
 	await _shot("05_quanzhou_shut_tooltip")
 
-	quit(ShotGate.finish_contract(TAG, _fails) if _contract else ShotGate.finish_shots(TAG, _saved, EXPECTED_SHOTS, OUT_DIR, _fails))
+	_quit_restored(ShotGate.finish_contract(TAG, _fails) if _contract else ShotGate.finish_shots(TAG, _saved, EXPECTED_SHOTS, OUT_DIR, _fails))
 
 
 func _expect_doors(port_id: String) -> void:

@@ -2021,6 +2021,7 @@ func _close_companion_deck() -> void:
 # ── 泉州鸟瞰坊市双轨薄接入（M3，置尾不挪动前文行号，无单行转发）──
 const _TOWN_MAP_VIEW := preload("res://scripts/ui/TownMapView.gd")
 const _TOWN_RT := preload("res://scripts/town/TownRuntime.gd")
+const _TOWN_FLAVOR := preload("res://scripts/town/TownFlavor.gd")
 var _town_map_view: Control = null
 var _town_map_port := ""
 var _town_map_return_pending := false
@@ -2045,6 +2046,20 @@ func _should_auto_open_town_map(port_id: String) -> bool:
 	if _town_map_return_pending and _town_map_port == port_id:
 		return true
 	return _TOWN_RT.is_default_enabled()
+
+
+func _enrich_town_ctx(port_id: String, ctx: Dictionary) -> Dictionary:
+	var ap_left := int(ctx.get("tokens", 3))
+	var month := int(ctx.get("month", Calendar.month))
+	var day := int(ctx.get("day", Calendar.day))
+	var monsoon := str(ctx.get("monsoon", "calm"))
+	var slot: String = _TOWN_FLAVOR.resolve_time_slot(ap_left)
+	var preset: String = _TOWN_FLAVOR.resolve_ambient_preset(port_id, month, day, monsoon, slot)
+	ctx["time_slot"] = slot
+	ctx["ambient_preset"] = preset
+	ctx["has_districts"] = not _DISTRICT_BOOK.districts_of(port_id).is_empty()
+	ctx["open_world_roam"] = (DisplayServer.get_name() != "headless")
+	return ctx
 
 
 func _open_town_map(focus_lm: String = "", notice: String = "") -> void:
@@ -2074,11 +2089,11 @@ func _open_town_map(focus_lm: String = "", notice: String = "") -> void:
 	var target_lm := focus_lm
 	if target_lm == "" and _town_map_return_landmark != "":
 		target_lm = _town_map_return_landmark
-	var show_back: bool = not _TOWN_RT.is_default_enabled()
-	var ctx: Dictionary = _TOWN_RT.build_ctx(port_id, target_lm, notice, show_back)
+	var show_back: bool = true
+	var ctx: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, target_lm, notice, show_back, true))
 	var resolved: Dictionary = _TOWN_RT.resolve_schedule(port_id, ctx)
 	_town_last_resolved = resolved
-	var meta_labels: Dictionary = _TOWN_RT.build_meta_labels(port_id)
+	var meta_labels: Dictionary = _TOWN_RT.build_meta_labels(port_id, map_data, ctx)
 
 	if not is_instance_valid(_town_map_view):
 		var v: Control = _TOWN_MAP_VIEW.new()
@@ -2087,11 +2102,16 @@ func _open_town_map(focus_lm: String = "", notice: String = "") -> void:
 		add_child(v)
 		v.connect("facility_requested", _on_town_facility_requested)
 		v.connect("district_requested", _on_town_district_requested)
+		v.connect("errand_requested", _on_town_errand_requested)
 		v.connect("npc_requested", _on_town_npc_requested)
 		v.connect("special_event_requested", _on_town_special_event_requested)
 		v.connect("leave_port_requested", _on_town_leave_port)
 		v.connect("wait_day_requested", _on_town_wait_day)
 		v.connect("directory_requested", _on_town_directory)
+		v.connect("ledger_requested", _on_town_ledger_requested)
+		v.connect("companions_requested", _on_town_companions_requested)
+		v.connect("save_requested", _on_town_save_requested)
+		v.connect("codex_requested", _on_town_codex_requested)
 		v.connect("return_shore_requested", _on_town_return_shore)
 		v.connect("landmark_arrived", _on_town_landmark_arrived)
 		v.connect("leave_port_3d_requested", _on_town_leave_port_3d)
@@ -2131,6 +2151,19 @@ func _on_town_landmark_arrived(lm_id: String) -> void:
 	if lm_id != "":
 		GameState.town_landmark = lm_id
 		_town_map_return_landmark = lm_id
+		var kind := "lane"
+		for lm in _town_map_data_cache.get("landmarks", []):
+			if lm is Dictionary and str(lm.get("id", "")) == lm_id:
+				kind = str(lm.get("icon_kind", "lane"))
+				break
+		if kind == "port":
+			_SFX.play(self, &"dist_water")
+		elif kind == "temple":
+			_SFX.play(self, &"dist_bell")
+		elif kind == "office" or kind == "market":
+			_SFX.play(self, &"dist_door")
+		else:
+			_SFX.play(self, &"dist_air")
 
 
 func _on_town_facility_requested(fid: String, lm_id: String) -> void:
@@ -2178,17 +2211,20 @@ func _on_town_npc_requested(npc_id: String, lm_id: String) -> void:
 
 func _on_town_special_event_requested(lm_id: String) -> void:
 	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	var ctx_now: Dictionary = _TOWN_RT.build_ctx(port_id, lm_id, "", not _TOWN_RT.is_default_enabled())
+	var ctx_now: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, lm_id, "", true, true))
 	var res: Dictionary = _TOWN_RT.apply_special_event(port_id, lm_id, _town_map_data_cache, ctx_now)
 	var msg := str(res.get("msg", ""))
+	if bool(res.get("ok", false)):
+		_SFX.play(self, &"cs_seal")
 	if msg != "":
 		log_msg(msg)
 	update_status_panel()
 	if is_instance_valid(_town_map_view) and _town_map_view.visible:
-		var next_ctx: Dictionary = _TOWN_RT.build_ctx(port_id, lm_id, UiTheme.plain_log(msg), not _TOWN_RT.is_default_enabled())
+		var next_ctx: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, lm_id, UiTheme.plain_log(msg), true, true))
 		var next_resolved: Dictionary = _TOWN_RT.resolve_schedule(port_id, next_ctx)
+		var next_meta: Dictionary = _TOWN_RT.build_meta_labels(port_id, _town_map_data_cache, next_ctx)
 		_town_last_resolved = next_resolved
-		_town_map_view.call("refresh_state", next_resolved, next_ctx)
+		_town_map_view.call("refresh_state", next_resolved, next_ctx, next_meta)
 
 
 func _on_town_wait_day() -> void:
@@ -2213,14 +2249,14 @@ func _on_town_leave_port() -> void:
 	if note != "":
 		_on_set_sail()
 		if is_instance_valid(_town_map_view) and _town_map_view.visible:
-			var ctx_warn: Dictionary = _TOWN_RT.build_ctx(port_id, GameState.town_landmark, note, not _TOWN_RT.is_default_enabled())
+			var ctx_warn: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, GameState.town_landmark, note, true, true))
 			_town_map_view.call("refresh_state", _town_last_resolved, ctx_warn)
 		return
 	var owed: int = GameState.permit_topup(port_id)
 	if owed > 0 and GameState.money < owed:
 		_on_set_sail()
 		if is_instance_valid(_town_map_view) and _town_map_view.visible:
-			var ctx_due: Dictionary = _TOWN_RT.build_ctx(port_id, GameState.town_landmark, "补抽解 %d 钱不足，暂不能出港。" % owed, not _TOWN_RT.is_default_enabled())
+			var ctx_due: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, GameState.town_landmark, "补抽解 %d 钱不足，暂不能出港。" % owed, true, true))
 			_town_map_view.call("refresh_state", _town_last_resolved, ctx_due)
 		return
 	_close_town_map(true)
@@ -2305,15 +2341,65 @@ func _on_town_leave_port_3d() -> void:
 	if not bool(gate.get("ok", false)):
 		var note := str(gate.get("short", "暂不能出港。"))
 		if is_instance_valid(_town_map_view) and _town_map_view.visible:
-			var ctx_warn: Dictionary = _TOWN_RT.build_ctx(port_id, GameState.town_landmark, note, not _TOWN_RT.is_default_enabled())
+			var ctx_warn: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, GameState.town_landmark, note, true, true))
 			_town_map_view.call("refresh_state", _town_last_resolved, ctx_warn)
 		return
 	var owed: int = GameState.permit_topup(port_id)
 	if owed > 0 and GameState.money < owed:
 		_OPEN_SEA_ENTRY.depart_to_open_sea(self, false)
 		if is_instance_valid(_town_map_view) and _town_map_view.visible:
-			var ctx_due: Dictionary = _TOWN_RT.build_ctx(port_id, GameState.town_landmark, "补抽解 %d 钱不足，暂不能出港。" % owed, not _TOWN_RT.is_default_enabled())
+			var ctx_due: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, GameState.town_landmark, "补抽解 %d 钱不足，暂不能出港。" % owed, true, true))
 			_town_map_view.call("refresh_state", _town_last_resolved, ctx_due)
 		return
 	_close_town_map(true)
 	_OPEN_SEA_ENTRY.depart_to_open_sea(self, true)
+
+
+func _on_town_ledger_requested() -> void:
+	if is_instance_valid(_town_map_view):
+		_town_map_view.call("close_brief")
+	_toggle_ledger()
+	if is_instance_valid(_ledger_layer) and _ledger_layer.visible:
+		move_child(_ledger_layer, get_child_count() - 1)
+
+
+func _on_town_companions_requested() -> void:
+	if is_instance_valid(_town_map_view):
+		_town_map_view.call("close_brief")
+	_open_companion_deck("")
+	if is_instance_valid(_companion_deck):
+		_companion_deck.move_to_front()
+
+
+func _on_town_save_requested() -> void:
+	if is_instance_valid(_town_map_view):
+		_town_map_view.call("close_brief")
+	_show_save_dialog(false)
+	if is_instance_valid(_save_host):
+		_save_host.move_to_front()
+
+
+func _on_town_codex_requested() -> void:
+	if is_instance_valid(_town_map_view):
+		_town_map_view.call("close_brief")
+	_open_codex("")
+	if is_instance_valid(_codex):
+		_codex.move_to_front()
+
+
+func _on_town_errand_requested(lm_id: String, ix_id: String, opt_id: String) -> void:
+	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
+	var ctx_now: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, lm_id, "", true, true))
+	var res: Dictionary = _TOWN_RT.apply_landmark_errand(port_id, lm_id, ix_id, opt_id, _town_map_data_cache, ctx_now)
+	var msg := str(res.get("msg", ""))
+	if bool(res.get("ok", false)):
+		_SFX.play(self, &"cs_seal")
+	if msg != "":
+		log_msg(msg)
+	update_status_panel()
+	if is_instance_valid(_town_map_view) and _town_map_view.visible:
+		var next_ctx: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, lm_id, UiTheme.plain_log(msg), true, true))
+		var next_resolved: Dictionary = _TOWN_RT.resolve_schedule(port_id, next_ctx)
+		var next_meta: Dictionary = _TOWN_RT.build_meta_labels(port_id, _town_map_data_cache, next_ctx)
+		_town_last_resolved = next_resolved
+		_town_map_view.call("refresh_state", next_resolved, next_ctx, next_meta)

@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "port_id": "fuzhou",
+  "title": "福州・三山闽安",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_fuzhou.jpg",
+  "entry_landmark": "fz_minjiang_dock",
+  "greybox_zones": [
+    {
+      "id": "fz_wall",
+      "label": "福州三山城",
+      "rect": [0.22, 0.22, 0.62, 0.48],
+      "kind": "wall"
+    },
+    {
+      "id": "fz_kiln_suburb",
+      "label": "西郊瓷窑坡",
+      "rect": [0.06, 0.56, 0.16, 0.24],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "minjiang",
+      "label": "闽江・南台",
+      "points": [[0.06, 0.88], [0.46, 0.86], [0.76, 0.78], [0.95, 0.68]],
+      "width": 38
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "fz_minjiang_dock",
+      "name": "闽江南台码头",
+      "icon_kind": "port",
+      "pos": [0.70, 0.81],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "fz_shuiguan",
+      "name": "水部门",
+      "icon_kind": "port",
+      "pos": [0.80, 0.64],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "fz_gongping",
+      "name": "州衙公凭房",
+      "icon_kind": "office",
+      "pos": [0.77, 0.47],
+      "facility_ids": ["city_yamen"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "fz_yamen",
+      "name": "福建军衙",
+      "icon_kind": "office",
+      "pos": [0.64, 0.31],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "fz_fanfang",
+      "name": "番客石巷・牙行",
+      "icon_kind": "market",
+      "pos": [0.56, 0.56],
+      "facility_ids": ["city_market"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "番客香漆市",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢市期"
+      }
+    },
+    {
+      "id": "fz_chafang",
+      "name": "城中茶坊・客栈",
+      "icon_kind": "lane",
+      "pos": [0.28, 0.44],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "fz_tafang",
+      "name": "河边塌房・寓所",
+      "icon_kind": "lane",
+      "pos": [0.28, 0.82],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "fz_bang",
+      "name": "州学・贡院",
+      "icon_kind": "office",
+      "pos": [0.44, 0.35],
+      "facility_ids": ["city_exam"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "fz_wuta",
+      "name": "乌山乌塔",
+      "icon_kind": "temple",
+      "pos": [0.34, 0.63],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "乌塔登高会",
+        "months": [3, 9],
+        "closed_stamp": "非登高季"
+      }
+    },
+    {
+      "id": "fz_gushan",
+      "name": "鼓山涌泉寺",
+      "icon_kind": "temple",
+      "pos": [0.87, 0.27],
+      "facility_ids": ["city_temple"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "涌泉法会",
+        "days": [1, 15],
+        "closed_stamp": "未逢法期"
+      }
+    },
+    {
+      "id": "fz_xichan",
+      "name": "西禅荔园",
+      "icon_kind": "suburb",
+      "pos": [0.12, 0.26],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "西禅荔枝市",
+        "any_of": [
+          { "months": [6, 7] },
+          { "day_mod": [7, 0] }
+        ],
+        "closed_stamp": "未逢熟期"
+      }
+    },
+    {
+      "id": "fz_yao",
+      "name": "城郊瓷窑",
+      "icon_kind": "suburb",
+      "pos": [0.12, 0.68],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "闽窑开炉日",
+        "day_mod": [5, 0],
+        "closed_stamp": "待开窑炉"
+      }
+    }
+  ],
+  "roads": [
+    { "from": "fz_minjiang_dock", "to": "fz_shuiguan", "waypoints": [[0.75, 0.72]] },
+    { "from": "fz_minjiang_dock", "to": "fz_fanfang", "waypoints": [[0.64, 0.72], [0.61, 0.64]] },
+    { "from": "fz_minjiang_dock", "to": "fz_tafang", "waypoints": [[0.50, 0.82]] },
+    { "from": "fz_shuiguan", "to": "fz_gongping", "waypoints": [[0.79, 0.55]] },
+    { "from": "fz_gongping", "to": "fz_yamen", "waypoints": [[0.72, 0.39]] },
+    { "from": "fz_gongping", "to": "fz_gushan", "waypoints": [[0.82, 0.38]] },
+    { "from": "fz_gongping", "to": "fz_fanfang", "waypoints": [[0.67, 0.51]] },
+    { "from": "fz_yamen", "to": "fz_gushan", "waypoints": [[0.76, 0.31]] },
+    { "from": "fz_yamen", "to": "fz_bang", "waypoints": [[0.55, 0.33]] },
+    { "from": "fz_bang", "to": "fz_fanfang", "waypoints": [[0.50, 0.46]] },
+    { "from": "fz_bang", "to": "fz_chafang", "waypoints": [[0.36, 0.40]] },
+    { "from": "fz_chafang", "to": "fz_xichan", "waypoints": [[0.20, 0.34]] },
+    { "from": "fz_chafang", "to": "fz_wuta", "waypoints": [[0.31, 0.52]] },
+    { "from": "fz_chafang", "to": "fz_fanfang", "waypoints": [[0.42, 0.50]] },
+    { "from": "fz_wuta", "to": "fz_fanfang", "waypoints": [[0.45, 0.59]] },
+    { "from": "fz_wuta", "to": "fz_yao", "waypoints": [[0.23, 0.65]] },
+    { "from": "fz_wuta", "to": "fz_tafang", "waypoints": [[0.33, 0.72]] },
+    { "from": "fz_yao", "to": "fz_tafang", "waypoints": [[0.22, 0.76]] }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "port_id": "kagoshima",
+  "title": "萨摩・坊津万之濑",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_kagoshima.jpg",
+  "entry_landmark": "kg_bonotsu",
+  "greybox_zones": [
+    {
+      "id": "kg_town",
+      "label": "坊津・萨摩郡城",
+      "rect": [0.10, 0.34, 0.72, 0.38],
+      "kind": "wall"
+    },
+    {
+      "id": "kg_grove_suburb",
+      "label": "火山柑橘园",
+      "rect": [0.06, 0.16, 0.20, 0.18],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "kg_bay",
+      "label": "坊津海湾・万之濑川",
+      "points": [[0.06, 0.86], [0.36, 0.82], [0.66, 0.84], [0.94, 0.82]],
+      "width": 36
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "kg_bonotsu",
+      "name": "坊津港",
+      "icon_kind": "port",
+      "pos": [0.55, 0.80],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "kg_mannose",
+      "name": "万之濑川口",
+      "icon_kind": "port",
+      "pos": [0.29, 0.80],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "kg_gun",
+      "name": "萨摩郡衙",
+      "icon_kind": "office",
+      "pos": [0.16, 0.49],
+      "facility_ids": ["city_yamen"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "kg_gate",
+      "name": "海防郡门・文书所",
+      "icon_kind": "office",
+      "pos": [0.46, 0.39],
+      "facility_ids": ["city_exam"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "kg_sulfur",
+      "name": "硫黄浜・牙行",
+      "icon_kind": "market",
+      "pos": [0.13, 0.82],
+      "facility_ids": ["city_market"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "坊津硫黄市",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢硫市"
+      }
+    },
+    {
+      "id": "kg_naya",
+      "name": "海边纳屋",
+      "icon_kind": "market",
+      "pos": [0.65, 0.66],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "kg_tea",
+      "name": "宋茶茶室・旅宿",
+      "icon_kind": "lane",
+      "pos": [0.63, 0.47],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "kg_bridge",
+      "name": "川桥寓所",
+      "icon_kind": "lane",
+      "pos": [0.86, 0.54],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "kg_shrine",
+      "name": "火山神社",
+      "icon_kind": "temple",
+      "pos": [0.89, 0.27],
+      "facility_ids": ["city_temple"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "火山神舆祭",
+        "days": [1, 15],
+        "closed_stamp": "未逢祭期"
+      }
+    },
+    {
+      "id": "kg_gold",
+      "name": "砂金浜",
+      "icon_kind": "suburb",
+      "pos": [0.86, 0.82],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "川口淘金集",
+        "day_mod": [5, 0],
+        "closed_stamp": "待淘金集"
+      }
+    },
+    {
+      "id": "kg_smith",
+      "name": "萨摩刀工场",
+      "icon_kind": "suburb",
+      "pos": [0.41, 0.65],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "萨摩试刀日",
+        "any_of": [
+          { "months": [4, 10] },
+          { "day_mod": [7, 0] }
+        ],
+        "closed_stamp": "未逢试刀"
+      }
+    },
+    {
+      "id": "kg_grove",
+      "name": "火山柑橘园",
+      "icon_kind": "suburb",
+      "pos": [0.16, 0.25],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "萨摩柑果市",
+        "months": [11, 12, 1],
+        "closed_stamp": "非柑熟季"
+      }
+    }
+  ],
+  "roads": [
+    { "from": "kg_bonotsu", "to": "kg_mannose", "waypoints": [[0.42, 0.81]] },
+    { "from": "kg_bonotsu", "to": "kg_smith", "waypoints": [[0.48, 0.72]] },
+    { "from": "kg_bonotsu", "to": "kg_naya", "waypoints": [[0.60, 0.73]] },
+    { "from": "kg_bonotsu", "to": "kg_gold", "waypoints": [[0.71, 0.82]] },
+    { "from": "kg_mannose", "to": "kg_sulfur", "waypoints": [[0.21, 0.82]] },
+    { "from": "kg_mannose", "to": "kg_smith", "waypoints": [[0.35, 0.72]] },
+    { "from": "kg_sulfur", "to": "kg_gun", "waypoints": [[0.14, 0.66]] },
+    { "from": "kg_gun", "to": "kg_grove", "waypoints": [[0.16, 0.37]] },
+    { "from": "kg_gun", "to": "kg_gate", "waypoints": [[0.31, 0.44]] },
+    { "from": "kg_gun", "to": "kg_smith", "waypoints": [[0.29, 0.57]] },
+    { "from": "kg_grove", "to": "kg_gate", "waypoints": [[0.30, 0.31]] },
+    { "from": "kg_gate", "to": "kg_smith", "waypoints": [[0.43, 0.52]] },
+    { "from": "kg_gate", "to": "kg_tea", "waypoints": [[0.55, 0.43]] },
+    { "from": "kg_smith", "to": "kg_naya", "waypoints": [[0.53, 0.66]] },
+    { "from": "kg_tea", "to": "kg_naya", "waypoints": [[0.64, 0.56]] },
+    { "from": "kg_tea", "to": "kg_shrine", "waypoints": [[0.76, 0.37]] },
+    { "from": "kg_tea", "to": "kg_bridge", "waypoints": [[0.76, 0.50]] },
+    { "from": "kg_naya", "to": "kg_bridge", "waypoints": [[0.78, 0.60]] },
+    { "from": "kg_shrine", "to": "kg_bridge", "waypoints": [[0.89, 0.39]] },
+    { "from": "kg_bridge", "to": "kg_gold", "waypoints": [[0.87, 0.67]] }
+  ]
+}

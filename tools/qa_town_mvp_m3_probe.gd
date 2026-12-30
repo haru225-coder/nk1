@@ -49,7 +49,7 @@ func _check(ok: bool, msg: String) -> void:
 
 func _report() -> void:
 	_reported = true
-	ProjectSettings.set_setting(TownRuntime.DEFAULT_SETTING_KEY, false)
+	ProjectSettings.set_setting(TownRuntime.DEFAULT_SETTING_KEY, true)
 	if _gs != null and _gs.has_meta("town_story_pins"):
 		_gs.remove_meta("town_story_pins")
 	for v in _tally.verdicts():
@@ -151,16 +151,72 @@ func _run() -> void:
 
 
 func _test_m3_1_dual_track() -> void:
-	print("== M3-1 双轨默认开关与 1280×720 入口")
+	print("== M3-1 默认坊市开关、全局导航与切页防残影")
 	_reset_quanzhou(1266, 3, 15)
-	_check(not TownRuntime.is_default_enabled(), "nk1/town_map_default 默认为 false")
+	ProjectSettings.set_setting(TownRuntime.DEFAULT_SETTING_KEY, true)
+	_check(TownRuntime.is_default_enabled(), "nk1/town_map_default 默认为 true")
 	_main.load_scene("quanzhou")
 	await _settle(4)
 	var tmv: Control = _main.get("_town_map_view")
-	_check(tmv == null or not tmv.visible, "默认开关关闭时进泉州不自动打开 TownMapView")
+	_check(tmv != null and tmv.visible, "默认开关开启时进泉州自动打开 TownMapView")
+
+	# 核验顶栏钱/水粮 + 4 枚全局快捷钮 1280×720 零越界零重叠 + 底栏「回岸带」可见
+	var top_bar: Control = tmv.find_child("TopBar", true, false) as Control if tmv != null else null
+	var ctx_lbl: Label = null
+	if top_bar != null:
+		ctx_lbl = _find_label_contains(top_bar, "钱 ")
+	_check(ctx_lbl != null and ctx_lbl.text.contains("水粮 "), "顶栏显示钱与水粮摘要")
+	var nav_names := ["BtnLedger", "BtnCompanions", "BtnSave", "BtnCodex"]
+	var nav_ok := true
+	var nav_rects: Array[Rect2] = []
+	for nm in nav_names:
+		var nb := _find_button_by_name(tmv, nm)
+		if nb == null or not nb.visible:
+			nav_ok = false
+			continue
+		var r := nb.get_global_rect()
+		if r.position.x < -0.5 or r.end.x > 1280.5 or r.position.y < -0.5 or r.end.y > 720.5:
+			nav_ok = false
+		for pr in nav_rects:
+			if r.intersects(pr):
+				nav_ok = false
+		nav_rects.append(r)
+	_check(nav_ok, "顶栏 4 枚全局钮（船籍/伙伴/日志/人物）在 1280×720 内零越界零重叠")
+
+	var btn_back_shore := _find_button_by_name(tmv, "BtnReturnShore")
+	_check(btn_back_shore != null and btn_back_shore.visible, "默认开启态底栏「回岸带」可见")
+
+	# 点「船籍」浮层盖在 TownMapView 之上
+	var btn_ledger := _find_button_by_name(tmv, "BtnLedger")
+	if btn_ledger != null:
+		btn_ledger.pressed.emit()
+	await _settle(2)
+	var ledger: Control = _main.get("_ledger_layer")
+	_check(ledger != null and ledger.visible and ledger.get_index() > tmv.get_index(), "点击顶栏「船籍」打开船籍簿并置于坊市之上")
+	_main.call("_close_ledger")
+	await _settle(2)
+
+	# 切去设施页时 SceneRunner 自动隐藏 TownMapView 防残影
+	_main.load_scene("quanzhou_market")
+	await _settle(3)
+	_check(not tmv.visible, "直接 load_scene('quanzhou_market') 自动收起 TownMapView 不留残影")
+
+	# 点「回岸带」切回传统岸带
+	_main.load_scene("quanzhou")
+	await _settle(3)
+	if btn_back_shore != null and btn_back_shore.visible:
+		btn_back_shore.pressed.emit()
+	await _settle(2)
+	_check(not tmv.visible and _main.port_mode.visible, "点击「回岸带」切换回传统岸带")
+
+	# 显式关闭开关时进泉州保留传统岸带
+	ProjectSettings.set_setting(TownRuntime.DEFAULT_SETTING_KEY, false)
+	_main.load_scene("quanzhou")
+	await _settle(4)
+	_check(not tmv.visible, "显式设为 false 时进泉州不自动打开 TownMapView")
 	var btn_map := _find_button(_main, "坊市全图")
 	var btn_dist := _find_button(_main, "城中各处")
-	_check(btn_map != null and btn_dist != null, "泉州岸带同时挂有「坊市全图」与「城中各处」")
+	_check(btn_map != null and btn_dist != null, "传统岸带同时挂有「坊市全图」与「城中各处」")
 	var actions: Node = _main.port_mode.find_child("ShoreActions", true, false)
 	var stray := 0
 	if actions != null:
@@ -171,21 +227,15 @@ func _test_m3_1_dual_track() -> void:
 					stray += 1
 	_check(stray == 0, "1280×720 泉州 ShoreActions 按钮零越界（越界 %d）" % stray)
 
-	# 开关打开时自动进 TownMapView；守城与终局态不打开
+	# 默认 true 下守城与终局态仍不自动打开
 	ProjectSettings.set_setting(TownRuntime.DEFAULT_SETTING_KEY, true)
-	_main.load_scene("quanzhou")
-	await _settle(4)
-	tmv = _main.get("_town_map_view")
-	_check(tmv != null and tmv.visible, "开关设为 true 时进泉州自动打开 TownMapView")
-	_main.call("_close_town_map", true)
-
 	_gs.siege_begin()
 	_main.load_scene("quanzhou")
 	await _settle(4)
-	_check(not _main.call("_should_auto_open_town_map", "quanzhou"), "守城态不自动打开 TownMapView")
+	_check(not _main.call("_should_auto_open_town_map", "quanzhou"), "默认开启下守城态仍不自动打开 TownMapView")
 	_gs.siege = {}
 	_gs.finish("测试终局", "")
-	_check(not _main.call("_should_auto_open_town_map", "quanzhou"), "终局态不自动打开 TownMapView")
+	_check(not _main.call("_should_auto_open_town_map", "quanzhou"), "默认开启下终局态仍不自动打开 TownMapView")
 	ProjectSettings.set_setting(TownRuntime.DEFAULT_SETTING_KEY, false)
 	_suites.append("M3-1")
 

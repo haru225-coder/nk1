@@ -575,14 +575,13 @@ static func tutorial_yamen(main: Control) -> void:
 static func mount_districts(main: Control) -> void:
 	if main._shore_mode != "port":
 		return
-	if not main._DISTRICT_BOOK.has_port(main.current_scene_id):
-		return
 	var actions: Node = main.port_mode.find_child("ShoreActions", true, false)
 	if actions == null:
 		return
 	if main.has_method("_has_town_map") and main._has_town_map(main.current_scene_id):
 		actions.add_child(main._shore_action("坊市全图", Vector2(118, 42), false, main._open_town_map.bind("")))
-	actions.add_child(main._shore_action("城中各处", Vector2(118, 42), false, main._open_districts))
+	if main._DISTRICT_BOOK.has_port(main.current_scene_id):
+		actions.add_child(main._shore_action("城中各处", Vector2(118, 42), false, main._open_districts))
 
 
 static func begin_benches(main: Control, host: Node = null) -> void:

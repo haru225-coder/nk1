@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "port_id": "penghu",
+  "title": "澎湖・晋江外屿",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_penghu.jpg",
+  "entry_landmark": "ph_yugang",
+  "greybox_zones": [
+    {
+      "id": "ph_island",
+      "label": "玄武外屿",
+      "rect": [0.18, 0.24, 0.64, 0.44],
+      "kind": "wall"
+    },
+    {
+      "id": "ph_salt_suburb",
+      "label": "石堤盐田",
+      "rect": [0.14, 0.70, 0.30, 0.18],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "ph_bay",
+      "label": "避风澳",
+      "points": [[0.40, 0.78], [0.54, 0.72], [0.68, 0.78]],
+      "width": 40
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "ph_yugang",
+      "name": "澎湖渔港",
+      "icon_kind": "port",
+      "pos": [0.53, 0.72],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "ph_chuanwu",
+      "name": "避风澳船坞",
+      "icon_kind": "port",
+      "pos": [0.82, 0.72],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "ph_shichang",
+      "name": "澳口岛市・牙行",
+      "icon_kind": "market",
+      "pos": [0.67, 0.62],
+      "facility_ids": ["city_market"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "外屿渔汛市",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢渔市"
+      }
+    },
+    {
+      "id": "ph_cang",
+      "name": "石墙塌房・行栈",
+      "icon_kind": "market",
+      "pos": [0.28, 0.58],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "ph_yuzhai",
+      "name": "屿寨门楼",
+      "icon_kind": "office",
+      "pos": [0.66, 0.44],
+      "facility_ids": ["city_yamen"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "ph_shiwu",
+      "name": "玄武石屋村・旅铺",
+      "icon_kind": "lane",
+      "pos": [0.46, 0.50],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "ph_bushui",
+      "name": "石坡补水井・寓舍",
+      "icon_kind": "lane",
+      "pos": [0.37, 0.36],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "甜水汲井会",
+        "day_mod": [5, 0],
+        "closed_stamp": "平日自汲"
+      }
+    },
+    {
+      "id": "ph_wangtou",
+      "name": "望头山书亭",
+      "icon_kind": "office",
+      "pos": [0.58, 0.17],
+      "facility_ids": ["city_exam"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "ph_tianhou",
+      "name": "灵惠妃庙",
+      "icon_kind": "temple",
+      "pos": [0.78, 0.27],
+      "facility_ids": ["city_temple"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "外屿灵惠祭",
+        "days": [1, 15],
+        "closed_stamp": "未逢祭期"
+      }
+    },
+    {
+      "id": "ph_yantian",
+      "name": "石堤盐田",
+      "icon_kind": "suburb",
+      "pos": [0.30, 0.80],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "海屿盐集",
+        "months": [5, 6, 7, 8],
+        "closed_stamp": "非盐集季"
+      }
+    },
+    {
+      "id": "ph_liehu",
+      "name": "猎户坡",
+      "icon_kind": "suburb",
+      "pos": [0.26, 0.22],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "鹿皮换米市",
+        "any_of": [
+          { "months": [10, 11] },
+          { "day_mod": [7, 0] }
+        ],
+        "closed_stamp": "未逢换市"
+      }
+    },
+    {
+      "id": "ph_pirate",
+      "name": "石缝暗澳",
+      "icon_kind": "port",
+      "pos": [0.12, 0.48],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    }
+  ],
+  "roads": [
+    { "from": "ph_yugang", "to": "ph_yantian", "waypoints": [[0.42, 0.76]] },
+    { "from": "ph_yugang", "to": "ph_cang", "waypoints": [[0.39, 0.65]] },
+    { "from": "ph_yugang", "to": "ph_shiwu", "waypoints": [[0.49, 0.61]] },
+    { "from": "ph_yugang", "to": "ph_shichang", "waypoints": [[0.61, 0.67]] },
+    { "from": "ph_shichang", "to": "ph_chuanwu", "waypoints": [[0.75, 0.67]] },
+    { "from": "ph_shichang", "to": "ph_yuzhai", "waypoints": [[0.66, 0.53]] },
+    { "from": "ph_yuzhai", "to": "ph_tianhou", "waypoints": [[0.73, 0.35]] },
+    { "from": "ph_yuzhai", "to": "ph_wangtou", "waypoints": [[0.61, 0.30]] },
+    { "from": "ph_yuzhai", "to": "ph_shiwu", "waypoints": [[0.56, 0.47]] },
+    { "from": "ph_wangtou", "to": "ph_tianhou", "waypoints": [[0.69, 0.22]] },
+    { "from": "ph_wangtou", "to": "ph_bushui", "waypoints": [[0.47, 0.27]] },
+    { "from": "ph_bushui", "to": "ph_liehu", "waypoints": [[0.31, 0.29]] },
+    { "from": "ph_bushui", "to": "ph_shiwu", "waypoints": [[0.41, 0.43]] },
+    { "from": "ph_bushui", "to": "ph_cang", "waypoints": [[0.32, 0.47]] },
+    { "from": "ph_cang", "to": "ph_shiwu", "waypoints": [[0.37, 0.54]] },
+    { "from": "ph_cang", "to": "ph_pirate", "waypoints": [[0.20, 0.53]] },
+    { "from": "ph_cang", "to": "ph_yantian", "waypoints": [[0.28, 0.69]] }
+  ]
+}

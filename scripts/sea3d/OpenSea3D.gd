@@ -19,6 +19,7 @@ const _Ship := preload("res://scripts/sea3d/SeaShip3D.gd")
 const _Cam := preload("res://scripts/sea3d/SeaCamera3D.gd")
 const _MapOverlay := preload("res://scripts/sea3d/OpenSeaMapOverlay.gd")
 const _Switches := preload("res://scripts/combat/CombatSwitches.gd")
+const _Compass := preload("res://scripts/ui/CompassWidget.gd")
 
 const ORIGIN_LON := 118.78
 const ORIGIN_LAT := 24.78
@@ -45,17 +46,28 @@ var _dock_label: Label = null
 var _enc_panel: PanelContainer = null
 var _enc_title: Label = null
 var _enc_body: Label = null
+var _merchant_panel: PanelContainer = null
+var _merchant_title: Label = null
+var _merchant_body: Label = null
+var _merchant_btn_nav: Button = null
+var _merchant_btn_supply: Button = null
 var _beacon_overlay: Control = null
 var _map_overlay: Control = null
+var _compass: Control = null
+var _compass_nav_lbl: Label = null
 var _font_res: Font = null
 
 var time_scale_idx: int = 0
 var time_scale: float = 1.0
 var day_hour: float = 9.5
 var auto_day_cycle: bool = true
+var autopilot_enabled: bool = false
 var target_port_id: String = "xinghua_harbor"
 var nearby_port: Dictionary = {"ok": false}
 var nearby_merchant: Dictionary = {}
+var _active_merchant: Dictionary = {}
+var _active_merchant_tip: Dictionary = {}
+var _resupplied_merchants: Dictionary = {}
 var active_encounter: Dictionary = {}
 var trail_ll: Array = []
 
@@ -102,6 +114,11 @@ func _build_world() -> void:
 	ship.name = "SeaShip3D"
 	add_child(ship)
 	ship.call("setup", wave_field, streamer.get("rolling_geo"))
+	var fl_ship := get_node_or_null("/root/Fleet")
+	if fl_ship != null and fl_ship.has_method("flagship"):
+		var fs: Variant = fl_ship.call("flagship")
+		if fs is Dictionary:
+			ship.call("set_ship_type_scale", str((fs as Dictionary).get("type", "fu_ship_medium")))
 
 	var start_port := "quanzhou"
 	var gs := get_node_or_null("/root/GameState")
@@ -188,18 +205,19 @@ func _build_hud() -> void:
 	_apply_font(_hud_info)
 	vb.add_child(_hud_info)
 
-	# 顶部居中短注条（商船海讯 / 战报提示）
+	# 顶部居中短注条（商船海讯 / 战报提示，下移避开左上航海信息板）
 	_notice_bar = PanelContainer.new()
 	_notice_bar.anchor_left = 0.5
 	_notice_bar.anchor_right = 0.5
 	_notice_bar.offset_left = -220
 	_notice_bar.offset_right = 220
-	_notice_bar.offset_top = 18
+	_notice_bar.offset_top = 104
 	_notice_bar.visible = false
 	_notice_bar.add_theme_stylebox_override("panel", _make_panel_sb(Color(0.11, 0.09, 0.07, 0.86), Color(0.86, 0.74, 0.44, 0.82), 1))
 	_hud_layer.add_child(_notice_bar)
 	_notice_lbl = Label.new()
 	_notice_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notice_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_notice_lbl.add_theme_font_size_override("font_size", 13)
 	_notice_lbl.add_theme_color_override("font_color", Color(0.96, 0.92, 0.78))
 	_apply_font(_notice_lbl)
@@ -239,9 +257,77 @@ func _build_hud() -> void:
 		if bool(nearby_port.get("ok", false)):
 			trigger_dock(true)
 		elif not nearby_merchant.is_empty():
-			_hail_merchant()
+			_hail_merchant(true)
 	)
 	dh.add_child(dock_btn)
+
+	# 商船会船互动卡（真实高价行情一键导航 + 平价补水粮）
+	_merchant_panel = PanelContainer.new()
+	_merchant_panel.name = "MerchantCard"
+	_merchant_panel.anchor_left = 0.5
+	_merchant_panel.anchor_right = 0.5
+	_merchant_panel.anchor_top = 0.5
+	_merchant_panel.anchor_bottom = 0.5
+	_merchant_panel.offset_left = -238
+	_merchant_panel.offset_right = 238
+	_merchant_panel.offset_top = 42
+	_merchant_panel.offset_bottom = 196
+	_merchant_panel.visible = false
+	_merchant_panel.add_theme_stylebox_override("panel", _make_panel_sb(Color(0.09, 0.10, 0.08, 0.94), Color(0.84, 0.72, 0.44, 0.90), 2))
+	_hud_layer.add_child(_merchant_panel)
+
+	var mvb := VBoxContainer.new()
+	mvb.add_theme_constant_override("separation", 10)
+	_merchant_panel.add_child(mvb)
+
+	_merchant_title = Label.new()
+	_merchant_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_merchant_title.add_theme_font_size_override("font_size", 17)
+	_merchant_title.add_theme_color_override("font_color", Color(0.95, 0.87, 0.62))
+	_apply_font(_merchant_title)
+	mvb.add_child(_merchant_title)
+
+	_merchant_body = Label.new()
+	_merchant_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_merchant_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_merchant_body.add_theme_font_size_override("font_size", 13)
+	_merchant_body.add_theme_color_override("font_color", Color(0.92, 0.90, 0.84))
+	_apply_font(_merchant_body)
+	mvb.add_child(_merchant_body)
+
+	var mhb := HBoxContainer.new()
+	mhb.alignment = BoxContainer.ALIGNMENT_CENTER
+	mhb.add_theme_constant_override("separation", 10)
+	mvb.add_child(mhb)
+
+	_merchant_btn_nav = Button.new()
+	_merchant_btn_nav.text = "航向高价港"
+	_merchant_btn_nav.custom_minimum_size = Vector2(124, 32)
+	_merchant_btn_nav.add_theme_color_override("font_disabled_color", Color(0.76, 0.72, 0.62, 0.90))
+	_apply_font(_merchant_btn_nav)
+	_merchant_btn_nav.pressed.connect(func() -> void:
+		var tip_pid := str(_active_merchant_tip.get("port_id", ""))
+		if not tip_pid.is_empty():
+			set_target_port(tip_pid)
+			_show_notice("已将导航目标切至「%s」" % str(_active_merchant_tip.get("port_name", tip_pid)), 3.2)
+		close_merchant_dialog()
+	)
+	mhb.add_child(_merchant_btn_nav)
+
+	_merchant_btn_supply = Button.new()
+	_merchant_btn_supply.text = "补水粮 120钱"
+	_merchant_btn_supply.custom_minimum_size = Vector2(128, 32)
+	_merchant_btn_supply.add_theme_color_override("font_disabled_color", Color(0.76, 0.72, 0.62, 0.90))
+	_apply_font(_merchant_btn_supply)
+	_merchant_btn_supply.pressed.connect(func() -> void: buy_merchant_supplies())
+	mhb.add_child(_merchant_btn_supply)
+
+	var m_btn_close := Button.new()
+	m_btn_close.text = "拱手辞别"
+	m_btn_close.custom_minimum_size = Vector2(102, 32)
+	_apply_font(m_btn_close)
+	m_btn_close.pressed.connect(func() -> void: close_merchant_dialog())
+	mhb.add_child(m_btn_close)
 
 	# 原地无缝遇敌对峙卡（背景保持 3D 实景海面对峙）
 	_enc_panel = PanelContainer.new()
@@ -296,9 +382,41 @@ func _build_hud() -> void:
 	btn_evade.pressed.connect(func() -> void: evade_encounter())
 	ehb.add_child(btn_evade)
 
+	# 右上角宋式水罗盘与目标港舵向提示
+	var comp_box := VBoxContainer.new()
+	comp_box.name = "CompassBox"
+	comp_box.anchor_left = 1.0
+	comp_box.anchor_right = 1.0
+	comp_box.offset_left = -204
+	comp_box.offset_right = -14
+	comp_box.offset_top = 14
+	comp_box.add_theme_constant_override("separation", 2)
+	comp_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_layer.add_child(comp_box)
+
+	var comp_center := CenterContainer.new()
+	comp_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	comp_box.add_child(comp_center)
+
+	_compass = _Compass.new()
+	_compass.call("set_fonts", _font_res)
+	_compass.call("set_orders_visible", false)
+	_compass.call("set_sailing", true)
+	_compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	comp_center.add_child(_compass)
+
+	_compass_nav_lbl = Label.new()
+	_compass_nav_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_compass_nav_lbl.add_theme_font_size_override("font_size", 12)
+	_compass_nav_lbl.add_theme_color_override("font_color", Color(0.96, 0.91, 0.74))
+	_compass_nav_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.05, 0.06, 0.90))
+	_compass_nav_lbl.add_theme_constant_override("outline_size", 3)
+	_apply_font(_compass_nav_lbl)
+	comp_box.add_child(_compass_nav_lbl)
+
 	# 左下极简操控提示
 	var hint := Label.new()
-	hint.text = "W/S 帆档 · A/D 操舵 · 右键环视 · Tab 倍率 · T 日夜 · M 舆图 · E 入港 · F 海讯 · 1-4 天气"
+	hint.text = "W/S 帆档 · A/D 操舵 · G 定针巡航 · 右键环视 · Tab 倍率 · T 日夜 · M 舆图/切海图 · E 入港 · F 海讯 · 1-4 天气"
 	hint.position = Vector2(18, 686)
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88, 0.95))
@@ -366,6 +484,12 @@ func _advance_one_sea_day() -> void:
 	if gm != null and gm.has_method("advance_days"):
 		gm.call("advance_days", 1)
 	_sync_monsoon_from_calendar()
+	if fl != null and fl.has_method("supply_days"):
+		var sd := int(fl.call("supply_days"))
+		if sd <= 0:
+			_show_notice("【水粮断绝】舟众疲惫、航速受阻，请速归近港补给！", 5.5)
+		elif sd <= 2:
+			_show_notice("【水粮告急】仅余约 %d 日水粮，请速往近港补给！" % sd, 4.8)
 	day_advanced.emit(1)
 
 
@@ -425,14 +549,168 @@ func _show_notice(msg: String, dur: float = 4.2) -> void:
 	_notice_timer = dur
 
 
-func _hail_merchant() -> void:
+func _find_best_market_tip() -> Dictionary:
+	var gm := get_node_or_null("/root/GameManager")
+	var eco := get_node_or_null("/root/Economy")
+	var best_ratio := 1.08
+	var best: Dictionary = {}
+	if gm != null and eco != null and gm.get("ports_data") is Dictionary:
+		var ports_arr: Variant = (gm.get("ports_data") as Dictionary).get("ports", [])
+		var goods_by_id: Dictionary = {}
+		if gm.get("goods_data") is Dictionary:
+			for gd in (gm.get("goods_data") as Dictionary).get("goods", []):
+				if gd is Dictionary and gd.has("id"):
+					goods_by_id[str(gd["id"])] = gd
+		if ports_arr is Array:
+			for pr in ports_arr:
+				if not (pr is Dictionary):
+					continue
+				var pid := str(pr.get("id", ""))
+				if pid == "":
+					continue
+				var ws := str(eco.call("war_status", pid)) if eco.has_method("war_status") else "loyal"
+				if ws in ["besieged", "closed"]:
+					continue
+				var mkt: Variant = pr.get("market", {})
+				if not (mkt is Dictionary):
+					continue
+				for gid_v in (mkt as Dictionary).keys():
+					var gid := str(gid_v)
+					var ginfo: Dictionary = goods_by_id.get(gid, {})
+					var base_p := float(ginfo.get("base_price", 0))
+					if base_p <= 0.0 or not eco.has_method("sell_price"):
+						continue
+					var sp_p := float(eco.call("sell_price", pid, gid))
+					var ratio := sp_p / base_p
+					if ratio > best_ratio:
+						best_ratio = ratio
+						var gname := str(ginfo.get("name", gid))
+						var pr_name := str(pr.get("name", pid))
+						best = {
+							"port_id": pid,
+							"port_name": pr_name,
+							"good_name": gname,
+							"price": int(round(sp_p)),
+							"text": "听闻%s的%s行情走俏（约 %d 钱）" % [pr_name, gname, int(round(sp_p))],
+						}
+	return best
+
+
+func _hail_merchant(open_dialog: bool = false) -> void:
 	if nearby_merchant.is_empty():
 		return
 	var cal := get_node_or_null("/root/Calendar")
 	var m_desc := str(cal.call("get_monsoon_desc")) if cal != null and cal.has_method("get_monsoon_desc") else "海风平缓"
 	var tp: Dictionary = streamer.call("get_port", target_port_id) if streamer != null else {}
 	var p_nm := str(tp.get("name", "近港"))
-	_show_notice("「%s」传讯：%s，往%s航道清净。" % [str(nearby_merchant["name"]), m_desc, p_nm], 5.0)
+	var tip := _find_best_market_tip()
+	var msg := ""
+	if not tip.is_empty():
+		msg = "「%s」传讯：%s，%s，往%s航道清净。" % [str(nearby_merchant["name"]), str(tip["text"]), m_desc, p_nm]
+		_show_notice(msg, 5.5)
+	else:
+		msg = "「%s」传讯：%s，往%s航道清净。" % [str(nearby_merchant["name"]), m_desc, p_nm]
+		_show_notice(msg, 5.0)
+	if open_dialog and _merchant_panel != null:
+		_active_merchant = nearby_merchant.duplicate(true)
+		_active_merchant_tip = tip
+		_merchant_title.text = "海上会船 · %s" % str(_active_merchant.get("name", "商舶"))
+		_merchant_body.text = msg
+		var has_tip := not tip.is_empty() and not str(tip.get("port_id", "")).is_empty()
+		_merchant_btn_nav.disabled = not has_tip
+		_merchant_btn_nav.text = ("航向%s" % str(tip.get("port_name", "高价港"))) if has_tip else "暂无高价风闻"
+		var mid := str(_active_merchant.get("id", ""))
+		var done_sup := bool(_resupplied_merchants.get(mid, false))
+		_merchant_btn_supply.disabled = done_sup
+		_merchant_btn_supply.text = "已补给水粮" if done_sup else "补水粮 120钱"
+		_merchant_panel.visible = true
+		if ship != null:
+			ship.set("manual_control", false)
+			ship.set("speed", 0.0)
+
+
+func buy_merchant_supplies() -> bool:
+	var mid := str(_active_merchant.get("id", ""))
+	if mid.is_empty() or bool(_resupplied_merchants.get(mid, false)):
+		return false
+	var gs := get_node_or_null("/root/GameState")
+	var fl := get_node_or_null("/root/Fleet")
+	if gs == null or fl == null:
+		return false
+	var cost := 120
+	if int(gs.get("money")) < cost:
+		_show_notice("囊中不足 120 钱，不便向商船买水粮。", 3.2)
+		return false
+	if gs.has_method("spend_money"):
+		if not bool(gs.call("spend_money", cost)):
+			return false
+	else:
+		gs.set("money", int(gs.get("money")) - cost)
+	fl.set("water", int(fl.get("water")) + 80)
+	fl.set("food", int(fl.get("food")) + 80)
+	_resupplied_merchants[mid] = true
+	if _merchant_btn_supply != null:
+		_merchant_btn_supply.disabled = true
+		_merchant_btn_supply.text = "已补给水粮"
+	_show_notice("自「%s」购得淡水干粮各 80 份（费 120 钱）。" % str(_active_merchant.get("name", "商舶")), 4.0)
+	_refresh_hud()
+	return true
+
+
+func close_merchant_dialog() -> void:
+	if _merchant_panel != null:
+		_merchant_panel.visible = false
+	_active_merchant = {}
+	if ship != null:
+		ship.set("manual_control", (not bool(_map_overlay.visible)) and active_encounter.is_empty() and (not _in_battle))
+	_refresh_hud()
+
+
+func set_autopilot(on: bool) -> void:
+	autopilot_enabled = on
+	if on and ship != null and int(ship.get("sail_gear")) == 0:
+		ship.call("set_gear", 1)
+	_show_notice("针路定舵：%s" % ("已开启（手按 A/D 或 G 可接管）" if on else "已关闭"), 2.4)
+	_refresh_hud()
+
+
+func compute_autopilot_steer() -> float:
+	if streamer == null or ship == null:
+		return 0.0
+	var tp: Dictionary = streamer.call("get_port", target_port_id)
+	if tp.is_empty():
+		return 0.0
+	var dxz: Vector2 = tp.get("dock_xz", tp.get("world_xz", Vector2.ZERO))
+	var pxz := Vector2(ship.global_position.x, ship.global_position.z)
+	var to_t := dxz - pxz
+	if to_t.length_squared() < 1.0:
+		return 0.0
+	var cur_h := float(ship.get("heading_rad"))
+	var want_h := atan2(to_t.x, -to_t.y)
+	var rg = streamer.get("rolling_geo")
+	if rg != null and bool(rg.is_baked):
+		var fwd := Vector2(sin(cur_h), -cos(cur_h)).normalized()
+		var p_mid: Dictionary = rg.call("sample_terrain", pxz.x + fwd.x * 240.0, pxz.y + fwd.y * 240.0)
+		if float(p_mid["sdf_m"]) > -110.0:
+			var ang_l := cur_h - deg_to_rad(32.0)
+			var ang_r := cur_h + deg_to_rad(32.0)
+			var p_l: Dictionary = rg.call("sample_terrain", pxz.x + sin(ang_l) * 240.0, pxz.y - cos(ang_l) * 240.0)
+			var p_r: Dictionary = rg.call("sample_terrain", pxz.x + sin(ang_r) * 240.0, pxz.y - cos(ang_r) * 240.0)
+			return -1.0 if float(p_l["sdf_m"]) < float(p_r["sdf_m"]) else 1.0
+	var diff := angle_difference(cur_h, want_h)
+	return clampf(diff * 2.1, -1.0, 1.0)
+
+
+func _wind_relation_tag(m_code: String) -> String:
+	if m_code == "calm" or wave_field == null or ship == null:
+		return "平风"
+	var fwd_xz: Vector2 = ship.call("get_forward_xz")
+	var dot_w := fwd_xz.dot(wave_field.wind_dir)
+	if dot_w >= 0.45:
+		return "顺风"
+	if dot_w <= -0.45:
+		return "顶风"
+	return "横风"
 
 
 func _refresh_hud() -> void:
@@ -462,36 +740,81 @@ func _refresh_hud() -> void:
 		_hud_env.text = "%s  %02d:%02d（%s）  |  %s  |  水粮约 %d 日" % [
 			date_s, int(floor(day_hour)), int(floor(fmod(day_hour, 1.0) * 60.0)), phase_s, monsoon_s, sup_days,
 		]
-	_hud_info.text = "东经 %.2f° 北纬 %.2f° | 航向 %03d° 帆 %d/2 速 %.1f | %dx | 目标：%s (%.0f 里) | 块(%d,%d)%s" % [
+	_hud_info.text = "东经 %.2f° 北纬 %.2f° | 航向 %03d° 帆 %d/2 速 %.1f | %dx | 目标：%s (%.0f 里)%s | 块(%d,%d)%s" % [
 		ll.x, ll.y,
 		int(round(float(bs["heading_deg"]))) % 360,
 		int(bs["sail_gear"]),
 		float(bs["speed"]),
 		int(round(time_scale)),
 		t_name, t_li,
+		" | 定针:开" if autopilot_enabled else "",
 		cc.x, cc.y, warn,
 	]
 
+	var m_code := "calm"
+	var w_bearing := -1.0
+	var w_strength := 0.3
+	if cal != null:
+		if cal.has_method("get_monsoon"):
+			var mv := int(cal.call("get_monsoon"))
+			m_code = "ne" if mv == 0 else ("sw" if mv == 1 else "calm")
+		if cal.has_method("get_wind_bearing"):
+			w_bearing = float(cal.call("get_wind_bearing"))
+		if cal.has_method("get_monsoon_strength"):
+			w_strength = clampf(float(cal.call("get_monsoon_strength")), 0.0, 1.0)
+	var wind_txt := _wind_relation_tag(m_code)
+
+	if _compass != null:
+		var heading_deg := fposmod(float(bs["heading_deg"]), 360.0)
+		_compass.call("set_monsoon", m_code, w_bearing, w_strength)
+		_compass.call("set_course", heading_deg, true)
+		if _compass_nav_lbl != null:
+			var steer_txt := "目标 %s" % t_name
+			if not tp.is_empty():
+				var dxz: Vector2 = tp.get("dock_xz", tp.get("world_xz", Vector2.ZERO))
+				var delta_xz := dxz - Vector2(ship.global_position.x, ship.global_position.z)
+				if delta_xz.length_squared() > 1.0:
+					var target_brg := fposmod(rad_to_deg(atan2(delta_xz.x, -delta_xz.y)), 360.0)
+					var rel_deg := rad_to_deg(angle_difference(deg_to_rad(heading_deg), deg_to_rad(target_brg)))
+					if absf(rel_deg) <= 8.0:
+						steer_txt = "直指 %s" % t_name
+					elif rel_deg < 0.0:
+						steer_txt = "%s · 左舵 %d°" % [t_name, int(round(absf(rel_deg)))]
+					else:
+						steer_txt = "%s · 右舵 %d°" % [t_name, int(round(rel_deg))]
+			_compass_nav_lbl.text = "%s · %s" % [wind_txt, steer_txt]
+
+	var merch_open := (_merchant_panel != null and _merchant_panel.visible)
 	if _enc_panel != null:
 		var has_enc := (not active_encounter.is_empty()) and (not _in_battle) and (not bool(_map_overlay.visible))
 		_enc_panel.visible = has_enc
 		if has_enc:
+			var wind_note := "风位有利，抢风避让可稳妥脱身。" if (wind_txt == "顺风" or float(bs["speed"]) >= 5.0) else ("风位不利，强行避让将耗损些许水粮与士气。" if wind_txt == "顶风" else "风向斜吹，避让须看准舵机。")
 			_enc_title.text = "海上遇敌 · %s" % str(active_encounter.get("name", "不明船影"))
-			_enc_body.text = "%s海域迎面撞见%s（%d 艘）。是否即刻接战？" % [
-				_sea_name_for_ll(ll), str(active_encounter.get("name", "敌船")), int(active_encounter.get("count", 1)),
+			_enc_body.text = "%s海域迎面撞见%s（%d 艘）。%s" % [
+				_sea_name_for_ll(ll), str(active_encounter.get("name", "敌船")), int(active_encounter.get("count", 1)), wind_note,
 			]
 
 	if _dock_bar != null:
 		var near_p := bool(nearby_port.get("ok", false))
 		var near_m := (not near_p) and (not nearby_merchant.is_empty())
-		_dock_bar.visible = (near_p or near_m) and active_encounter.is_empty() and (not _in_battle) and (not bool(_map_overlay.visible))
+		_dock_bar.visible = (near_p or near_m) and active_encounter.is_empty() and (not merch_open) and (not _in_battle) and (not bool(_map_overlay.visible))
 		if near_p and _dock_label != null:
 			_dock_label.text = "已近「%s」泊位（%.0fm）" % [str(nearby_port["name"]), float(nearby_port["dist_m"])]
 		elif near_m and _dock_label != null:
-			_dock_label.text = "近旁「%s」（按 F 互通海讯）" % str(nearby_merchant["name"])
+			_dock_label.text = "近旁「%s」（按 F 会船传讯）" % str(nearby_merchant["name"])
 
 	if _map_overlay != null and _map_overlay.visible:
-		_map_overlay.call("set_state", streamer.call("get_ports_info"), trail_ll, ll, float(ship.get("heading_rad")), target_port_id)
+		var ports_info: Array = streamer.call("get_ports_info")
+		_map_overlay.call("set_state", ports_info, trail_ll, ll, float(ship.get("heading_rad")), target_port_id)
+		var eco_n := get_node_or_null("/root/Economy")
+		var port_wars: Dictionary = {}
+		if eco_n != null and eco_n.has_method("war_status"):
+			for p_it in ports_info:
+				var pid_w := str(p_it.get("id", ""))
+				if not pid_w.is_empty():
+					port_wars[pid_w] = str(eco_n.call("war_status", pid_w))
+		_map_overlay.call("set_env_info", m_code, w_bearing, port_wars)
 		if traffic != null:
 			_map_overlay.call("set_contacts", traffic.call("get_contacts", Vector2(ship.global_position.x, ship.global_position.z)))
 
@@ -588,9 +911,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.keycode == KEY_ESCAPE:
 				evade_encounter()
 				return
+		elif _merchant_panel != null and _merchant_panel.visible and event.keycode == KEY_ESCAPE:
+			close_merchant_dialog()
+			return
+		elif event.keycode == KEY_ESCAPE and _map_overlay != null and _map_overlay.visible:
+			toggle_map_overlay(false)
+			return
 		match event.keycode:
 			KEY_M:
 				toggle_map_overlay(not bool(_map_overlay.visible))
+			KEY_G:
+				set_autopilot(not autopilot_enabled)
 			KEY_TAB:
 				time_scale_idx = (time_scale_idx + 1) % TIME_SCALES.size()
 				set_time_scale(float(TIME_SCALES[time_scale_idx]))
@@ -602,7 +933,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					trigger_dock(true)
 			KEY_F:
 				if not nearby_merchant.is_empty():
-					_hail_merchant()
+					_hail_merchant(true)
 			KEY_1:
 				auto_day_cycle = false
 				set_weather_preset("morning")
@@ -751,10 +1082,24 @@ func evade_encounter() -> void:
 	var cid := str(active_encounter.get("id", ""))
 	if traffic != null and cid != "":
 		traffic.call("set_contact_cooldown", cid, 30.0)
+	var cal := get_node_or_null("/root/Calendar")
+	var m_code := "calm"
+	if cal != null and cal.has_method("get_monsoon"):
+		var mv := int(cal.call("get_monsoon"))
+		m_code = "ne" if mv == 0 else ("sw" if mv == 1 else "calm")
+	var wtag := _wind_relation_tag(m_code)
+	var fl := get_node_or_null("/root/Fleet")
+	var spd := float(ship.get("speed")) if ship != null else 0.0
+	if wtag == "顶风" and spd < 4.5 and fl != null and int(fl.get("water")) > 60 and int(fl.get("food")) > 60:
+		fl.set("water", int(fl.get("water")) - 15)
+		fl.set("food", int(fl.get("food")) - 15)
+		fl.set("morale", maxi(0, int(fl.get("morale")) - 3))
+		_show_notice("顶风强行脱身，耗水粮少许、士气微降。", 3.8)
+	else:
+		_show_notice("转舵抢风，甩开了来船。", 3.2)
 	active_encounter = {}
 	if ship != null:
 		ship.set("manual_control", not bool(_map_overlay.visible))
-	_show_notice("转舵抢风，甩开了来船。", 3.2)
 	_refresh_hud()
 
 
@@ -875,12 +1220,16 @@ func step_cruise_sim(dt: float, steps: int) -> void:
 	for _s in range(steps):
 		_ocean_t += dt
 		for _sub in range(sub_n):
-			ship.call("step_physics", sub_dt, 0.0, _ocean_t)
+			var ap_steer := compute_autopilot_steer() if autopilot_enabled else 0.0
+			ship.call("step_physics", sub_dt, ap_steer, _ocean_t)
 		var sxz := Vector2(ship.global_position.x, ship.global_position.z)
 		streamer.call("update_stream", sxz)
 		ship.set("_geo", streamer.get("rolling_geo"))
 		_record_trail(false)
 		nearby_port = streamer.call("get_nearby_dock_port", sxz, target_port_id)
+		if autopilot_enabled and bool(nearby_port.get("ok", false)) and str(nearby_port.get("id", "")) == target_port_id:
+			ship.call("set_gear", 0)
+			autopilot_enabled = false
 		if traffic != null:
 			traffic.call("step_traffic", dt, _ocean_t, sxz, time_scale)
 
@@ -901,15 +1250,34 @@ func _process(delta: float) -> void:
 
 	if ship != null:
 		ship.call("set_ocean_time", _ocean_t)
-		if time_scale > 1.0 and bool(ship.get("manual_control")):
+		var manual_steer := 0.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			manual_steer += 1.0
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+			manual_steer -= 1.0
+		if autopilot_enabled and absf(manual_steer) > 0.01 and bool(ship.get("manual_control")):
+			autopilot_enabled = false
+			_show_notice("已切回手动操舵", 2.0)
+		var use_ap := autopilot_enabled and bool(ship.get("manual_control"))
+		if use_ap:
+			var tp_ap: Dictionary = streamer.call("get_port", target_port_id) if streamer != null else {}
+			var near_tgt := bool(nearby_port.get("ok", false)) and str(nearby_port.get("id", "")) == target_port_id
+			var dist_tgt: float = Vector2(ship.global_position.x, ship.global_position.z).distance_to(tp_ap.get("dock_xz", Vector2(1e9, 1e9))) if not tp_ap.is_empty() else 1e9
+			if near_tgt or dist_tgt < 240.0:
+				ship.call("set_gear", 0)
+				autopilot_enabled = false
+				_show_notice("已抵目标港外泊位，按 E 入港", 4.0)
+			else:
+				if int(ship.get("sail_gear")) == 0:
+					ship.call("set_gear", 1)
+				var ap_s := compute_autopilot_steer()
+				var step_cnt := maxi(1, int(round(time_scale)))
+				for _i in range(step_cnt):
+					ship.call("step_physics", delta, ap_s, _ocean_t)
+		elif time_scale > 1.0 and bool(ship.get("manual_control")):
 			var extra_n := int(round(time_scale - 1.0))
-			var steer := 0.0
-			if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-				steer += 1.0
-			if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-				steer -= 1.0
 			for _i in range(extra_n):
-				ship.call("step_physics", delta, steer, _ocean_t)
+				ship.call("step_physics", delta, manual_steer, _ocean_t)
 		var sxz := Vector2(ship.global_position.x, ship.global_position.z)
 		if streamer != null:
 			streamer.call("update_stream", sxz)
@@ -926,6 +1294,10 @@ func _process(delta: float) -> void:
 				_refresh_hud()
 			nearby_merchant = traffic.call("get_nearest_merchant", sxz, 175.0)
 		_record_trail(false)
+		var fl_spd := get_node_or_null("/root/Fleet")
+		if fl_spd != null and fl_spd.has_method("supply_days") and int(fl_spd.call("supply_days")) <= 0:
+			if float(ship.get("speed")) > 3.2:
+				ship.set("speed", 3.2)
 		if ocean != null:
 			ocean.call("sync_ship", ship.global_position, ship.call("get_forward_xz"), float(ship.get("speed")))
 
@@ -956,4 +1328,7 @@ func get_diagnostics() -> Dictionary:
 		"trail_count": trail_ll.size(),
 		"time_scale": time_scale,
 		"map_open": bool(_map_overlay.visible) if _map_overlay != null else false,
+		"compass_mounted": _compass != null,
+		"autopilot": autopilot_enabled,
+		"merchant_dialog_open": bool(_merchant_panel.visible) if _merchant_panel != null else false,
 	}

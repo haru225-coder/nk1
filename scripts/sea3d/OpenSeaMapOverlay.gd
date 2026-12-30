@@ -8,6 +8,7 @@ signal classic_chart_requested()
 signal close_requested()
 
 const _ChartProj := preload("res://scripts/chart/ChartProjection.gd")
+const _Compass := preload("res://scripts/ui/CompassWidget.gd")
 const TERRAIN_TEX_PATH := "res://assets/map/terrain_4096.png"
 const PROJ_PATH := "res://data/chart_projection.json"
 const FONT_PATH := "res://assets/fonts/LXGWWenKai-Medium.ttf"
@@ -26,6 +27,10 @@ var _trail_ll: Array = []
 var _ship_ll: Vector2 = Vector2(118.78, 24.78)
 var _ship_heading: float = 0.0
 var _target_port_id: String = ""
+var _hover_port_id: String = ""
+var _monsoon_code: String = "calm"
+var _wind_bearing: float = -1.0
+var _port_wars: Dictionary = {}
 var _contacts_ll: Array = []
 var _canvas: Control = null
 var _status_lbl: Label = null
@@ -137,6 +142,14 @@ func set_contacts(p_contacts: Array) -> void:
 		_canvas.queue_redraw()
 
 
+func set_env_info(monsoon_code: String, wind_bearing: float, port_wars: Dictionary) -> void:
+	_monsoon_code = monsoon_code
+	_wind_bearing = wind_bearing
+	_port_wars = port_wars.duplicate()
+	if _canvas != null:
+		_canvas.queue_redraw()
+
+
 func _refresh_status() -> void:
 	if _status_lbl == null:
 		return
@@ -172,6 +185,21 @@ func _ll_to_canvas(lon: float, lat: float) -> Vector2:
 
 
 func _on_canvas_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var mpos: Vector2 = (event as InputEventMouseMotion).position
+		var h_id := ""
+		var h_d := 28.0
+		for p in _ports:
+			var pt := _ll_to_canvas(float(p["lon"]), float(p["lat"]))
+			var d := mpos.distance_to(pt)
+			if d < h_d:
+				h_d = d
+				h_id = str(p["id"])
+		if h_id != _hover_port_id:
+			_hover_port_id = h_id
+			if _canvas != null:
+				_canvas.queue_redraw()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var pos: Vector2 = (event as InputEventMouseButton).position
 		var best_id := ""
@@ -222,16 +250,20 @@ func _draw_chart() -> void:
 			pts.append(_ll_to_canvas(v.x, v.y))
 		_canvas.draw_polyline(pts, Color(0.78, 0.18, 0.15, 0.90), 2.6, true)
 
-	# 3. 14 港点位与中文名
+	# 3. 14 港点位与中文名（战乱戒严港绘朱砂警示环）
 	for p in _ports:
 		var pid := str(p["id"])
 		var pt := _ll_to_canvas(float(p["lon"]), float(p["lat"]))
 		if not _map_rect.grow(-8.0).has_point(pt):
 			continue
 		var is_t := (pid == _target_port_id)
-		var r := 6.5 if is_t else 4.5
+		var is_h := (pid == _hover_port_id)
+		var wstat := str(_port_wars.get(pid, "loyal"))
+		var r := 6.5 if is_t else (5.5 if is_h else 4.5)
+		if wstat in ["contested", "besieged", "closed"]:
+			_canvas.draw_arc(pt, r + 4.2, 0.0, TAU, 24, Color(0.86, 0.22, 0.16, 0.90), 2.0, true)
 		_canvas.draw_circle(pt, r + 1.5, Color(0.10, 0.08, 0.06, 0.9))
-		_canvas.draw_circle(pt, r, Color(0.96, 0.78, 0.28) if is_t else Color(0.94, 0.88, 0.76))
+		_canvas.draw_circle(pt, r, Color(0.96, 0.78, 0.28) if is_t else (Color(1.0, 0.94, 0.76) if is_h else Color(0.94, 0.88, 0.76)))
 		if _font != null:
 			var nm := str(p["name"])
 			var off := Vector2(9.0, 5.0)
@@ -247,6 +279,53 @@ func _draw_chart() -> void:
 				off = Vector2(-42.0, 12.0)
 			_canvas.draw_string_outline(_font, pt + off, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.06, 0.05, 0.04, 0.92))
 			_canvas.draw_string(_font, pt + off, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.90, 0.56) if is_t else Color(0.96, 0.94, 0.88))
+
+	# 悬停港浮签（距离宋里、罗盘针位、战况）
+	if not _hover_port_id.is_empty() and _font != null:
+		for p in _ports:
+			if str(p["id"]) != _hover_port_id:
+				continue
+			var pll := Vector2(float(p["lon"]), float(p["lat"]))
+			var d_km := Vector2((pll.x - _ship_ll.x) * 111.32 * cos(deg_to_rad(_ship_ll.y)), (pll.y - _ship_ll.y) * 110.57).length()
+			var d_li := int(round(d_km / 0.576))
+			var brg := fposmod(rad_to_deg(atan2((pll.x - _ship_ll.x) * cos(deg_to_rad(_ship_ll.y)), pll.y - _ship_ll.y)), 360.0)
+			var wraw := str(_port_wars.get(_hover_port_id, "loyal"))
+			var wtxt := "戒严" if wraw in ["besieged", "closed"] else ("对峙" if wraw == "contested" else "太平")
+			var tip_txt := "%s · 约 %d 里 · %s · %s" % [str(p["name"]), d_li, _Compass.needle_name(brg), wtxt]
+			var tsz := _font.get_string_size(tip_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+			var pt_h := _ll_to_canvas(pll.x, pll.y)
+			var box_sz := Vector2(tsz.x + 18.0, 26.0)
+			var bx := clampf(pt_h.x + 14.0, _map_rect.position.x + 8.0, _map_rect.end.x - box_sz.x - 8.0)
+			var by := clampf(pt_h.y - box_sz.y - 22.0, _map_rect.position.y + 8.0, _map_rect.end.y - box_sz.y - 8.0)
+			_canvas.draw_rect(Rect2(Vector2(bx, by), box_sz), Color(0.08, 0.07, 0.055, 0.96), true)
+			_canvas.draw_rect(Rect2(Vector2(bx, by), box_sz), Color(0.86, 0.72, 0.40, 0.92), false, 1.2)
+			_canvas.draw_string(_font, Vector2(bx + 9.0, by + 18.0), tip_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.97, 0.91, 0.72))
+			break
+
+	# 右上角图例框与当前季风示意（高不透明底，避免透出底图地名）
+	var leg_sz := Vector2(182.0, 88.0)
+	var leg_pos := Vector2(_map_rect.end.x - leg_sz.x - 12.0, _map_rect.position.y + 12.0)
+	_canvas.draw_rect(Rect2(leg_pos, leg_sz), Color(0.08, 0.07, 0.055, 0.97), true)
+	_canvas.draw_rect(Rect2(leg_pos, leg_sz), Color(0.79, 0.68, 0.42, 0.85), false, 1.2)
+	if _font != null:
+		var wind_name := "东北季风" if _monsoon_code == "ne" else ("西南季风" if _monsoon_code == "sw" else "风信平缓")
+		_canvas.draw_string(_font, leg_pos + Vector2(10.0, 20.0), "风信：%s" % wind_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.94, 0.87, 0.66))
+		if _monsoon_code != "calm" and _wind_bearing >= 0.0:
+			var wc := leg_pos + Vector2(leg_sz.x - 24.0, 16.0)
+			var wd := Vector2(sin(deg_to_rad(_wind_bearing)), -cos(deg_to_rad(_wind_bearing))).normalized()
+			var wp := Vector2(-wd.y, wd.x)
+			_canvas.draw_line(wc - wd * 9.0, wc + wd * 9.0, Color(0.42, 0.74, 0.88), 2.0, true)
+			_canvas.draw_line(wc + wd * 9.0, wc + wd * 4.0 + wp * 3.5, Color(0.42, 0.74, 0.88), 1.6, true)
+			_canvas.draw_line(wc + wd * 9.0, wc + wd * 4.0 - wp * 3.5, Color(0.42, 0.74, 0.88), 1.6, true)
+		_canvas.draw_circle(leg_pos + Vector2(18.0, 39.0), 4.5, Color(0.96, 0.78, 0.28))
+		_canvas.draw_string(_font, leg_pos + Vector2(28.0, 43.0), "目标港", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.92, 0.89, 0.82))
+		_canvas.draw_circle(leg_pos + Vector2(100.0, 39.0), 4.0, Color(0.86, 0.22, 0.16))
+		_canvas.draw_string(_font, leg_pos + Vector2(110.0, 43.0), "敌帆", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.92, 0.89, 0.82))
+		_canvas.draw_arc(leg_pos + Vector2(18.0, 62.0), 5.0, 0.0, TAU, 16, Color(0.86, 0.22, 0.16), 1.8, true)
+		_canvas.draw_string(_font, leg_pos + Vector2(28.0, 66.0), "戒严港", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.92, 0.89, 0.82))
+		var ld_c := leg_pos + Vector2(100.0, 62.0)
+		_canvas.draw_colored_polygon(PackedVector2Array([ld_c + Vector2(0, -4.5), ld_c + Vector2(4.5, 0), ld_c + Vector2(0, 4.5), ld_c + Vector2(-4.5, 0)]), Color(0.92, 0.90, 0.82))
+		_canvas.draw_string(_font, leg_pos + Vector2(110.0, 66.0), "商舶", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.92, 0.89, 0.82))
 
 	# 4. 远海帆影态势点位（敌方朱点、商舶素菱）
 	for c in _contacts_ll:

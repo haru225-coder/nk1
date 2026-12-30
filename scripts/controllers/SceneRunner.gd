@@ -18,6 +18,8 @@ static func load_scene(main: Control, scene_id: String) -> void:
 
 static func load_scene_inner(main: Control, scene_id: String) -> void:
 	_VO.stop()
+	if main.has_method("_close_town_map"):
+		main.call("_close_town_map", false)
 	# 旧档：兴化海口从前也开守城页，在海口开过城防的档读回海口，直接入城（城防没了结，不给带「看风」的寻常港页）
 	if scene_id == "xinghua_harbor" and GameState.siege_open() and not GameState.is_ended():
 		main.log_msg(main.SIEGE_ENTER_LOG); main._SFX.play(main, &"siege_gate")  # lane w54-audio：城门合上（同行接，拍板清单按行号引着下文）

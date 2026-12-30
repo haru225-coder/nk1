@@ -123,6 +123,14 @@ func _run() -> void:
 			has_merch = true
 	_check(contacts.size() >= 4 and all_sea and has_hostile and has_merch,
 		"远海帆影生态全在深海生成且敌商共存（n=%d in_sea=%s）" % [contacts.size(), str(all_sea)])
+	_check(bool(d0.get("compass_mounted", false)), "OpenSea3D 右上角已挂载宋式水罗盘 CompassWidget")
+
+	# 商船海讯（真实行情查询，零全局随机流消耗）
+	os_world.set("nearby_merchant", {"id": "merchant_01", "name": "福商船"})
+	os_world.call("_hail_merchant")
+	var nlbl: Label = os_world.get("_notice_lbl") as Label
+	_check(nlbl != null and nlbl.text.contains("传讯") and nlbl.text.length() > 10, "商船传讯输出有效海讯：%s" % (nlbl.text if nlbl != null else ""))
+	os_world.set("nearby_merchant", {})
 
 	# 导出图 1：晴空远海帆影（把一艘商船和一艘海寇放在前方视野开阔处以便一眼核验敌红商白）
 	if not is_headless:

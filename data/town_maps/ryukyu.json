@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "port_id": "ryukyu",
+  "title": "南岛海道北口・流求古澳",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_ryukyu.jpg",
+  "entry_landmark": "rk_jetty",
+  "greybox_zones": [
+    {
+      "id": "rk_fort",
+      "label": "珊瑚石城砦",
+      "rect": [0.36, 0.24, 0.28, 0.24],
+      "kind": "wall"
+    },
+    {
+      "id": "rk_sulfur_suburb",
+      "label": "硫黄谷",
+      "rect": [0.06, 0.20, 0.22, 0.24],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "rk_bay",
+      "label": "珊瑚浜・古澳",
+      "points": [[0.06, 0.72], [0.34, 0.80], [0.64, 0.84], [0.94, 0.76]],
+      "width": 38
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "rk_jetty",
+      "name": "泊岸石埠",
+      "icon_kind": "port",
+      "pos": [0.55, 0.81],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "rk_market",
+      "name": "珊瑚互市滩",
+      "icon_kind": "market",
+      "pos": [0.63, 0.61],
+      "facility_ids": ["city_market"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "南岛互市日",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢互市"
+      }
+    },
+    {
+      "id": "rk_warehouse",
+      "name": "珊瑚石塌房",
+      "icon_kind": "market",
+      "pos": [0.76, 0.48],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "rk_gusuku",
+      "name": "珊瑚石城砦",
+      "icon_kind": "office",
+      "pos": [0.53, 0.35],
+      "facility_ids": ["city_yamen"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "rk_watch",
+      "name": "城砦了望台",
+      "icon_kind": "office",
+      "pos": [0.40, 0.18],
+      "facility_ids": ["city_exam"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "rk_pilot",
+      "name": "舵工楼・歇脚亭",
+      "icon_kind": "lane",
+      "pos": [0.36, 0.63],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "rk_beach",
+      "name": "白浜晒帆宿",
+      "icon_kind": "lane",
+      "pos": [0.82, 0.76],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "rk_temple",
+      "name": "石坡祈年祠",
+      "icon_kind": "temple",
+      "pos": [0.31, 0.47],
+      "facility_ids": ["city_temple"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "南岛祈年祭",
+        "days": [1, 15],
+        "closed_stamp": "未逢祭期"
+      }
+    },
+    {
+      "id": "rk_sulfur",
+      "name": "硫黄谷",
+      "icon_kind": "suburb",
+      "pos": [0.14, 0.30],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "硫黄采挖集",
+        "day_mod": [5, 0],
+        "closed_stamp": "待采挖日"
+      }
+    },
+    {
+      "id": "rk_coral",
+      "name": "珊瑚浜",
+      "icon_kind": "port",
+      "pos": [0.33, 0.80],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "海贝寻珍潮",
+        "months": [5, 6, 7, 8],
+        "closed_stamp": "非寻贝季"
+      }
+    },
+    {
+      "id": "rk_deer",
+      "name": "石坡鹿苑",
+      "icon_kind": "suburb",
+      "pos": [0.90, 0.27],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "南岛鹿皮市",
+        "any_of": [
+          { "months": [9, 10] },
+          { "day_mod": [7, 0] }
+        ],
+        "closed_stamp": "未逢皮市"
+      }
+    },
+    {
+      "id": "rk_inlet",
+      "name": "礁缝暗澳",
+      "icon_kind": "port",
+      "pos": [0.11, 0.68],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    }
+  ],
+  "roads": [
+    { "from": "rk_jetty", "to": "rk_coral", "waypoints": [[0.44, 0.81]] },
+    { "from": "rk_jetty", "to": "rk_beach", "waypoints": [[0.70, 0.80]] },
+    { "from": "rk_jetty", "to": "rk_market", "waypoints": [[0.59, 0.71]] },
+    { "from": "rk_jetty", "to": "rk_pilot", "waypoints": [[0.46, 0.71]] },
+    { "from": "rk_coral", "to": "rk_inlet", "waypoints": [[0.21, 0.75]] },
+    { "from": "rk_pilot", "to": "rk_inlet", "waypoints": [[0.23, 0.65]] },
+    { "from": "rk_pilot", "to": "rk_temple", "waypoints": [[0.33, 0.55]] },
+    { "from": "rk_pilot", "to": "rk_market", "waypoints": [[0.49, 0.62]] },
+    { "from": "rk_temple", "to": "rk_sulfur", "waypoints": [[0.22, 0.39]] },
+    { "from": "rk_temple", "to": "rk_gusuku", "waypoints": [[0.42, 0.41]] },
+    { "from": "rk_sulfur", "to": "rk_watch", "waypoints": [[0.27, 0.24]] },
+    { "from": "rk_watch", "to": "rk_gusuku", "waypoints": [[0.46, 0.27]] },
+    { "from": "rk_gusuku", "to": "rk_warehouse", "waypoints": [[0.65, 0.41]] },
+    { "from": "rk_gusuku", "to": "rk_market", "waypoints": [[0.58, 0.48]] },
+    { "from": "rk_warehouse", "to": "rk_deer", "waypoints": [[0.82, 0.40]] },
+    { "from": "rk_warehouse", "to": "rk_market", "waypoints": [[0.70, 0.55]] },
+    { "from": "rk_market", "to": "rk_beach", "waypoints": [[0.74, 0.69]] }
+  ]
+}

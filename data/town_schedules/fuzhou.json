@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "port_id": "fuzhou",
+  "residents": [
+    {
+      "npc_id": "wang_gangzhong",
+      "name": "王刚中",
+      "rules": [
+        {
+          "id": "wg_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "fz_yamen",
+          "status": "坐镇福建军衙核查海防粮册"
+        },
+        {
+          "id": "wg_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "fz_yamen",
+          "status": "晨坐福建军衙阅兵籍粮册"
+        },
+        {
+          "id": "wg_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "fz_gongping",
+          "status": "午至州衙公凭房督办验单"
+        },
+        {
+          "id": "wg_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "fz_wuta",
+          "status": "暮登乌山乌塔望南台帆影"
+        },
+        {
+          "id": "wg_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "fz_gongping",
+          "status": "在州衙公凭房督办验单"
+        }
+      ]
+    },
+    {
+      "npc_id": "chen_laodao",
+      "name": "陈老舵",
+      "rules": [
+        {
+          "id": "cl_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "fz_minjiang_dock",
+          "status": "晨在南台码头看闽江潮位"
+        },
+        {
+          "id": "cl_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "fz_shuiguan",
+          "status": "午守水部门照看粮船出入"
+        },
+        {
+          "id": "cl_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "fz_chafang",
+          "status": "暮到城中茶坊与船工闲谈"
+        },
+        {
+          "id": "cl_dock",
+          "when": {
+            "monsoon_in": [
+              "ne",
+              "sw"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "fz_minjiang_dock",
+          "status": "在南台码头看闽江潮位候风"
+        },
+        {
+          "id": "cl_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "fz_shuiguan",
+          "status": "在水部门旁照看进出粮船"
+        }
+      ]
+    },
+    {
+      "npc_id": "xie_ao",
+      "name": "谢翱",
+      "rules": [
+        {
+          "id": "xa_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "fz_bang",
+          "status": "晨在州学贡院廊下与士子清谈"
+        },
+        {
+          "id": "xa_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "fz_gushan",
+          "status": "午登鼓山涌泉寺读宋碑"
+        },
+        {
+          "id": "xa_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "fz_xichan",
+          "status": "暮游西禅荔园题诗听风"
+        },
+        {
+          "id": "xa_temple",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "fz_gushan",
+          "status": "登鼓山涌泉寺读宋碑论诗"
+        },
+        {
+          "id": "xa_wuta",
+          "when": {
+            "months": [
+              3,
+              9
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "fz_wuta",
+          "status": "登乌塔远眺南台帆影"
+        },
+        {
+          "id": "xa_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "fz_bang",
+          "status": "在州学廊下与闽中士子清谈"
+        }
+      ]
+    },
+    {
+      "npc_id": "wu_zhidou",
+      "name": "吳志斗",
+      "rules": [
+        {
+          "id": "wz_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "fz_fanfang",
+          "status": "晨行番客石巷问南洋香漆价"
+        },
+        {
+          "id": "wz_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "fz_minjiang_dock",
+          "status": "午赴南台码头打探海路风声"
+        },
+        {
+          "id": "wz_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "fz_chafang",
+          "status": "暮归城中茶坊整理见闻札"
+        },
+        {
+          "id": "wz_market",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "fz_fanfang",
+          "status": "在番客石巷访察南洋货信"
+        },
+        {
+          "id": "wz_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "fz_chafang",
+          "status": "在城中茶坊吃茶记风闻"
+        }
+      ]
+    },
+    {
+      "npc_id": "zhang_jin",
+      "name": "張進",
+      "rules": [
+        {
+          "id": "zj_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "fz_tafang",
+          "status": "晨在河边塌房盘点茶包漆箱"
+        },
+        {
+          "id": "zj_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "fz_yao",
+          "status": "午往城郊瓷窑验看装船瓷坯"
+        },
+        {
+          "id": "zj_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "fz_shuiguan",
+          "status": "暮过水部门核对入城税单"
+        },
+        {
+          "id": "zj_kiln",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "fz_yao",
+          "status": "赴城郊瓷窑查验装船福建瓷"
+        },
+        {
+          "id": "zj_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "fz_tafang",
+          "status": "在河边塌房盘点茶包漆箱"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": [
+      "fz_minjiang_dock",
+      "fz_chafang",
+      "fz_fanfang"
+    ],
+    "candidates": [
+      "huang_wanshi",
+      "chen_ci",
+      "yu_yuanqing",
+      "shao_xiaoyi",
+      "yang_xiang",
+      "ruan_jian"
+    ]
+  }
+}

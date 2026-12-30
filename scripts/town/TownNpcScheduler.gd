@@ -190,7 +190,7 @@ static func match_when(when: Dictionary, ctx: Dictionary) -> bool:
 		var rule_slot := str(when.get("time_slot", "any"))
 		if rule_slot.is_empty():
 			rule_slot = "any"
-		if rule_slot != "any" and ctx_slot != "any" and rule_slot != ctx_slot:
+		if rule_slot != "any" and rule_slot != ctx_slot:
 			return false
 
 	if when.has("war_in") and not _arr_contains_str(when.get("war_in", []), war_status):

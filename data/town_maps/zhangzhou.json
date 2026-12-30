@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "port_id": "zhangzhou",
+  "title": "漳州・龙溪城",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_zhangzhou.jpg",
+  "entry_landmark": "zz_jiulong_dock",
+  "greybox_zones": [
+    {
+      "id": "zz_wall",
+      "label": "龙溪府城",
+      "rect": [0.16, 0.22, 0.62, 0.48],
+      "kind": "wall"
+    },
+    {
+      "id": "zz_kiln_suburb",
+      "label": "城郊漳窑",
+      "rect": [0.06, 0.66, 0.16, 0.20],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "jiulongjiang",
+      "label": "九龙江",
+      "points": [[0.06, 0.84], [0.46, 0.86], [0.76, 0.80], [0.95, 0.72]],
+      "width": 36
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zz_jiulong_dock",
+      "name": "九龙江码头",
+      "icon_kind": "port",
+      "pos": [0.64, 0.81],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "zz_yanhuo",
+      "name": "州衙验货厅",
+      "icon_kind": "office",
+      "pos": [0.71, 0.44],
+      "facility_ids": ["city_yamen"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "zz_shichang",
+      "name": "龙溪坊市・牙行",
+      "icon_kind": "market",
+      "pos": [0.49, 0.52],
+      "facility_ids": ["city_market"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "zz_sishang",
+      "name": "私商家巷・行会",
+      "icon_kind": "market",
+      "pos": [0.59, 0.64],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "龙溪私货集",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢市期"
+      }
+    },
+    {
+      "id": "zz_chafang",
+      "name": "城中茶坊・客栈",
+      "icon_kind": "lane",
+      "pos": [0.31, 0.59],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "zz_tafang",
+      "name": "河边塌房・寓所",
+      "icon_kind": "lane",
+      "pos": [0.34, 0.81],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "zz_zhuxi",
+      "name": "朱熹祠・州学",
+      "icon_kind": "office",
+      "pos": [0.37, 0.24],
+      "facility_ids": ["city_exam"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "芝山讲学会",
+        "months": [4, 9],
+        "closed_stamp": "非讲学季"
+      }
+    },
+    {
+      "id": "zz_chenghuang",
+      "name": "漳州城隍庙",
+      "icon_kind": "temple",
+      "pos": [0.22, 0.42],
+      "facility_ids": ["city_temple"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "龙溪庙会",
+        "days": [1, 15],
+        "closed_stamp": "未逢会期"
+      }
+    },
+    {
+      "id": "zz_yamen",
+      "name": "漳州军衙",
+      "icon_kind": "office",
+      "pos": [0.58, 0.29],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "zz_yanzhan",
+      "name": "海滨盐场陂",
+      "icon_kind": "suburb",
+      "pos": [0.88, 0.62],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "盐陂开晒日",
+        "day_mod": [7, 0],
+        "closed_stamp": "待晒盐日"
+      }
+    },
+    {
+      "id": "zz_yao",
+      "name": "城郊漳窑",
+      "icon_kind": "suburb",
+      "pos": [0.12, 0.77],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "漳窑出瓷日",
+        "day_mod": [5, 0],
+        "closed_stamp": "待出窑日"
+      }
+    },
+    {
+      "id": "zz_mumian",
+      "name": "木棉庵・云洞岩",
+      "icon_kind": "temple",
+      "pos": [0.84, 0.25],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    }
+  ],
+  "roads": [
+    { "from": "zz_jiulong_dock", "to": "zz_sishang", "waypoints": [[0.62, 0.72]] },
+    { "from": "zz_jiulong_dock", "to": "zz_yanzhan", "waypoints": [[0.78, 0.73]] },
+    { "from": "zz_jiulong_dock", "to": "zz_tafang", "waypoints": [[0.49, 0.82]] },
+    { "from": "zz_sishang", "to": "zz_yanhuo", "waypoints": [[0.65, 0.54]] },
+    { "from": "zz_sishang", "to": "zz_shichang", "waypoints": [[0.54, 0.58]] },
+    { "from": "zz_yanhuo", "to": "zz_yamen", "waypoints": [[0.65, 0.36]] },
+    { "from": "zz_yanhuo", "to": "zz_mumian", "waypoints": [[0.76, 0.34]] },
+    { "from": "zz_yanhuo", "to": "zz_yanzhan", "waypoints": [[0.82, 0.52]] },
+    { "from": "zz_yamen", "to": "zz_mumian", "waypoints": [[0.70, 0.27]] },
+    { "from": "zz_yamen", "to": "zz_zhuxi", "waypoints": [[0.48, 0.27]] },
+    { "from": "zz_yamen", "to": "zz_shichang", "waypoints": [[0.54, 0.40]] },
+    { "from": "zz_zhuxi", "to": "zz_chenghuang", "waypoints": [[0.29, 0.33]] },
+    { "from": "zz_zhuxi", "to": "zz_shichang", "waypoints": [[0.43, 0.38]] },
+    { "from": "zz_chenghuang", "to": "zz_chafang", "waypoints": [[0.26, 0.51]] },
+    { "from": "zz_chenghuang", "to": "zz_yao", "waypoints": [[0.16, 0.60]] },
+    { "from": "zz_chafang", "to": "zz_shichang", "waypoints": [[0.40, 0.55]] },
+    { "from": "zz_chafang", "to": "zz_tafang", "waypoints": [[0.32, 0.70]] },
+    { "from": "zz_yao", "to": "zz_tafang", "waypoints": [[0.23, 0.79]] }
+  ]
+}

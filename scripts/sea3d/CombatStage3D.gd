@@ -69,13 +69,18 @@ var _ocean_t: float = 0.0
 var _ships: Dictionary = {}
 ## 2D instance_id → {node2d, mesh, trail, is_lob, is_fiery}
 var _projectiles: Dictionary = {}
-## 瞬态水柱/爆焰 VFX 列表: [{root, age, dur, kind}]
+## 瞬态水柱/爆焰/黑烟 VFX 列表: [{root, age, dur, kind}]
 var _vfx_list: Array = []
+## 倾覆下沉中的 3D 船只列表: [{ship3d, age, dur, start_y, roll_dir}]
+var _sinking_ships: Array = []
 ## 接舷钩缆 3D 线段节点
 var _rope_meshes: Array = []
 ## 热切回 2D 所需的可见性还原表: instance_id → bool
 var _hidden_restore: Dictionary = {}
 var _tracked_world_ids: Dictionary = {}
+var _cruise_cam_dist: float = 44.0
+var _was_boarding: bool = false
+var _offscreen_indicator_count: int = 0
 
 var _font_res: Font = null
 var _shared_sphere_mesh: SphereMesh = null
@@ -149,6 +154,11 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_disconnect_world_signals()
 	_restore_2d_visibility()
+	for sk in _sinking_ships:
+		var s3d: Node3D = sk.get("ship3d", null)
+		if s3d != null and is_instance_valid(s3d):
+			s3d.queue_free()
+	_sinking_ships.clear()
 	if _layer != null and is_instance_valid(_layer):
 		_layer.queue_free()
 		_layer = null
@@ -486,7 +496,7 @@ func _sync_ships(delta: float) -> void:
 				if fc is CPUParticles3D:
 					(fc as CPUParticles3D).emitting = damaged_heavy
 
-	# 清理已沉没/离场的 3D 船
+	# 清理已沉没/离场的 3D 船（平滑倾覆下沉，不再瞬时消失）
 	var dead_ids: Array = []
 	for id in _ships.keys():
 		if not seen.has(id):
@@ -495,8 +505,14 @@ func _sync_ships(delta: float) -> void:
 		var entry: Dictionary = _ships[id]
 		var s3d: Node3D = entry["ship3d"]
 		if s3d != null and is_instance_valid(s3d):
-			_spawn_water_column(Vector2(s3d.global_position.x, s3d.global_position.z), 1.6)
-			s3d.queue_free()
+			_spawn_water_column(Vector2(s3d.global_position.x, s3d.global_position.z), 1.8)
+			_sinking_ships.append({
+				"ship3d": s3d,
+				"age": 0.0,
+				"dur": 1.2,
+				"start_y": float(entry.get("y", 0.0)),
+				"roll_dir": 1.0 if (int(id) % 2 == 0) else -1.0,
+			})
 		_ships.erase(id)
 
 
@@ -751,6 +767,41 @@ func _spawn_impact_burst(xz: Vector2) -> void:
 	r.add_child(core)
 	_root3d.add_child(r)
 	_vfx_list.append({"root": r, "age": 0.0, "dur": 0.55, "kind": "impact"})
+	if DisplayServer.get_name() != "headless":
+		var sm := Node3D.new()
+		sm.position = Vector3(xz.x, 3.2, xz.y)
+		var puff := MeshInstance3D.new()
+		puff.mesh = _shared_sphere_mesh
+		puff.material_override = _mat_smoke
+		puff.scale = Vector3.ONE * 1.4
+		sm.add_child(puff)
+		_root3d.add_child(sm)
+		_vfx_list.append({"root": sm, "age": 0.0, "dur": 0.95, "kind": "smoke"})
+	if _rig_cam != null and _rig_cam.has_method("trigger_shake"):
+		_rig_cam.call("trigger_shake", 0.35, 0.16)
+
+
+func _tick_sinking_ships(delta: float) -> void:
+	var keep: Array = []
+	for sk in _sinking_ships:
+		var s3d: Node3D = sk["ship3d"]
+		if s3d == null or not is_instance_valid(s3d):
+			continue
+		var age := float(sk["age"]) + delta
+		var dur := float(sk["dur"])
+		if age >= dur:
+			s3d.queue_free()
+			continue
+		sk["age"] = age
+		var k := age / dur
+		var hull_yaw := s3d.get_node_or_null("HullYaw") as Node3D
+		var hull_float := hull_yaw.get_node_or_null("HullFloat") as Node3D if hull_yaw != null else null
+		if hull_float != null:
+			hull_float.position.y = float(sk["start_y"]) - 5.2 * k * k
+			hull_float.rotation.z = deg_to_rad(52.0) * float(sk["roll_dir"]) * k
+			hull_float.rotation.x = deg_to_rad(16.0) * k
+		keep.append(sk)
+	_sinking_ships = keep
 
 
 func _tick_vfx(delta: float) -> void:
@@ -766,8 +817,12 @@ func _tick_vfx(delta: float) -> void:
 			continue
 		v["age"] = age
 		var k := age / dur
-		if str(v["kind"]) == "splash":
+		var vkind := str(v["kind"])
+		if vkind == "splash":
 			root_n.scale = Vector3(1.0 + k * 0.65, sin(k * PI) * 1.15 + 0.08, 1.0 + k * 0.65)
+		elif vkind == "smoke":
+			root_n.position.y += delta * 2.8
+			root_n.scale = Vector3.ONE * (1.0 + k * 1.7)
 		else:
 			root_n.scale = Vector3.ONE * (0.65 + k * 1.8)
 		keep.append(v)
@@ -818,6 +873,13 @@ func _draw_ship_labels() -> void:
 		return
 	var vp_size := Vector2(_vp.size) if _vp != null else Vector2(1280, 720)
 	var scale_xy := _overlay.size / vp_size if vp_size.x > 0.0 and vp_size.y > 0.0 else Vector2.ONE
+	_offscreen_indicator_count = 0
+
+	var flag_pos := Vector3.ZERO
+	if flagship_2d != null and _ships.has(flagship_2d.get_instance_id()):
+		var fs3d: Node3D = _ships[flagship_2d.get_instance_id()]["ship3d"]
+		if fs3d != null and is_instance_valid(fs3d):
+			flag_pos = fs3d.global_position
 
 	for entry in _ships.values():
 		if bool(entry["is_flagship"]):
@@ -827,20 +889,48 @@ func _draw_ship_labels() -> void:
 		if n2 == null or not is_instance_valid(n2) or s3d == null or not is_instance_valid(s3d):
 			continue
 		var head_w := s3d.global_position + Vector3(0.0, 7.6 * float(entry["scale"]), 0.0)
-		if cam.is_position_behind(head_w):
-			continue
-		var p2 := cam.unproject_position(head_w) * scale_xy
-		if p2.x < 16.0 or p2.x > _overlay.size.x - 16.0 or p2.y < 86.0 or p2.y > _overlay.size.y - 78.0:
-			continue
+		var is_enemy := bool(entry["is_enemy"])
 		var struck := bool(n2.get("struck")) if n2.get("struck") != null else false
-		var hp := float(n2.get("hull_hp")) if n2.get("hull_hp") != null else 100.0
-		var hmax := maxf(float(n2.get("hull_max")) if n2.get("hull_max") != null else 100.0, 1.0)
-		var ratio := clampf(hp / hmax, 0.0, 1.0)
+		var fire_lv := float(n2.get("fire_level")) if n2.get("fire_level") != null else 0.0
+		var flood_lv := float(n2.get("flood_level")) if n2.get("flood_level") != null else 0.0
 		var nm := str(entry["label_name"])
 		if struck:
 			nm += "·降"
-		var is_enemy := bool(entry["is_enemy"])
-		var col := Color(0.95, 0.44, 0.36) if is_enemy else Color(0.56, 0.88, 0.72)
+		if fire_lv > 0.12:
+			nm += "·火"
+		if flood_lv > 0.20:
+			nm += "·浸"
+		var is_behind := cam.is_position_behind(head_w)
+		var p2 := cam.unproject_position(head_w) * scale_xy
+		var left_safe := 308.0
+		var in_bounds := (not is_behind) and p2.x >= left_safe and p2.x <= _overlay.size.x - 24.0 and p2.y >= 88.0 and p2.y <= _overlay.size.y - 82.0
+		if not in_bounds:
+			if is_enemy:
+				var local_dir := cam.global_transform.basis.inverse() * (head_w - cam.global_position)
+				var sx := local_dir.x
+				var sy := -local_dir.y
+				if local_dir.z > 0.0 and absf(sx) < 0.05 and absf(sy) < 0.05:
+					sy = 1.0
+				var edge_x := clampf(_overlay.size.x * 0.5 + sx * 420.0, left_safe + 4.0, _overlay.size.x - 110.0)
+				var edge_y := clampf(_overlay.size.y * 0.5 + sy * 280.0, 128.0, _overlay.size.y - 86.0)
+				if edge_x > _overlay.size.x - 220.0 and edge_y > _overlay.size.y - 210.0:
+					edge_y = _overlay.size.y - 210.0
+				if local_dir.z > 0.0 and edge_x > left_safe + 40.0 and edge_x < _overlay.size.x - 160.0 and edge_y > 140.0 and edge_y < _overlay.size.y - 120.0:
+					edge_y = _overlay.size.y - 86.0
+				var dist_tag := "近" if s3d.global_position.distance_to(flag_pos) < 45.0 else "远"
+				var tag := ("◂ %s·%s" % [nm, dist_tag]) if edge_x <= (_overlay.size.x + left_safe) * 0.5 else ("%s·%s ▸" % [nm, dist_tag])
+				var off_col := Color(0.70, 0.76, 0.78) if struck else Color(0.95, 0.44, 0.36)
+				if _font_res != null:
+					var tsz_o := _font_res.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+					_overlay.draw_rect(Rect2(Vector2(edge_x - 5.0, edge_y - 13.0), Vector2(tsz_o.x + 10.0, 18.0)), Color(0.05, 0.05, 0.04, 0.72), true)
+					_overlay.draw_string_outline(_font_res, Vector2(edge_x, edge_y), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 2, Color(0.03, 0.04, 0.05, 0.90))
+					_overlay.draw_string(_font_res, Vector2(edge_x, edge_y), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, off_col)
+				_offscreen_indicator_count += 1
+			continue
+		var hp := float(n2.get("hull_hp")) if n2.get("hull_hp") != null else 100.0
+		var hmax := maxf(float(n2.get("hull_max")) if n2.get("hull_max") != null else 100.0, 1.0)
+		var ratio := clampf(hp / hmax, 0.0, 1.0)
+		var col := Color(0.70, 0.76, 0.78) if struck else (Color(0.95, 0.44, 0.36) if is_enemy else Color(0.56, 0.88, 0.72))
 		var bar_w := 56.0
 		var bar_rect := Rect2(p2.x - bar_w * 0.5, p2.y, bar_w, 4.0)
 		_overlay.draw_rect(bar_rect.grow(1.0), Color(0.05, 0.06, 0.07, 0.82))
@@ -849,6 +939,14 @@ func _draw_ship_labels() -> void:
 			var tsz := _font_res.get_string_size(nm, HORIZONTAL_ALIGNMENT_CENTER, -1, 13)
 			_overlay.draw_string_outline(_font_res, Vector2(p2.x - tsz.x * 0.5, p2.y - 7.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.03, 0.04, 0.05, 0.92))
 			_overlay.draw_string(_font_res, Vector2(p2.x - tsz.x * 0.5, p2.y - 7.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.94, 0.88))
+
+	if _font_res != null:
+		var ctrl_hint := "右键环视 · 滚轮缩放 · F8 切2D"
+		var hsz := _font_res.get_string_size(ctrl_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+		var hp_pos := Vector2(maxf(_overlay.size.x - 486.0, 16.0), 102.0)
+		_overlay.draw_rect(Rect2(hp_pos + Vector2(-8.0, -14.0), Vector2(hsz.x + 16.0, 20.0)), Color(0.06, 0.06, 0.05, 0.62), true)
+		_overlay.draw_string_outline(_font_res, hp_pos, ctrl_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 2, Color(0.03, 0.04, 0.05, 0.85))
+		_overlay.draw_string(_font_res, hp_pos, ctrl_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.96, 0.93, 0.84, 0.95))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -867,13 +965,19 @@ func _process(delta: float) -> void:
 	_sync_ships(delta)
 	_sync_projectiles()
 	_sync_boarding_ropes()
+	_tick_sinking_ships(delta)
 	_tick_vfx(delta)
 	if _ocean != null:
 		_ocean.set_ocean_time(_ocean_t)
 	if _rig_cam != null:
 		_rig_cam.call("set_ocean_time", _ocean_t)
-		if world != null and bool(world.get("boarding")):
+		var now_boarding := world != null and bool(world.get("boarding"))
+		if now_boarding and not _was_boarding:
+			_cruise_cam_dist = float(_rig_cam.get("target_dist"))
 			_rig_cam.set("target_dist", 24.0)
+		elif not now_boarding and _was_boarding:
+			_rig_cam.set("target_dist", _cruise_cam_dist)
+		_was_boarding = now_boarding
 	if _overlay != null:
 		_overlay.queue_redraw()
 
@@ -901,4 +1005,7 @@ func get_stage_state() -> Dictionary:
 		"hud_index": hud.get_index() if hud != null else -1,
 		"camera": _rig_cam.call("get_camera_state") if _rig_cam != null else {},
 		"vfx_count": _vfx_list.size(),
+		"sinking_count": _sinking_ships.size(),
+		"offscreen_indicators": _offscreen_indicator_count,
+		"was_boarding": _was_boarding,
 	}

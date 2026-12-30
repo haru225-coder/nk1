@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "port_id": "mingzhou",
+  "title": "明州・庆元府",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_mingzhou.jpg",
+  "entry_landmark": "mz_sanjiang_dock",
+  "greybox_zones": [
+    {
+      "id": "mz_wall",
+      "label": "庆元府城",
+      "rect": [0.10, 0.28, 0.56, 0.44],
+      "kind": "wall"
+    },
+    {
+      "id": "mz_yard_suburb",
+      "label": "四明船坞",
+      "rect": [0.06, 0.68, 0.22, 0.20],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "sanjiangkou",
+      "label": "三江口・甬江",
+      "points": [[0.42, 0.88], [0.68, 0.78], [0.84, 0.60], [0.95, 0.36]],
+      "width": 38
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "mz_sanjiang_dock",
+      "name": "三江口码头",
+      "icon_kind": "port",
+      "pos": [0.56, 0.80],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "mz_shibo",
+      "name": "庆元市舶司",
+      "icon_kind": "office",
+      "pos": [0.58, 0.39],
+      "facility_ids": ["city_yamen"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "mz_dongjin_bridge",
+      "name": "东津浮桥",
+      "icon_kind": "port",
+      "pos": [0.81, 0.64],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "东津早渡市",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢市期"
+      }
+    },
+    {
+      "id": "mz_tafang",
+      "name": "江边塌房",
+      "icon_kind": "market",
+      "pos": [0.71, 0.47],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "mz_market",
+      "name": "三江坊市・牙行",
+      "icon_kind": "market",
+      "pos": [0.40, 0.63],
+      "facility_ids": ["city_market"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "mz_teahouse",
+      "name": "码头茶坊・客栈",
+      "icon_kind": "lane",
+      "pos": [0.27, 0.54],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "mz_shipyard_yard",
+      "name": "四明造船坞",
+      "icon_kind": "suburb",
+      "pos": [0.20, 0.80],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "福船合龙日",
+        "day_mod": [5, 0],
+        "closed_stamp": "待船合龙"
+      }
+    },
+    {
+      "id": "mz_academy_exam",
+      "name": "府学・贡院",
+      "icon_kind": "office",
+      "pos": [0.35, 0.35],
+      "facility_ids": ["city_exam"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "mz_residence",
+      "name": "城西寓所",
+      "icon_kind": "lane",
+      "pos": [0.13, 0.39],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "mz_tiantong",
+      "name": "太白天童寺",
+      "icon_kind": "temple",
+      "pos": [0.22, 0.21],
+      "facility_ids": ["city_temple"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "天童禅会",
+        "days": [1, 15],
+        "closed_stamp": "未逢禅期"
+      }
+    },
+    {
+      "id": "mz_ashoka",
+      "name": "阿育王舍利塔",
+      "icon_kind": "temple",
+      "pos": [0.63, 0.21],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "舍利瞻礼会",
+        "months": [4, 9],
+        "closed_stamp": "非瞻礼季"
+      }
+    },
+    {
+      "id": "mz_houtao_hill",
+      "name": "候涛山亭",
+      "icon_kind": "suburb",
+      "pos": [0.84, 0.24],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "海门观潮会",
+        "any_of": [
+          { "months": [8, 9] },
+          { "day_mod": [7, 0] }
+        ],
+        "closed_stamp": "未逢大潮"
+      }
+    }
+  ],
+  "roads": [
+    { "from": "mz_sanjiang_dock", "to": "mz_dongjin_bridge", "waypoints": [[0.69, 0.72]] },
+    { "from": "mz_sanjiang_dock", "to": "mz_market", "waypoints": [[0.50, 0.72]] },
+    { "from": "mz_sanjiang_dock", "to": "mz_shipyard_yard", "waypoints": [[0.38, 0.82]] },
+    { "from": "mz_dongjin_bridge", "to": "mz_tafang", "waypoints": [[0.78, 0.56]] },
+    { "from": "mz_tafang", "to": "mz_shibo", "waypoints": [[0.66, 0.44]] },
+    { "from": "mz_tafang", "to": "mz_houtao_hill", "waypoints": [[0.79, 0.36]] },
+    { "from": "mz_shibo", "to": "mz_ashoka", "waypoints": [[0.61, 0.30]] },
+    { "from": "mz_shibo", "to": "mz_academy_exam", "waypoints": [[0.47, 0.37]] },
+    { "from": "mz_shibo", "to": "mz_market", "waypoints": [[0.51, 0.52]] },
+    { "from": "mz_ashoka", "to": "mz_houtao_hill", "waypoints": [[0.74, 0.22]] },
+    { "from": "mz_ashoka", "to": "mz_academy_exam", "waypoints": [[0.49, 0.26]] },
+    { "from": "mz_academy_exam", "to": "mz_tiantong", "waypoints": [[0.29, 0.28]] },
+    { "from": "mz_academy_exam", "to": "mz_residence", "waypoints": [[0.24, 0.36]] },
+    { "from": "mz_academy_exam", "to": "mz_teahouse", "waypoints": [[0.31, 0.45]] },
+    { "from": "mz_residence", "to": "mz_tiantong", "waypoints": [[0.17, 0.30]] },
+    { "from": "mz_residence", "to": "mz_teahouse", "waypoints": [[0.20, 0.47]] },
+    { "from": "mz_teahouse", "to": "mz_market", "waypoints": [[0.34, 0.60]] },
+    { "from": "mz_teahouse", "to": "mz_shipyard_yard", "waypoints": [[0.22, 0.68]] }
+  ]
+}

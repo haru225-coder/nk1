@@ -202,6 +202,33 @@ func _run() -> void:
 	var d_proj: Dictionary = st1.call("get_stage_state")
 	_check(int(d_proj["projectile_count"]) >= 1, "3D 抛射火砲/矢石实时同步（proj=%d）" % int(d_proj["projectile_count"]))
 
+	# 接舷拉近 & 脱钩恢复巡航距校验
+	var orig_dist := float((st1.get("_rig_cam") as Node).get("target_dist"))
+	wm1.set("boarding", true)
+	st1.call("_process", 0.016)
+	var board_dist := float((st1.get("_rig_cam") as Node).get("target_dist"))
+	wm1.set("boarding", false)
+	st1.call("_process", 0.016)
+	var restore_dist := float((st1.get("_rig_cam") as Node).get("target_dist"))
+	_check(absf(board_dist - 24.0) < 0.1 and absf(restore_dist - orig_dist) < 0.1,
+		"接舷拉近 24m 并在退出后恢复巡航距（%.1f→%.1f→%.1f）" % [orig_dist, board_dist, restore_dist])
+
+	# 屏外敌舰方位标校验（将敌舰拉到镜头后方触发离屏指示）
+	var foes1: Array = s1["foes"]
+	if not foes1.is_empty() and is_instance_valid(foes1[0]):
+		var saved_fpos: Vector2 = (foes1[0] as Node2D).global_position
+		(foes1[0] as Node2D).global_position = (s1["ship"] as Node2D).global_position + Vector2(0.0, 2600.0)
+		await _frames(4)
+		var ov := st1.get("_overlay") as Control
+		if ov != null:
+			ov.queue_redraw()
+		await _frames(2)
+		var d_off: Dictionary = st1.call("get_stage_state")
+		_check(int(d_off.get("offscreen_indicators", 0)) >= 1,
+			"镜头后方敌舰生成屏外朱砂方位标（count=%d）" % int(d_off.get("offscreen_indicators", 0)))
+		(foes1[0] as Node2D).global_position = saved_fpos
+		await _frames(2)
+
 	# 热切回 2D 还原校验
 	st1.call("set_enabled", false)
 	await _frames(2)

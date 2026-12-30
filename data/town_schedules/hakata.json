@@ -6,46 +6,267 @@
       "npc_id": "wang_zhiku",
       "name": "王直库",
       "rules": [
-        { "id": "wz_beach", "when": { "monsoon_in": ["sw"], "time_slot": "any" }, "landmark": "hakata_beach", "status": "候南风来舶在博多滨验货" },
-        { "id": "wz_default", "when": { "time_slot": "any" }, "landmark": "hk_naya", "status": "在纳屋库房清点瓷箱鹿皮" }
+        {
+          "id": "wk_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "hakata_beach",
+          "status": "晨雾中在博多滨验宋船卸货"
+        },
+        {
+          "id": "wk_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "hk_naya",
+          "status": "午在纳屋库房清点瓷箱铜锭"
+        },
+        {
+          "id": "wk_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "tobo_street",
+          "status": "暮回唐房街与宋商算账"
+        },
+        {
+          "id": "wz_beach",
+          "when": {
+            "monsoon_in": [
+              "sw"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "hakata_beach",
+          "status": "候南风来舶在博多滨验货"
+        },
+        {
+          "id": "wz_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "hk_naya",
+          "status": "在纳屋库房清点瓷箱鹿皮"
+        }
       ]
     },
     {
       "npc_id": "nampo_shomyo",
       "name": "南浦绍明",
       "rules": [
-        { "id": "ns_tea", "when": { "days": [1, 15], "time_slot": "any" }, "landmark": "hk_zen_tea", "status": "于禅院茶室点宋茶论道" },
-        { "id": "ns_default", "when": { "time_slot": "any" }, "landmark": "joten_temple", "status": "在承天寺讲习禅规" }
+        {
+          "id": "ns_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "joten_temple",
+          "status": "晨在承天寺领僧众早课讲禅"
+        },
+        {
+          "id": "ns_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "hk_zen_tea",
+          "status": "午于禅院茶室点宋茶会客"
+        },
+        {
+          "id": "ns_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "joten_temple",
+          "status": "暮归承天寺廊下阅经"
+        },
+        {
+          "id": "ns_tea",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "hk_zen_tea",
+          "status": "于禅院茶室点宋茶论道"
+        },
+        {
+          "id": "ns_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "joten_temple",
+          "status": "在承天寺讲习禅规"
+        }
       ]
     },
     {
       "npc_id": "kondo_saburo",
       "name": "近藤三郎",
       "rules": [
-        { "id": "ks_war", "when": { "war_in": ["contested", "besieged", "closed"], "time_slot": "any" }, "landmark": "dazaifu_gate", "status": "奉命驻守大宰府门查验过客" },
-        { "id": "ks_default", "when": { "time_slot": "any" }, "landmark": "hakozaki_shrine", "status": "在箱崎松原巡视海防" }
+        {
+          "id": "ks_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "dazaifu_gate",
+          "status": "奉命驻守大宰府门查验过客"
+        },
+        {
+          "id": "ks_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "hakozaki_shrine",
+          "status": "晨巡箱崎松原望玄界滩海防"
+        },
+        {
+          "id": "ks_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "dazaifu_gate",
+          "status": "午至御笠川桥大宰府门查客"
+        },
+        {
+          "id": "ks_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "hk_zen_tea",
+          "status": "暮在茶室旁听往来宋商动静"
+        },
+        {
+          "id": "ks_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "hakozaki_shrine",
+          "status": "在箱崎松原巡视海防"
+        }
       ]
     },
     {
       "npc_id": "shoni_kageyasu",
       "name": "少弐景資",
       "rules": [
-        { "id": "sk_shrine", "when": { "months": [7, 10], "time_slot": "any" }, "landmark": "kushida_shrine", "status": "随町众参拜栉田社祈岁" },
-        { "id": "sk_default", "when": { "time_slot": "any" }, "landmark": "shoni_manor", "status": "在少贰馆点检郎党马匹" }
+        {
+          "id": "sk_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "shoni_manor",
+          "status": "晨在少贰馆点检郎党马匹"
+        },
+        {
+          "id": "sk_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "dazaifu_gate",
+          "status": "午巡大宰府门检视防务文书"
+        },
+        {
+          "id": "sk_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "kushida_shrine",
+          "status": "暮经栉田社参拜归馆"
+        },
+        {
+          "id": "sk_shrine",
+          "when": {
+            "months": [
+              7,
+              10
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "kushida_shrine",
+          "status": "随町众参拜栉田社祈岁"
+        },
+        {
+          "id": "sk_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "shoni_manor",
+          "status": "在少贰馆点检郎党马匹"
+        }
       ]
     },
     {
       "npc_id": "cai_qixing",
       "name": "蔡七星",
       "rules": [
-        { "id": "cq_market", "when": { "day_mod": [5, 3], "time_slot": "any" }, "landmark": "hk_hama_ichi", "status": "在滨市草棚算宋钱收海产" },
-        { "id": "cq_default", "when": { "time_slot": "any" }, "landmark": "tobo_street", "status": "在唐房街铺面招徕宋客" }
+        {
+          "id": "cq_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "hk_hama_ichi",
+          "status": "晨赶滨市收鱼干鹿皮算宋钱"
+        },
+        {
+          "id": "cq_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "tobo_street",
+          "status": "午守唐房街铺面招徕倭客"
+        },
+        {
+          "id": "cq_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "hakata_beach",
+          "status": "暮步博多滨观晚潮候归帆"
+        },
+        {
+          "id": "cq_market",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "hk_hama_ichi",
+          "status": "在滨市草棚算宋钱收海产"
+        },
+        {
+          "id": "cq_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "tobo_street",
+          "status": "在唐房街铺面招徕宋客"
+        }
       ]
     }
   ],
   "visitor_pool": {
     "daily_count": 2,
-    "preferred_landmarks": ["hakata_beach", "tobo_street", "hk_hama_ichi"],
-    "candidates": ["takezaki_suenaga", "tsushima_kotaro", "folian", "so_sukekuni", "jinghai_shami", "ban_bu"]
+    "preferred_landmarks": [
+      "hakata_beach",
+      "tobo_street",
+      "hk_hama_ichi"
+    ],
+    "candidates": [
+      "takezaki_suenaga",
+      "tsushima_kotaro",
+      "folian",
+      "so_sukekuni",
+      "jinghai_shami",
+      "ban_bu"
+    ]
   }
 }

@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "port_id": "xinghua_harbor",
+  "residents": [
+    {
+      "npc_id": "veteran",
+      "name": "断臂老兵",
+      "rules": [
+        {
+          "id": "vt_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "xhh_patrol_stockade",
+          "status": "扶杖去巡检寨问军讯"
+        },
+        {
+          "id": "vt_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "xhh_wine_shed",
+          "status": "晨掀草帘烧灶温酒迎早渡客"
+        },
+        {
+          "id": "vt_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "xhh_ninghai_ferry",
+          "status": "午拄杖至宁海渡头望来船"
+        },
+        {
+          "id": "vt_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "xhh_wine_shed",
+          "status": "暮守酒棚听南来北往船户闲谈"
+        },
+        {
+          "id": "vt_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "xhh_wine_shed",
+          "status": "守海口酒棚温薄酒听风声"
+        }
+      ]
+    },
+    {
+      "npc_id": "veteran_son",
+      "name": "小瘸子",
+      "rules": [
+        {
+          "id": "vs_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "xhh_wine_shed",
+          "status": "晨在酒棚灶边备茶水切咸菜"
+        },
+        {
+          "id": "vs_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "xhh_post_station",
+          "status": "午跑海口驿铺打听官道新札"
+        },
+        {
+          "id": "vs_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "xhh_sanjiang_tide",
+          "status": "暮去三江口潮埠收鲜鱼"
+        },
+        {
+          "id": "vs_post",
+          "when": {
+            "day_mod": [
+              3,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "xhh_post_station",
+          "status": "去海口驿铺代抄新札"
+        },
+        {
+          "id": "vs_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "xhh_wine_shed",
+          "status": "在酒棚灶边照应茶饭"
+        }
+      ]
+    },
+    {
+      "npc_id": "lin_awu",
+      "name": "林阿五",
+      "rules": [
+        {
+          "id": "la_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "xhh_ninghai_ferry",
+          "status": "晨撑宁海早渡送菜担盐包"
+        },
+        {
+          "id": "la_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "xhh_boat_beach",
+          "status": "午在修船滩塞麻筋抹桐油"
+        },
+        {
+          "id": "la_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "xhh_wine_shed",
+          "status": "暮到海口酒棚讨一碗薄酒"
+        },
+        {
+          "id": "la_beach",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "xhh_boat_beach",
+          "status": "在修船滩塞麻筋抹桐油"
+        },
+        {
+          "id": "la_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "xhh_ninghai_ferry",
+          "status": "在宁海渡头撑短渡候潮"
+        }
+      ]
+    },
+    {
+      "npc_id": "chen_dayou",
+      "name": "陈大有",
+      "rules": [
+        {
+          "id": "cd_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "xhh_warehouse",
+          "status": "晨开海口货栈查点盐袋米包"
+        },
+        {
+          "id": "cd_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "xhh_ferry_guild",
+          "status": "午在渡船会核算修船份子钱"
+        },
+        {
+          "id": "cd_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "xhh_ya_hang",
+          "status": "暮去海口牙行对账问价"
+        },
+        {
+          "id": "cd_guild",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "xhh_ferry_guild",
+          "status": "在渡船会算修船份子钱"
+        },
+        {
+          "id": "cd_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "xhh_warehouse",
+          "status": "在海口货栈查点盐袋米包"
+        }
+      ]
+    },
+    {
+      "npc_id": "xudai",
+      "name": "许岱",
+      "rules": [
+        {
+          "id": "xd_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "xhh_salt_yard",
+          "status": "晨下海口盐场看卤池成盐"
+        },
+        {
+          "id": "xd_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "xhh_ya_hang",
+          "status": "午坐海口牙行过秤收盐包"
+        },
+        {
+          "id": "xd_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "xhh_oyster_flat",
+          "status": "暮沿蚝田渔埕看退潮收成"
+        },
+        {
+          "id": "xd_salt",
+          "when": {
+            "months": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "xhh_salt_yard",
+          "status": "在海口盐场看卤池成盐"
+        },
+        {
+          "id": "xd_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "xhh_ya_hang",
+          "status": "在海口牙行过秤收盐包"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": [
+      "xhh_ninghai_ferry",
+      "xhh_wine_shed",
+      "xhh_sanjiang_tide"
+    ],
+    "candidates": [
+      "xinghua_messenger",
+      "chen_servant",
+      "zhengyan",
+      "pilot_ana",
+      "lin_hua"
+    ]
+  }
+}

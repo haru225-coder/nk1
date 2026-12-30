@@ -6,47 +6,278 @@
       "npc_id": "he_sanhao",
       "name": "何三蚝",
       "rules": [
-        { "id": "hs_dock", "when": { "monsoon_in": ["sw"], "time_slot": "any" }, "landmark": "fuxu_dock", "status": "候西南风迎蕃舶入港" },
-        { "id": "hs_default", "when": { "time_slot": "any" }, "landmark": "gz_dan_ferry", "status": "在珠江蛋排看潮理网" }
+        {
+          "id": "hs_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "gz_dan_ferry",
+          "status": "晨潮在珠江蛋排起网理舱"
+        },
+        {
+          "id": "hs_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "fuxu_dock",
+          "status": "午赴扶胥码头看蕃舶吃水"
+        },
+        {
+          "id": "hs_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "haishan_tower",
+          "status": "暮登海山楼外酒肆喝茶"
+        },
+        {
+          "id": "hs_dock",
+          "when": {
+            "monsoon_in": [
+              "sw"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "fuxu_dock",
+          "status": "候西南风迎蕃舶入港"
+        },
+        {
+          "id": "hs_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "gz_dan_ferry",
+          "status": "在珠江蛋排看潮理网"
+        }
       ]
     },
     {
       "npc_id": "yu_yuanqing",
       "name": "余元庆",
       "rules": [
-        { "id": "yy_exam", "when": { "day_mod": [3, 0], "time_slot": "any" }, "landmark": "gz_academy_exam", "status": "赴州学宫查抄南海旧志" },
-        { "id": "yy_default", "when": { "time_slot": "any" }, "landmark": "west_teahouse", "status": "在西城茶坊评点市价" }
+        {
+          "id": "yy_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "gz_academy_exam",
+          "status": "晨赴州学宫抄录南海旧志"
+        },
+        {
+          "id": "yy_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "xiangyao_market",
+          "status": "午逛香药市记市价涨落"
+        },
+        {
+          "id": "yy_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "west_teahouse",
+          "status": "暮归西城茶坊品茗评议"
+        },
+        {
+          "id": "yy_exam",
+          "when": {
+            "day_mod": [
+              3,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "gz_academy_exam",
+          "status": "赴州学宫查抄南海旧志"
+        },
+        {
+          "id": "yy_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "west_teahouse",
+          "status": "在西城茶坊评点市价"
+        }
       ]
     },
     {
       "npc_id": "zhao_zhong",
       "name": "赵忠",
       "rules": [
-        { "id": "zz_war", "when": { "war_in": ["contested", "besieged", "closed"], "time_slot": "any" }, "landmark": "gz_shibo", "status": "驻市舶司核验出入关引" },
-        { "id": "zz_yard", "when": { "day_mod": [5, 0], "time_slot": "any" }, "landmark": "gz_shipyard_zone", "status": "往广船坞监看新船上水" },
-        { "id": "zz_default", "when": { "time_slot": "any" }, "landmark": "haishan_tower", "status": "登海山楼远眺珠江舟楫" }
+        {
+          "id": "zz_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "gz_shibo",
+          "status": "驻市舶司核验出入关引"
+        },
+        {
+          "id": "zz_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "gz_shibo",
+          "status": "晨在市舶司廊核验出港关引"
+        },
+        {
+          "id": "zz_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "gz_shipyard_zone",
+          "status": "午巡广船坞查新舟进度"
+        },
+        {
+          "id": "zz_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "haishan_tower",
+          "status": "暮登海山楼远眺珠江归帆"
+        },
+        {
+          "id": "zz_yard",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "gz_shipyard_zone",
+          "status": "往广船坞监看新船上水"
+        },
+        {
+          "id": "zz_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "haishan_tower",
+          "status": "登海山楼远眺珠江舟楫"
+        }
       ]
     },
     {
       "npc_id": "abu_ali",
       "name": "不阿里",
       "rules": [
-        { "id": "aa_market", "when": { "day_mod": [5, 3], "time_slot": "any" }, "landmark": "xiangyao_market", "status": "在香药市辨验乳香龙涎" },
-        { "id": "aa_default", "when": { "time_slot": "any" }, "landmark": "gz_fanfang", "status": "在蕃坊石巷与大食牙人叙旧" }
+        {
+          "id": "aa_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "gz_fanfang",
+          "status": "晨在蕃坊石巷清点乳香包"
+        },
+        {
+          "id": "aa_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "xiangyao_market",
+          "status": "午在香药市与汉牙辨货议价"
+        },
+        {
+          "id": "aa_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "henan_tafang",
+          "status": "暮过河南塌房查封大宗香货"
+        },
+        {
+          "id": "aa_market",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "xiangyao_market",
+          "status": "在香药市辨验乳香龙涎"
+        },
+        {
+          "id": "aa_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "gz_fanfang",
+          "status": "在蕃坊石巷与大食牙人叙旧"
+        }
       ]
     },
     {
       "npc_id": "zheng_shiyi_niang",
       "name": "郑十一娘",
       "rules": [
-        { "id": "zs_temple", "when": { "days": [1, 15], "time_slot": "any" }, "landmark": "nanhai_temple", "status": "赴南海神庙焚香祈风" },
-        { "id": "zs_default", "when": { "time_slot": "any" }, "landmark": "henan_tafang", "status": "在河南塌房盘点南洋货包" }
+        {
+          "id": "zs_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "henan_tafang",
+          "status": "晨开河南塌房盘点南洋箱笼"
+        },
+        {
+          "id": "zs_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "fuxu_dock",
+          "status": "午在扶胥码头迎送番船货主"
+        },
+        {
+          "id": "zs_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "west_teahouse",
+          "status": "暮在西城茶坊对账听风"
+        },
+        {
+          "id": "zs_temple",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "nanhai_temple",
+          "status": "赴南海神庙焚香祈风"
+        },
+        {
+          "id": "zs_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "henan_tafang",
+          "status": "在河南塌房盘点南洋货包"
+        }
       ]
     }
   ],
   "visitor_pool": {
     "daily_count": 2,
-    "preferred_landmarks": ["fuxu_dock", "haishan_tower", "xiangyao_market"],
-    "candidates": ["shao_xiaoyi", "cai_shijiu", "gandha_tengliumei", "merchant_lin", "lin_hua"]
+    "preferred_landmarks": [
+      "fuxu_dock",
+      "haishan_tower",
+      "xiangyao_market"
+    ],
+    "candidates": [
+      "shao_xiaoyi",
+      "cai_shijiu",
+      "gandha_tengliumei",
+      "merchant_lin",
+      "lin_hua"
+    ]
   }
 }

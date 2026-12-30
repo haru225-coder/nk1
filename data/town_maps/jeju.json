@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "port_id": "jeju",
+  "title": "耽罗・济州古港",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_jeju.jpg",
+  "entry_landmark": "jj_ferry",
+  "greybox_zones": [
+    {
+      "id": "jj_central",
+      "label": "耽罗官衙与石墙村",
+      "rect": [0.24, 0.34, 0.66, 0.36],
+      "kind": "wall"
+    },
+    {
+      "id": "jj_pasture",
+      "label": "高原牧马场",
+      "rect": [0.64, 0.16, 0.28, 0.22],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "jj_bay",
+      "label": "济州黑石海湾",
+      "points": [[0.24, 0.88], [0.54, 0.84], [0.76, 0.90]],
+      "width": 38
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "jj_ferry",
+      "name": "黑石渡海口",
+      "icon_kind": "port",
+      "pos": [0.53, 0.80],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "jj_gate",
+      "name": "耽罗官衙门楼",
+      "icon_kind": "office",
+      "pos": [0.53, 0.45],
+      "facility_ids": ["city_yamen"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "jj_market",
+      "name": "耽罗市・牙行",
+      "icon_kind": "market",
+      "pos": [0.31, 0.65],
+      "facility_ids": ["city_market"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "jj_ginseng",
+      "name": "山脚人参栈",
+      "icon_kind": "market",
+      "pos": [0.32, 0.37],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "高丽参拣货市",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢参市"
+      }
+    },
+    {
+      "id": "jj_paper",
+      "name": "溪边纸栈・书馆",
+      "icon_kind": "office",
+      "pos": [0.16, 0.52],
+      "facility_ids": ["city_exam"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "高丽纸新晒市",
+        "day_mod": [5, 0],
+        "closed_stamp": "待晒新纸"
+      }
+    },
+    {
+      "id": "jj_stone",
+      "name": "黑石墙村・客栈",
+      "icon_kind": "lane",
+      "pos": [0.83, 0.49],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "jj_warehouse",
+      "name": "石墙塌房・寓舍",
+      "icon_kind": "lane",
+      "pos": [0.69, 0.64],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "jj_temple",
+      "name": "汉拿法华寺",
+      "icon_kind": "temple",
+      "pos": [0.14, 0.28],
+      "facility_ids": ["city_temple"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "法华佛事日",
+        "days": [1, 15],
+        "closed_stamp": "未逢佛期"
+      }
+    },
+    {
+      "id": "jj_haenyeo",
+      "name": "海女村",
+      "icon_kind": "port",
+      "pos": [0.14, 0.80],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "海女采鲍市",
+        "months": [5, 6, 7, 8],
+        "closed_stamp": "非采鲍季"
+      }
+    },
+    {
+      "id": "jj_horse",
+      "name": "高原牧马场",
+      "icon_kind": "suburb",
+      "pos": [0.80, 0.26],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "耽罗马市",
+        "any_of": [
+          { "months": [9, 10] },
+          { "day_mod": [7, 0] }
+        ],
+        "closed_stamp": "未逢马市"
+      }
+    },
+    {
+      "id": "jj_sable",
+      "name": "石崖貂皮滩",
+      "icon_kind": "port",
+      "pos": [0.88, 0.81],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "jj_halla_watch",
+      "name": "汉拿了望台",
+      "icon_kind": "suburb",
+      "pos": [0.42, 0.16],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    }
+  ],
+  "roads": [
+    { "from": "jj_ferry", "to": "jj_market", "waypoints": [[0.42, 0.72]] },
+    { "from": "jj_ferry", "to": "jj_warehouse", "waypoints": [[0.61, 0.72]] },
+    { "from": "jj_ferry", "to": "jj_haenyeo", "waypoints": [[0.33, 0.79]] },
+    { "from": "jj_ferry", "to": "jj_sable", "waypoints": [[0.71, 0.81]] },
+    { "from": "jj_haenyeo", "to": "jj_market", "waypoints": [[0.23, 0.72]] },
+    { "from": "jj_haenyeo", "to": "jj_paper", "waypoints": [[0.14, 0.66]] },
+    { "from": "jj_market", "to": "jj_paper", "waypoints": [[0.23, 0.59]] },
+    { "from": "jj_market", "to": "jj_ginseng", "waypoints": [[0.32, 0.51]] },
+    { "from": "jj_market", "to": "jj_gate", "waypoints": [[0.42, 0.56]] },
+    { "from": "jj_paper", "to": "jj_temple", "waypoints": [[0.14, 0.40]] },
+    { "from": "jj_ginseng", "to": "jj_temple", "waypoints": [[0.23, 0.32]] },
+    { "from": "jj_ginseng", "to": "jj_halla_watch", "waypoints": [[0.36, 0.27]] },
+    { "from": "jj_ginseng", "to": "jj_gate", "waypoints": [[0.42, 0.41]] },
+    { "from": "jj_gate", "to": "jj_horse", "waypoints": [[0.66, 0.35]] },
+    { "from": "jj_gate", "to": "jj_stone", "waypoints": [[0.68, 0.47]] },
+    { "from": "jj_gate", "to": "jj_warehouse", "waypoints": [[0.61, 0.55]] },
+    { "from": "jj_horse", "to": "jj_halla_watch", "waypoints": [[0.61, 0.20]] },
+    { "from": "jj_horse", "to": "jj_stone", "waypoints": [[0.82, 0.37]] },
+    { "from": "jj_stone", "to": "jj_warehouse", "waypoints": [[0.76, 0.57]] },
+    { "from": "jj_warehouse", "to": "jj_sable", "waypoints": [[0.80, 0.72]] }
+  ]
+}

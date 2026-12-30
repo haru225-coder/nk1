@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "port_id": "xinghua_harbor",
+  "title": "兴化海口・宁海涵头",
+  "canvas_size": [1920, 1080],
+  "coord_space": "normalized_texture_local",
+  "bg": "res://assets/town_maps/town_xinghua_harbor.jpg",
+  "entry_landmark": "xhh_ninghai_ferry",
+  "greybox_zones": [
+    {
+      "id": "xhh_town",
+      "label": "宁海镇",
+      "rect": [0.24, 0.26, 0.54, 0.34],
+      "kind": "wall"
+    },
+    {
+      "id": "xhh_salt_suburb",
+      "label": "海口盐场与蚝埕",
+      "rect": [0.06, 0.48, 0.34, 0.36],
+      "kind": "suburb"
+    }
+  ],
+  "waterways": [
+    {
+      "id": "mulan_mouth",
+      "label": "木兰溪入海口",
+      "points": [[0.06, 0.36], [0.32, 0.56], [0.64, 0.64], [0.95, 0.60]],
+      "width": 38
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "xhh_ninghai_ferry",
+      "name": "宁海渡头",
+      "icon_kind": "port",
+      "pos": [0.28, 0.51],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "xhh_boat_beach",
+      "name": "船户修船滩",
+      "icon_kind": "port",
+      "pos": [0.84, 0.72],
+      "facility_ids": ["city_shipyard"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "xhh_wine_shed",
+      "name": "海口酒棚・客铺",
+      "icon_kind": "lane",
+      "pos": [0.50, 0.50],
+      "facility_ids": ["city_tavern", "city_inn"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "酒棚听风夜",
+        "day_mod": [5, 3],
+        "closed_stamp": "未逢夜集"
+      }
+    },
+    {
+      "id": "xhh_ya_hang",
+      "name": "海口牙行",
+      "icon_kind": "market",
+      "pos": [0.69, 0.48],
+      "facility_ids": ["city_market"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "xhh_ferry_guild",
+      "name": "渡船会",
+      "icon_kind": "market",
+      "pos": [0.54, 0.30],
+      "facility_ids": ["city_guild"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "xhh_patrol_stockade",
+      "name": "海口巡检寨",
+      "icon_kind": "office",
+      "pos": [0.72, 0.21],
+      "facility_ids": ["city_yamen"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "xhh_post_station",
+      "name": "海口驿铺・书棚",
+      "icon_kind": "office",
+      "pos": [0.22, 0.21],
+      "facility_ids": ["city_exam"],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": null
+    },
+    {
+      "id": "xhh_warehouse",
+      "name": "海口货栈・寓铺",
+      "icon_kind": "lane",
+      "pos": [0.36, 0.36],
+      "facility_ids": ["city_residence"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": null
+    },
+    {
+      "id": "xhh_shunji_temple",
+      "name": "白湖顺济庙",
+      "icon_kind": "temple",
+      "pos": [0.90, 0.46],
+      "facility_ids": ["city_temple"],
+      "district_ids": [],
+      "open_when_siege": true,
+      "special_open": {
+        "label": "白湖天后祭",
+        "days": [1, 15],
+        "closed_stamp": "未逢祭期"
+      }
+    },
+    {
+      "id": "xhh_sanjiang_tide",
+      "name": "三江口潮埠",
+      "icon_kind": "port",
+      "pos": [0.66, 0.80],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "三江大潮市",
+        "day_mod": [5, 0],
+        "closed_stamp": "未逢大潮"
+      }
+    },
+    {
+      "id": "xhh_salt_yard",
+      "name": "海口盐场",
+      "icon_kind": "suburb",
+      "pos": [0.12, 0.56],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "灶户晒盐集",
+        "any_of": [
+          { "months": [5, 6, 7, 8] },
+          { "day_mod": [7, 0] }
+        ],
+        "closed_stamp": "非晒盐期"
+      }
+    },
+    {
+      "id": "xhh_oyster_flat",
+      "name": "蚝田与渔埕",
+      "icon_kind": "suburb",
+      "pos": [0.30, 0.78],
+      "facility_ids": [],
+      "district_ids": [],
+      "open_when_siege": false,
+      "special_open": {
+        "label": "退潮采蚝日",
+        "months": [10, 11, 12, 1],
+        "closed_stamp": "非采蚝季"
+      }
+    }
+  ],
+  "roads": [
+    { "from": "xhh_ninghai_ferry", "to": "xhh_salt_yard", "waypoints": [[0.20, 0.55]] },
+    { "from": "xhh_ninghai_ferry", "to": "xhh_oyster_flat", "waypoints": [[0.29, 0.67]] },
+    { "from": "xhh_ninghai_ferry", "to": "xhh_warehouse", "waypoints": [[0.32, 0.45]] },
+    { "from": "xhh_ninghai_ferry", "to": "xhh_wine_shed", "waypoints": [[0.39, 0.52]] },
+    { "from": "xhh_post_station", "to": "xhh_warehouse", "waypoints": [[0.29, 0.28]] },
+    { "from": "xhh_warehouse", "to": "xhh_ferry_guild", "waypoints": [[0.45, 0.33]] },
+    { "from": "xhh_warehouse", "to": "xhh_wine_shed", "waypoints": [[0.43, 0.43]] },
+    { "from": "xhh_ferry_guild", "to": "xhh_patrol_stockade", "waypoints": [[0.63, 0.26]] },
+    { "from": "xhh_ferry_guild", "to": "xhh_wine_shed", "waypoints": [[0.52, 0.40]] },
+    { "from": "xhh_ferry_guild", "to": "xhh_ya_hang", "waypoints": [[0.62, 0.39]] },
+    { "from": "xhh_patrol_stockade", "to": "xhh_ya_hang", "waypoints": [[0.71, 0.35]] },
+    { "from": "xhh_wine_shed", "to": "xhh_ya_hang", "waypoints": [[0.60, 0.49]] },
+    { "from": "xhh_ya_hang", "to": "xhh_shunji_temple", "waypoints": [[0.80, 0.47]] },
+    { "from": "xhh_ya_hang", "to": "xhh_sanjiang_tide", "waypoints": [[0.68, 0.64]] },
+    { "from": "xhh_shunji_temple", "to": "xhh_boat_beach", "waypoints": [[0.89, 0.60]] },
+    { "from": "xhh_sanjiang_tide", "to": "xhh_boat_beach", "waypoints": [[0.77, 0.78]] },
+    { "from": "xhh_oyster_flat", "to": "xhh_sanjiang_tide", "waypoints": [[0.48, 0.80]] }
+  ]
+}

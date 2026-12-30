@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "port_id": "zhangzhou",
+  "residents": [
+    {
+      "npc_id": "huang_quan",
+      "name": "黄恮",
+      "rules": [
+        {
+          "id": "hq_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "zz_yamen",
+          "status": "驻漳州军衙核阅兵籍粮册"
+        },
+        {
+          "id": "hq_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "zz_yamen",
+          "status": "晨在漳州军衙核阅军防文书"
+        },
+        {
+          "id": "hq_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "zz_yanhuo",
+          "status": "午巡州衙验货厅查江船单"
+        },
+        {
+          "id": "hq_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "zz_zhuxi",
+          "status": "暮赴朱熹祠读碑论政"
+        },
+        {
+          "id": "hq_study",
+          "when": {
+            "months": [
+              4,
+              9
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "zz_zhuxi",
+          "status": "赴朱熹祠看碑会友"
+        },
+        {
+          "id": "hq_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "zz_yanhuo",
+          "status": "在验货厅廊下查核江船验单"
+        }
+      ]
+    },
+    {
+      "npc_id": "zhang_tiemao",
+      "name": "张铁猫",
+      "rules": [
+        {
+          "id": "zt_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "zz_jiulong_dock",
+          "status": "晨在九龙江码头看潮抛碇"
+        },
+        {
+          "id": "zt_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "zz_yanzhan",
+          "status": "午赴海滨盐场陂点验白盐"
+        },
+        {
+          "id": "zt_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "zz_tafang",
+          "status": "暮回河边塌房听江口夜潮"
+        },
+        {
+          "id": "zt_salt",
+          "when": {
+            "day_mod": [
+              7,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "zz_yanzhan",
+          "status": "在盐场陂替海船点验白盐"
+        },
+        {
+          "id": "zt_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "zz_jiulong_dock",
+          "status": "在九龙江码头看潮抛碇"
+        }
+      ]
+    },
+    {
+      "npc_id": "wu_yiren",
+      "name": "吴医人",
+      "rules": [
+        {
+          "id": "wy_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "zz_chafang",
+          "status": "晨在城中茶坊收换南药草根"
+        },
+        {
+          "id": "wy_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "zz_chenghuang",
+          "status": "午至城隍庙前施药问诊"
+        },
+        {
+          "id": "wy_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "zz_mumian",
+          "status": "暮去木棉庵采山草饮山茶"
+        },
+        {
+          "id": "wy_temple",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "zz_chenghuang",
+          "status": "趁城隍庙会施药诊病"
+        },
+        {
+          "id": "wy_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "zz_chafang",
+          "status": "在城中茶坊收换南药"
+        }
+      ]
+    },
+    {
+      "npc_id": "wu_zhen",
+      "name": "吴针",
+      "rules": [
+        {
+          "id": "wzn_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "zz_tafang",
+          "status": "晨在河边塌房察看发船货单"
+        },
+        {
+          "id": "wzn_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "zz_yao",
+          "status": "午赴城郊漳窑看发往泉州瓷"
+        },
+        {
+          "id": "wzn_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "zz_jiulong_dock",
+          "status": "暮回九龙江码头观星定针"
+        },
+        {
+          "id": "wz_kiln",
+          "when": {
+            "day_mod": [
+              5,
+              0
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "zz_yao",
+          "status": "去漳窑看发往泉州的新瓷"
+        },
+        {
+          "id": "wz_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "zz_tafang",
+          "status": "在河边塌房听夜间潮声"
+        }
+      ]
+    },
+    {
+      "npc_id": "huang_zhangfang",
+      "name": "黄账房",
+      "rules": [
+        {
+          "id": "hz_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "zz_shichang",
+          "status": "晨在龙溪坊市记苏木瓷器价"
+        },
+        {
+          "id": "hz_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "zz_sishang",
+          "status": "午行私商家巷持旧秤议价"
+        },
+        {
+          "id": "hz_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "zz_chafang",
+          "status": "暮坐城中茶坊核算全日账"
+        },
+        {
+          "id": "hz_sishang",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "zz_sishang",
+          "status": "在私商家巷持旧秤议价"
+        },
+        {
+          "id": "hz_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "zz_shichang",
+          "status": "在龙溪坊市记苏木瓷器行情"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": [
+      "zz_jiulong_dock",
+      "zz_chafang",
+      "zz_shichang"
+    ],
+    "candidates": [
+      "zhou_suanchou",
+      "niu_lver",
+      "zeng_gan",
+      "zhou_axi",
+      "quanzhou_broker"
+    ]
+  }
+}

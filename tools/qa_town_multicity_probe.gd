@@ -361,7 +361,27 @@ func _run() -> void:
 	await _settle(2)
 	_check(int(gs.town_get_ap()) == 2 and bool(gs.town_is_done("special_open:joten_temple")), "十五赴承天禅茶会扣 1 筹")
 	main.call("_close_town_map", true)
+	# 3e: 默认开关开启（nk1/town_map_default = true）五城自动弹出与顶栏全局钮零越界
+	print("== S4 五城默认自动弹出 TownMapView 与全局钮校验")
+	for pid in ["quanzhou", "xinghua", "guangzhou", "wenzhou", "hakata"]:
+		_reset_port(gs, gm, cal, fleet, crew, eco, pid, ["xinghua", "quanzhou", pid], 1266, 3, 15)
+		ProjectSettings.set_setting(TownRuntimeScript.DEFAULT_SETTING_KEY, true)
+		main.load_scene(pid)
+		await _settle(4)
+		var v_def: Control = main.get("_town_map_view")
+		var nav_ok := true
+		for nm in ["BtnLedger", "BtnCompanions", "BtnSave", "BtnCodex"]:
+			var nb := _find_button_by_name(v_def, nm)
+			if nb == null or not nb.visible:
+				nav_ok = false
+				continue
+			var r := nb.get_global_rect()
+			if r.position.x < -0.5 or r.end.x > 1280.5 or r.end.y > 720.5:
+				nav_ok = false
+		_check(v_def != null and v_def.visible and nav_ok, "%s 默认进港自动弹坊市且顶栏全局钮可见零越界" % pid)
+		main.call("_close_town_map", true)
 	_suites.append("S3")
+	_suites.append("S4")
 
 	for v in _tally.verdicts():
 		_check(v[0], v[1])

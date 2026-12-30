@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "port_id": "champa",
+  "residents": [
+    {
+      "npc_id": "zeng_yan",
+      "name": "曾延",
+      "rules": [
+        {
+          "id": "zy_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "cp_office",
+          "status": "晨在番商馆替宋商协调番税文书"
+        },
+        {
+          "id": "zy_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "cp_market",
+          "status": "午赴新州香市核看胡椒苏木价"
+        },
+        {
+          "id": "zy_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "cp_harbor",
+          "status": "暮至新州码头候晚潮来舶"
+        },
+        {
+          "id": "zy_rice",
+          "when": {
+            "months": [
+              6,
+              10
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "cp_rice_barn",
+          "status": "在占城稻仓督看早稻晾晒入仓"
+        },
+        {
+          "id": "zy_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "cp_office",
+          "status": "在番商馆替宋商协调番税文书"
+        }
+      ]
+    },
+    {
+      "npc_id": "kata_panduranga_pilot",
+      "name": "迦多",
+      "rules": [
+        {
+          "id": "kp_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "cp_harbor",
+          "status": "晨在新州码头引领远来蕃船"
+        },
+        {
+          "id": "kp_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "cp_hill_watch",
+          "status": "午登港后山亭辨看南海风色"
+        },
+        {
+          "id": "kp_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "cp_ferry",
+          "status": "暮归河口渡客棚与舟子闲话"
+        },
+        {
+          "id": "kp_watch",
+          "when": {
+            "monsoon_in": [
+              "ne",
+              "sw"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "cp_hill_watch",
+          "status": "登港后山亭辨看南海风色云势"
+        },
+        {
+          "id": "kp_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "cp_harbor",
+          "status": "在新州码头引领远来蕃船入湾"
+        }
+      ]
+    },
+    {
+      "npc_id": "kham_luohu_broker",
+      "name": "甘娘",
+      "rules": [
+        {
+          "id": "kl_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "cp_market",
+          "status": "晨在香市按升斗撮合香料单"
+        },
+        {
+          "id": "kl_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "cp_warehouse",
+          "status": "午去海边塌房验看封存瓷箱"
+        },
+        {
+          "id": "kl_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "cp_workshop",
+          "status": "暮访象牙工坊挑拣新雕器物"
+        },
+        {
+          "id": "kl_market",
+          "when": {
+            "day_mod": [
+              5,
+              3
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "cp_market",
+          "status": "在香市按升斗撮合胡椒苏木单"
+        },
+        {
+          "id": "kl_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "cp_warehouse",
+          "status": "在海边塌房验看封存香料瓷箱"
+        }
+      ]
+    },
+    {
+      "npc_id": "wang_tongshi",
+      "name": "王通事者",
+      "rules": [
+        {
+          "id": "wt_war",
+          "when": {
+            "war_in": [
+              "contested",
+              "besieged",
+              "closed"
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "cp_gate",
+          "status": "在红砖城门传译验看通行文凭"
+        },
+        {
+          "id": "wt_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "cp_gate",
+          "status": "晨在红砖城门传译验看通行凭"
+        },
+        {
+          "id": "wt_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "cp_office",
+          "status": "午坐番商馆为蕃汉商主通译"
+        },
+        {
+          "id": "wt_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "cp_ferry",
+          "status": "暮到河口渡客棚迎送过客"
+        },
+        {
+          "id": "wt_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "cp_ferry",
+          "status": "在河口渡客棚候过往客商歇脚"
+        }
+      ]
+    },
+    {
+      "npc_id": "che_man",
+      "name": "补的",
+      "rules": [
+        {
+          "id": "cm_ts_morn",
+          "when": {
+            "time_slot": "morning"
+          },
+          "landmark": "cp_tower",
+          "status": "晨随巫祝在占婆红砖塔下献花"
+        },
+        {
+          "id": "cm_ts_noon",
+          "when": {
+            "time_slot": "noon"
+          },
+          "landmark": "cp_rice_barn",
+          "status": "午巡占城稻仓查看早稻入仓"
+        },
+        {
+          "id": "cm_ts_dusk",
+          "when": {
+            "time_slot": "dusk"
+          },
+          "landmark": "cp_bridge",
+          "status": "暮在木桥客舍旁看牵象运货"
+        },
+        {
+          "id": "cm_tower",
+          "when": {
+            "days": [
+              1,
+              15
+            ],
+            "time_slot": "any"
+          },
+          "landmark": "cp_tower",
+          "status": "随巫祝在红砖塔下献花祈愿"
+        },
+        {
+          "id": "cm_default",
+          "when": {
+            "time_slot": "any"
+          },
+          "landmark": "cp_bridge",
+          "status": "在木桥客舍旁巡看牵象运货队"
+        }
+      ]
+    }
+  ],
+  "visitor_pool": {
+    "daily_count": 2,
+    "preferred_landmarks": [
+      "cp_harbor",
+      "cp_market",
+      "cp_ferry"
+    ],
+    "candidates": [
+      "indravarman_v",
+      "baosundar",
+      "pu_alie",
+      "shi_naowei",
+      "cai_shijiu",
+      "pham_ngu_lao"
+    ]
+  }
+}

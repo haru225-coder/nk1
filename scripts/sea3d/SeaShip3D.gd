@@ -5,6 +5,16 @@ extends Node3D
 
 const DEFAULT_MESH := "res://assets/ships/song_quanzhou.glb"
 const SAIL_SHADER := "res://assets/shaders/song_sail.gdshader"
+const TYPE_VISUAL_SCALES := {
+	"sampan": 0.78,
+	"pirate_boat": 0.86,
+	"keel_boat": 0.92,
+	"fu_ship_medium": 1.0,
+	"sea_falcon": 1.04,
+	"canton_ship": 1.12,
+	"fu_ship_large": 1.24,
+	"divine_ship": 1.35,
+}
 
 ## 航向（弧度）：0 = 正北 (-Z)，PI/2 = 正东 (+X)，顺时针增加
 var heading_rad: float = -0.68
@@ -21,6 +31,7 @@ var manual_control: bool = true
 
 var _hull_yaw: Node3D = null
 var _hull_float: Node3D = null
+var _model_rig: Node3D = null
 var _spray: CPUParticles3D = null
 var _wave_field = null
 var _geo = null
@@ -30,6 +41,8 @@ var _y_cur: float = 0.0
 var _steer_heel: float = 0.0
 var _t_clock: float = 0.0
 var _sail_mats: Array[ShaderMaterial] = []
+var _sail_nodes: Array[Node3D] = []
+var _sail_billow: float = 0.78
 
 
 func setup(wf, geo, mesh_path: String = DEFAULT_MESH, crimson: bool = false) -> bool:
@@ -56,6 +69,9 @@ func setup(wf, geo, mesh_path: String = DEFAULT_MESH, crimson: bool = false) -> 
 	rig.rotation.y = model_yaw_offset
 	rig.position.y = draft_offset_y
 	_hull_float.add_child(rig)
+	_model_rig = rig
+	_sail_nodes.clear()
+	_sail_mats.clear()
 	# 隐藏模型自带静态纸片阴影，避免与 4-split PSSM 实时太阳阴影重影
 	var baked_sh := rig.get_node_or_null("Shadow") as Node3D
 	if baked_sh != null:
@@ -66,15 +82,25 @@ func setup(wf, geo, mesh_path: String = DEFAULT_MESH, crimson: bool = false) -> 
 	return true
 
 
+func set_ship_type_scale(type_id: String) -> void:
+	if _model_rig == null:
+		return
+	var k := type_id.strip_edges().to_lower()
+	var sc := clampf(float(TYPE_VISUAL_SCALES.get(k, 1.0)), 0.75, 1.38)
+	_model_rig.scale = Vector3.ONE * sc
+
+
 func _paint_sails(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null:
+			var is_sail := (node.name == "Sails")
 			for i in range(mi.mesh.get_surface_count()):
 				var mat := mi.get_active_material(i)
 				if mat == null:
 					continue
 				if str(mat.resource_name) == "Sail" or node.name == "Sails":
+					is_sail = true
 					var sh := load(SAIL_SHADER) as Shader
 					if sh == null:
 						continue
@@ -84,6 +110,10 @@ func _paint_sails(node: Node) -> void:
 					sm.set_shader_parameter("sail_color", col)
 					mi.set_surface_override_material(i, sm)
 					_sail_mats.append(sm)
+			if is_sail and not _sail_nodes.has(mi):
+				mi.set_meta("base_scale", mi.scale)
+				mi.set_meta("base_rot_y", mi.rotation.y)
+				_sail_nodes.append(mi)
 	for c in node.get_children():
 		_paint_sails(c)
 
@@ -227,6 +257,17 @@ func step_physics(delta: float, steer_input: float, ocean_t: float) -> void:
 
 	var target_heel := -steer_input * clampf(speed / 10.0, 0.0, 1.0) * 0.085
 	_steer_heel = lerpf(_steer_heel, target_heel, clampf(dt * 3.2, 0.0, 1.0))
+
+	# 5. 动态帆态升降与受风鼓胀（停帆收拢 / 半帆巡航 / 满帆鼓胀）
+	var target_billow := 0.25 if sail_gear == 0 else (0.78 if sail_gear == 1 else (1.0 + clampf((wind_eff - 0.8) * 0.25, -0.05, 0.14)))
+	_sail_billow = lerpf(_sail_billow, target_billow, clampf(dt * 3.8, 0.0, 1.0))
+	var sail_sy := lerpf(0.62, 1.04, clampf((_sail_billow - 0.25) / 0.80, 0.0, 1.0))
+	var sail_sz := lerpf(0.92, 1.10, clampf((_sail_billow - 0.25) / 0.80, 0.0, 1.0))
+	for sn in _sail_nodes:
+		if sn != null and is_instance_valid(sn):
+			var bs: Vector3 = sn.get_meta("base_scale", Vector3.ONE)
+			sn.scale = Vector3(bs.x, bs.y * sail_sy, bs.z * sail_sz)
+
 	_apply_transform_immediate()
 
 	if _spray != null:
