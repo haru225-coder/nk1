@@ -79,7 +79,11 @@ static func setup_title_mode(main: Control, scene_data: Dictionary) -> void:
 		explorer.name = "TitleMapExplorer"
 		main.title_mode.add_child(explorer)
 		main.title_mode.visibility_changed.connect(Callable(explorer, "leave"))
-	explorer.call("setup", main.title_mode, main.main_title, main.sub_title, main.start_button, main.background)
+	var hide_explorer: bool = str(scene_data.get("chapter", "")) == "prologue" and not is_start
+	if hide_explorer:
+		explorer.call("leave")
+	else:
+		explorer.call("setup", main.title_mode, main.main_title, main.sub_title, main.start_button, main.background)
 
 
 static func on_start_game_pressed(main: Control, next_scene: String) -> void:

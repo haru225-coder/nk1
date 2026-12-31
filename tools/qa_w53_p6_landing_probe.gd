@@ -33,6 +33,7 @@ const ScriptErrTally := preload("res://tools/script_err_tally.gd")
 const CS := preload("res://scripts/combat/CombatSwitches.gd")
 const LR := preload("res://scripts/combat/LandingRaid.gd")
 const SM := preload("res://scripts/combat/SiegeMelee.gd")
+const LB := preload("res://scripts/ui/CombatLetterbox.gd")
 
 const TAG := "QA_W53_P6_LANDING"
 ## 胜率量数：每档 200 次（brief 要 ≥200）
@@ -134,6 +135,8 @@ func _run() -> void:
 	_sec_ev()
 	print("== 十一、真走 SeaChart 落账（_on_after_action_done → _landing_settle）")
 	await _sec_settle(fleet, gs)
+	print("== 十二、战后收拾卡：按「收队回船」即选 hold 结账收卡；多行卡不提前结账")
+	await _sec_card_click(fleet, gs)
 
 	# 还原这一局（探针不动盘面）
 	fleet.set("ships", saved["ships"])
@@ -639,5 +642,80 @@ func _sec_settle(fleet: Node, gs: Node) -> void:
 		"收队回船：钱 / 名声 / 士气 / 水手 / 舱货一样不动")
 	note = str(sc.get("_latest_note"))
 	_expect(note.contains("收队回船"), "收队回船：札记一句（「%s」）" % note)
+	sc.queue_free()
+	await _frames(2)
+
+
+# ── 十二、战后卡按钮直接结账 ──────────────────────────
+
+func _find_card_button(lb: Node, text: String) -> Button:
+	var rows = lb.get("_choice_rows")
+	if not rows is Array:
+		return null
+	for row in rows:
+		if not row is HBoxContainer:
+			continue
+		for child in (row as HBoxContainer).get_children():
+			var b := child as Button
+			if b != null and b.text == text:
+				return b
+	return null
+
+
+func _sec_card_click(fleet: Node, gs: Node) -> void:
+	_settle_fleet(fleet, gs, 5)
+	var sc := _chart()
+	await _frames(3)
+	sc.set("remaining_li", 50.0)
+	var pirate := {"scene": "SeaChart", "event": "pirate"}
+	var choices: Array = LR.choices_for("win", pirate, "quanzhou")
+	var seen: Array = []
+	var cb := func(chosen: Dictionary) -> void:
+		seen.append(chosen.duplicate(true))
+		sc.call("_on_after_action_done", chosen, choices, {})
+	var lb = LB.new()
+	lb.set_meta(&"auto_free", true)
+	sc.add_child(lb)
+	lb.call("_build_after_action", choices, cb)
+	await _frames(3)
+	var btn := _find_card_button(lb, "收队回船")
+	_expect(btn != null, "独占一行的卡上有「收队回船」钮")
+	if btn != null:
+		btn.emit_signal("pressed")
+	await _frames(2)
+	_expect(seen.size() == 1 and str((seen[0] as Dictionary).get("landing", "")) == "hold",
+		"按「收队回船」即回填 landing=hold（得 %s）" % str(seen))
+	_expect(not is_instance_valid(lb) or lb.is_queued_for_deletion(), "按「收队回船」后战后卡关闭")
+	var note := str(sc.get("_latest_note"))
+	_expect(note.contains("收队回船"), "按「收队回船」后落账注记是收队回船（「%s」）" % note)
+	_expect(int(gs.get("money")) == 1000 and int(gs.get("fame")) == 0 and int(fleet.get("morale")) == 60
+		and int(fleet.call("total_crew")) == 50 and int(fleet.call("cargo_qty", "grain")) == 5,
+		"按「收队回船」后账上什么都不动")
+
+	var two := choices.duplicate(true)
+	two.append({"key": "pursue", "label": "追不追", "options": [
+		{"id": "chase", "label": "追", "default": false},
+		{"id": "hold", "label": "收队", "default": true},
+	]})
+	var seen2: Array = []
+	var cb2 := func(chosen: Dictionary) -> void:
+		seen2.append(chosen.duplicate(true))
+	var lb2 = LB.new()
+	lb2.set_meta(&"auto_free", true)
+	sc.add_child(lb2)
+	lb2.call("_build_after_action", two, cb2)
+	await _frames(3)
+	var btn2 := _find_card_button(lb2, "收队回船")
+	_expect(btn2 != null, "多行卡上也有「收队回船」钮")
+	if btn2 != null:
+		btn2.emit_signal("pressed")
+	await _frames(2)
+	_expect(seen2.is_empty() and is_instance_valid(lb2) and not bool(lb2.get("_done")),
+		"多行卡按「收队回船」只选不结账（未替其余行作主）")
+	_expect(is_instance_valid(lb2) and str((lb2.get("_chosen") as Array)[0]) == "hold",
+		"多行卡按「收队回船」后该行选中 hold")
+	if is_instance_valid(lb2):
+		lb2.queue_free()
+	await _frames(1)
 	sc.queue_free()
 	await _frames(2)
