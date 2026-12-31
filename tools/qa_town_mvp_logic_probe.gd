@@ -8,6 +8,7 @@ const TownNpcSchedulerScript := preload("res://scripts/town/TownNpcScheduler.gd"
 var _passes := 0
 var _fails := 0
 var _ran_suites := PackedStringArray()
+var _run_done := false
 
 
 func _check(cond: bool, label: String) -> void:
@@ -325,7 +326,14 @@ func _test_t4_time_slot(map_data: Dictionary) -> void:
 
 
 func _init() -> void:
-	call_deferred("_run")
+	call_deferred("_run_guarded")
+
+
+func _run_guarded() -> void:
+	await _run()
+	if not _run_done:
+		printerr("FAIL: _run 未跑到收尾（脚本错误中断）")
+		quit(1)
 
 
 func _run() -> void:
@@ -338,5 +346,6 @@ func _run() -> void:
 	_test_t4_time_slot(map_data)
 	_check(_ran_suites.size() == 4, "全部 4 组测试套件均已执行完成")
 	_check(_passes >= 50, "断言总数达标 >= 50")
+	_run_done = true
 	print("qa_town_mvp_logic_probe: %s suites=%d passes=%d fails=%d" % ["PASS" if _fails == 0 else "FAIL", _ran_suites.size(), _passes, _fails])
 	quit(0 if _fails == 0 else 1)
