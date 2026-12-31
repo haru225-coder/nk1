@@ -79,6 +79,7 @@
       "chapter": "prologue",
       "title": "",
       "location": "xinghua_harbor",
+      "autoplay_pad": 0.6,
       "cg": "dark",
       "cg_title": "西方：驼道尘起　白达将倾",
       "cg_sub": "西边：旭烈兀的马队推过木剌夷山堡，白达城里驼道尘起，照旧做礼拜。",
@@ -96,6 +97,7 @@
       "chapter": "prologue",
       "title": "兴化军・海口酒棚",
       "location": "xinghua_harbor",
+      "autoplay_pad": 0.8,
       "cg": "fade",
       "objective": "三月，春雷，暴雨将至，浪打礁石，声闷如鼓。",
       "speaker": "——",
@@ -184,6 +186,7 @@
       "chapter": "prologue",
       "title": "",
       "location": "xinghua_harbor",
+      "autoplay_pad": 0.5,
       "speaker": "断臂老兵",
       "body": "「公子，别盯了。盯出血来，纸上也长不出铜钱。看天色，一会儿就漏。」",
       "choices": [
@@ -284,6 +287,7 @@
       "chapter": "prologue",
       "title": "",
       "location": "xinghua_harbor",
+      "autoplay_pad": 0.8,
       "speaker": "——",
       "body": "雨脚砸得棚顶乱响。老兵不再开口，把粗陶碗扣在湿柜上，起身搬门板挡风。陈子龙手边还压着货引一角，纸面发凉。",
       "choices": [
@@ -359,6 +363,7 @@
       "chapter": "prologue",
       "title": "",
       "location": "xinghua_harbor",
+      "autoplay_pad": 0.8,
       "speaker": "——",
       "body": "他摸怀里的火折子，手背碰到货引毛边。外头潮声一阵高过一阵，草帘掀开半尺。",
       "choices": [
@@ -374,6 +379,7 @@
       "chapter": "prologue",
       "title": "",
       "location": "xinghua_harbor",
+      "autoplay_pad": 0.6,
       "speaker": "——",
       "body": "草帘被人一把掀开，赤脚踩水的啪啪声先撞进来。阿那浑身湿透，红布缠头滴着水，进门把肩上的油布包往桌角一摔，水珠溅到策论纸上，洇开一小片墨。草帘在他身后拍着门框。阿那喘着粗气。",
       "choices": [
@@ -444,6 +450,7 @@
       "chapter": "prologue",
       "title": "",
       "location": "xinghua_harbor",
+      "autoplay_pad": 0.5,
       "speaker": "——",
       "body": "草帘又叫人撞开。陈氏家丁连滚带爬进来，青布缠头往下淌水，膝头一软跪在泥地上，先把怀里的油布包举过头顶。油纸伞歪在门外，伞骨断了两根，雨水顺着他裤脚往门槛里灌。",
       "choices": [
@@ -459,6 +466,7 @@
       "chapter": "prologue",
       "title": "",
       "location": "xinghua_harbor",
+      "autoplay_pad": 0.8,
       "speaker": "陈氏家丁",
       "body": "家丁抹了把雨水，又把油布包往前递了递：「少爷，县学老夫子亲批的策题，族老都在祠堂等着。老夫人只嘱咐一句：不管海上风多大，玉湖陈家的根在岸上。马就拴在棚外，灯还亮着。」",
       "choices": [

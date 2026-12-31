@@ -31,6 +31,17 @@ uniform vec3 mid_color : source_color = vec3(0.09, 0.28, 0.36);
 uniform vec3 deep_color : source_color = vec3(0.035, 0.11, 0.18);
 uniform vec3 sss_color : source_color = vec3(0.16, 0.58, 0.52);
 uniform vec3 foam_color : source_color = vec3(0.92, 0.94, 0.91);
+uniform float foam_crest_lo : hint_range(0.0, 1.0) = 0.55;
+uniform float foam_crest_hi : hint_range(0.0, 1.0) = 0.90;
+uniform float foam_gain : hint_range(0.0, 3.0) = 1.0;
+
+uniform vec3 shoal_tint_color : source_color = vec3(0.62, 0.58, 0.36);
+uniform float shoal_depth_full = 0.0;
+uniform float shoal_depth_fade = 0.0;
+uniform float shoal_strength : hint_range(0.0, 1.0) = 0.0;
+
+uniform vec4 reef_pts[8];
+uniform float reef_count = 0.0;
 
 uniform vec3 ship_pos = vec3(0.0, 0.0, 0.0);
 uniform vec2 ship_fwd = vec2(0.0, -1.0);
@@ -190,6 +201,10 @@ void fragment() {
 
 	vec3 col = mix(refracted, sky_refl, fresnel * 0.78);
 
+	// 3b. 浅滩沙色带（极浅水泛沙黄绿，掠射角保留反射）
+	float shoal_k = (1.0 - smoothstep(shoal_depth_full, max(shoal_depth_fade, shoal_depth_full + 0.001), eff_depth)) * shoal_strength;
+	col = mix(col, shoal_tint_color, clamp(shoal_k * (1.0 - fresnel * 0.5), 0.0, 1.0));
+
 	// 4. 浪峰次表面散射（逆光碧绿透光）
 	vec3 s_dir = normalize(sun_dir);
 	float sss_view = pow(clamp(dot(view_dir_w, -s_dir + wn * 0.38), 0.0, 1.0), 3.0);
@@ -210,8 +225,8 @@ void fragment() {
 		surf_foam = clamp(max(breakers * 0.92, edge_wash * 0.95), 0.0, 1.0);
 	}
 
-	// 6. 大洋波峰白头浪
-	float crest_foam = smoothstep(0.55, 0.90, v_crest + (foam_n - 0.44) * 0.38) * (0.28 + 0.56 * wind_strength) * (0.38 + 0.62 * foam_turb);
+	// 6. 大洋波峰白头浪（风涛阈值与增益可调）
+	float crest_foam = smoothstep(foam_crest_lo, max(foam_crest_hi, foam_crest_lo + 0.001), v_crest + (foam_n - 0.44) * 0.38) * (0.28 + 0.56 * wind_strength) * (0.38 + 0.62 * foam_turb) * foam_gain;
 
 	// 7. 船体碎沫 V 型开尔文尾浪与艏波（收窄两翼 + 高频泡沫打碎，告别雾束感）
 	float wake_foam = 0.0;
@@ -241,7 +256,22 @@ void fragment() {
 		}
 	}
 
-	float total_foam = clamp(max(surf_foam, max(crest_foam * 0.80, wake_foam)), 0.0, 0.96);
+	// 7b. 暗礁/浅滩周期白浪圈
+	float reef_foam = 0.0;
+	for (int i = 0; i < 8; i++) {
+		if (float(i) >= reef_count) {
+			break;
+		}
+		vec4 rp = reef_pts[i];
+		float rd = distance(wp, rp.xy);
+		float rr = max(rp.z, 0.001);
+		float ring = 1.0 - smoothstep(rr * 0.8, rr * 1.6, rd);
+		float pulse = 0.55 + 0.45 * sin(rd * 0.9 - u_time * 2.0 + float(i) * 1.7);
+		reef_foam = max(reef_foam, ring * pulse * rp.w);
+	}
+	reef_foam = clamp(reef_foam, 0.0, 1.0);
+
+	float total_foam = clamp(max(surf_foam, max(crest_foam * 0.80, max(wake_foam, reef_foam))), 0.0, 0.96);
 	col = mix(col, foam_color, total_foam);
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);

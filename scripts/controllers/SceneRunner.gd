@@ -18,6 +18,7 @@ static func load_scene(main: Control, scene_id: String) -> void:
 
 static func load_scene_inner(main: Control, scene_id: String) -> void:
 	_VO.stop()
+	_prologue_autoplay_leave(main)
 	if main.has_method("_close_town_map"):
 		main.call("_close_town_map", false)
 	# 旧档：兴化海口从前也开守城页，在海口开过城防的档读回海口，直接入城（城防没了结，不给带「看风」的寻常港页）
@@ -85,6 +86,7 @@ static func load_scene_inner(main: Control, scene_id: String) -> void:
 
 	if type == "title":
 		main._setup_title_mode(scene_data)
+		_prologue_autoplay_enter(main, scene_data)
 	elif type == "port":
 		GameState.last_port = scene_id
 		main._setup_port_mode(scene_data)
@@ -96,6 +98,7 @@ static func load_scene_inner(main: Control, scene_id: String) -> void:
 		var spoken_body: String = str(main.body_text.text).strip_edges()
 		if spoken_body != "":
 			_VO.try_play_from_text(main, spoken_body)
+		_prologue_autoplay_enter(main, scene_data)
 
 
 static func prologue_page_bg(main: Control, scene_id: String, table: Dictionary = main.PROLOGUE_PAGE_BG) -> String:
@@ -629,3 +632,915 @@ static func beat_scene_chosen(main: Control, scene_id: String) -> bool:
 		if f != "" and GameState.has_flag(f):
 			return true
 	return false
+
+
+static func get_prologue_autoplay_plan() -> Dictionary:
+	return PrologueAutoplay.build_plan()
+
+
+static func is_scene_autoplay(scene_id: String) -> bool:
+	return PrologueAutoplay.is_scene_autoplay(scene_id)
+
+
+static func count_prologue_required_clicks() -> int:
+	return PrologueAutoplay.count_required_clicks()
+
+
+static func prologue_transition_pad(scene_id: String) -> float:
+	return PrologueAutoplay.transition_pad(scene_id)
+
+
+static func prologue_hold_seconds(scene_id: String, chars := -1, vo_duration := 0.0) -> float:
+	return PrologueAutoplay.hold_seconds_for_scene(scene_id, chars, vo_duration)
+
+
+static func simulate_autoplay_step(state: Dictionary, delta: float) -> Dictionary:
+	return PrologueAutoplay.simulate_step(state, delta)
+
+
+static func simulate_prologue_step(state: Dictionary, delta: float) -> Dictionary:
+	return PrologueAutoplay.simulate_step(state, delta)
+
+
+static func _prologue_autoplay_node(main: Control) -> PrologueAutoplay:
+	if main == null:
+		return null
+	var node := main.get_node_or_null("PrologueAutoplay") as PrologueAutoplay
+	if node != null:
+		return node
+	node = PrologueAutoplay.new()
+	node.name = "PrologueAutoplay"
+	main.add_child(node)
+	node.begin(main)
+	return node
+
+
+static func _prologue_autoplay_enter(main: Control, scene_data: Dictionary) -> void:
+	if PrologueAutoplay.is_headless() or not PrologueAutoplay.runtime_live():
+		return
+	var node := _prologue_autoplay_node(main)
+	if node != null:
+		node.on_scene_loaded(scene_data)
+
+
+static func _prologue_autoplay_leave(main: Control) -> void:
+	if main == null or PrologueAutoplay.is_headless() or not PrologueAutoplay.runtime_live():
+		return
+	var node := main.get_node_or_null("PrologueAutoplay")
+	if node != null and node.has_method("on_scene_leave"):
+		node.call("on_scene_leave")
+
+
+class PrologueAutoplay extends Node:
+	const _VOICE := preload("res://scripts/audio/VoiceLines.gd")
+	const PROLOGUE_ORDER: Array[String] = [
+		"cg_title",
+		"cg_world_north",
+		"cg_world_east",
+		"cg_world_south",
+		"cg_world_west",
+		"cg_narrate_table",
+		"cg_narrate_table_2",
+		"cg_narrate_table_3",
+		"cg_narrate_table_4",
+		"cg_narrate_table_5",
+		"cg_veteran",
+		"cg_veteran_2",
+		"cg_veteran_3",
+		"cg_veteran_3a",
+		"cg_veteran_4",
+		"cg_veteran_5",
+		"cg_veteran_6",
+		"cg_wine_shed",
+		"cg_wine_shed_2",
+		"cg_wine_shed_3",
+		"cg_wine_shed_4",
+		"cg_wine_shed_5",
+		"cg_ana_enter",
+		"cg_ana_speak",
+		"cg_ana_speak_2",
+		"cg_ana_speak_3",
+		"cg_servant_enter",
+		"cg_servant_speak",
+		"cg_decision",
+		"cg_choice_sea",
+		"cg_choice_land",
+	]
+	const AUTOPLAY_IDS: Array[String] = [
+		"cg_world_north",
+		"cg_world_east",
+		"cg_world_south",
+		"cg_world_west",
+		"cg_narrate_table",
+		"cg_narrate_table_2",
+		"cg_narrate_table_3",
+		"cg_narrate_table_4",
+		"cg_veteran",
+		"cg_veteran_2",
+		"cg_veteran_3",
+		"cg_veteran_4",
+		"cg_veteran_5",
+		"cg_veteran_6",
+		"cg_wine_shed",
+		"cg_wine_shed_2",
+		"cg_wine_shed_3",
+		"cg_wine_shed_4",
+		"cg_wine_shed_5",
+		"cg_ana_enter",
+		"cg_ana_speak",
+		"cg_ana_speak_2",
+		"cg_servant_enter",
+		"cg_servant_speak",
+	]
+	const CHOICE_IDS: Array[String] = [
+		"cg_narrate_table_5",
+		"cg_veteran_3a",
+		"cg_ana_speak_3",
+		"cg_decision",
+	]
+	const TRANSITION_IDS: Array[String] = [
+		"cg_world_west",
+		"cg_narrate_table",
+		"cg_veteran",
+		"cg_veteran_6",
+		"cg_wine_shed_5",
+		"cg_ana_enter",
+		"cg_servant_enter",
+		"cg_servant_speak",
+	]
+	const TRANSITION_PADS := {
+		"cg_world_west": 0.6,
+		"cg_narrate_table": 0.8,
+		"cg_veteran": 0.5,
+		"cg_veteran_6": 0.8,
+		"cg_wine_shed_5": 0.8,
+		"cg_ana_enter": 0.6,
+		"cg_servant_enter": 0.5,
+		"cg_servant_speak": 0.8,
+	}
+	const MANUAL_HINT_SCENES := {
+		"cg_choice_sea": "踩进雨里 · 点击继续",
+		"cg_choice_land": "掀帘上马 · 点击继续",
+	}
+	const MANUAL_HINT_DELAY := 5.2
+	const MANUAL_ADVANCE_DEBOUNCE_MS := 180
+
+	static var _plan_cache: Dictionary = {}
+
+	var main: Control = null
+	var scene_data: Dictionary = {}
+	var scene_id: String = ""
+	var chars: int = 0
+	var elapsed: float = 0.0
+	var _active: bool = false
+	var _auto_on: bool = true
+	var _advancing: bool = false
+	var _manual_hint_pending: bool = false
+	var _manual_hint_shown: bool = false
+	var _history_open: bool = false
+	var _history: Array = []
+	var _esc_held: bool = false
+	var _esc_time: float = 0.0
+	var _esc_fired: bool = false
+	var _vo_duration: float = 0.0
+	var _vo_was_playing: bool = false
+	var _vo_finished_elapsed: float = -1.0
+	var _last_manual_advance_ms: int = -100000
+	var _overlay: Control = null
+	var _hint_label: Label = null
+	var _toggle_btn: Button = null
+	var _skip_btn: Button = null
+	var _history_root: Control = null
+	var _history_text: RichTextLabel = null
+
+	static func is_headless() -> bool:
+		return DisplayServer.get_name() == "headless"
+
+	static func runtime_live() -> bool:
+		if DisplayServer.get_name() == "headless":
+			return false
+		var ml := Engine.get_main_loop()
+		return ml == null or ml.get_script() == null
+
+	static func is_scene_autoplay(scene_id: String) -> bool:
+		return scene_id in AUTOPLAY_IDS
+
+	static func count_required_clicks() -> int:
+		return int(build_plan().get("required_clicks", 0))
+
+	static func build_plan() -> Dictionary:
+		if not _plan_cache.is_empty():
+			return _plan_cache
+		var rows: Array = []
+		var raw := FileAccess.get_file_as_string("res://data/scenes.json")
+		var parsed: Variant = JSON.parse_string(raw)
+		if typeof(parsed) == TYPE_DICTIONARY:
+			rows = (parsed as Dictionary).get("scenes", [])
+		elif typeof(parsed) == TYPE_ARRAY:
+			rows = parsed as Array
+		var by_id: Dictionary = {}
+		for row in rows:
+			if typeof(row) == TYPE_DICTIONARY:
+				by_id[str((row as Dictionary).get("id", ""))] = row
+		var autoplay_ids: Array[String] = []
+		var manual_ids: Array[String] = []
+		var choice_ids: Array[String] = []
+		var transition_ids: Array[String] = []
+		var direct_ids: Array[String] = []
+		var scene_plan: Array = []
+		for i in PROLOGUE_ORDER.size():
+			var id: String = PROLOGUE_ORDER[i]
+			var sd: Dictionary = by_id.get(id, {})
+			var choices: Array = sd.get("choices", [])
+			var choice_count := choices.size()
+			var is_choice := choice_count >= 2
+			var is_auto := id in AUTOPLAY_IDS
+			var pad := float(sd.get("autoplay_pad", TRANSITION_PADS.get(id, 0.0)))
+			var is_transition := id in TRANSITION_IDS
+			if not is_transition:
+				pad = 0.0
+			var body := str(sd.get("body", ""))
+			var sub := str(sd.get("cg_sub", ""))
+			var title_text := str(sd.get("title", ""))
+			var cg_title := str(sd.get("cg_title", ""))
+			var count_chars := body.length() if body != "" else sub.length()
+			if count_chars == 0:
+				count_chars = title_text.length()
+			var base_hold := clampf(1.8 + float(count_chars) * 0.042, 3.0, 6.8)
+			if is_auto:
+				autoplay_ids.append(id)
+				if is_transition:
+					transition_ids.append(id)
+				else:
+					direct_ids.append(id)
+			else:
+				manual_ids.append(id)
+			if is_choice:
+				choice_ids.append(id)
+			scene_plan.append({
+				"index": i + 1,
+				"id": id,
+				"autoplay": is_auto,
+				"manual": not is_auto,
+				"choice": is_choice,
+				"choice_count": choice_count,
+				"transition": is_auto and is_transition,
+				"direct": is_auto and not is_transition,
+				"transition_pad": pad,
+				"chars": count_chars,
+				"base_hold_sec": base_hold,
+				"hold_sec": base_hold + pad,
+				"title": title_text,
+				"cg_title": cg_title,
+			})
+		var manual_button_ids: Array[String] = []
+		for sid in manual_ids:
+			if not sid in choice_ids:
+				manual_button_ids.append(sid)
+		_plan_cache = {
+			"prologue_count": PROLOGUE_ORDER.size(),
+			"autoplay_count": autoplay_ids.size(),
+			"manual_count": manual_ids.size(),
+			"required_clicks": manual_ids.size(),
+			"choice_count": choice_ids.size(),
+			"transition_count": transition_ids.size(),
+			"direct_count": direct_ids.size(),
+			"autoplay_ids": autoplay_ids,
+			"manual_ids": manual_ids,
+			"manual_button_ids": manual_button_ids,
+			"choice_ids": choice_ids,
+			"transition_ids": transition_ids,
+			"direct_ids": direct_ids,
+			"scenes": scene_plan,
+		}
+		return _plan_cache
+
+	static func _scene_plan_row(scene_id: String) -> Dictionary:
+		var plan := build_plan()
+		for row in plan.get("scenes", []):
+			if str((row as Dictionary).get("id", "")) == scene_id:
+				return row
+		return {}
+
+	static func transition_pad(scene_id: String) -> float:
+		var row := _scene_plan_row(scene_id)
+		if not row.is_empty():
+			return float(row.get("transition_pad", 0.0))
+		return float(TRANSITION_PADS.get(scene_id, 0.0))
+
+	static func chars_for_scene(scene_id: String) -> int:
+		var row := _scene_plan_row(scene_id)
+		if not row.is_empty():
+			return int(row.get("chars", 0))
+		return 0
+
+	static func base_hold_seconds_for_scene(scene_id: String, chars_override := -1) -> float:
+		var count := chars_override
+		if count < 0:
+			count = chars_for_scene(scene_id)
+		var pad := transition_pad(scene_id)
+		return clampf(1.8 + float(count) * 0.042, 3.0, 6.8) + pad
+
+	static func hold_seconds_for_scene(scene_id: String, chars_override := -1, vo_duration := 0.0) -> float:
+		var base := base_hold_seconds_for_scene(scene_id, chars_override)
+		if vo_duration > 0.0:
+			return maxf(base, float(vo_duration) + 0.6)
+		return base
+
+	static func simulate_step(state: Dictionary, delta: float) -> Dictionary:
+		var out: Dictionary = state.duplicate(true)
+		var sid := str(out.get("scene_id", ""))
+		var dt := maxf(0.0, tween_safe_delta(delta))
+		var elapsed_now := float(out.get("elapsed", 0.0)) + dt
+		out["elapsed"] = elapsed_now
+		if not is_scene_autoplay(sid):
+			out["advance"] = false
+			out["reason"] = "manual"
+			out["hold_sec"] = 0.0
+			out["base_hold_sec"] = 0.0
+			out["vo_required_sec"] = 0.0
+			out["vo_locked"] = false
+			return out
+		var count := int(out.get("chars", -1))
+		if count < 0:
+			count = chars_for_scene(sid)
+		var vo_duration := maxf(0.0, float(out.get("vo_duration", 0.0)))
+		var vo_playing := bool(out.get("vo_playing", false))
+		var auto_on := bool(out.get("auto_on", true))
+		var paused := bool(out.get("paused", false))
+		var base_hold := base_hold_seconds_for_scene(sid, count)
+		var vo_required := vo_duration + 0.6 if vo_duration > 0.0 else 0.0
+		var effective_hold := maxf(base_hold, vo_required)
+		out["base_hold_sec"] = base_hold
+		out["vo_required_sec"] = vo_required
+		out["hold_sec"] = effective_hold
+		var vo_locked := vo_playing or (vo_duration > 0.0 and elapsed_now < vo_required)
+		out["vo_locked"] = vo_locked
+		if paused or not auto_on:
+			out["advance"] = false
+			out["reason"] = "paused"
+			return out
+		if vo_locked:
+			out["advance"] = false
+			out["reason"] = "vo_locked"
+			return out
+		if elapsed_now < effective_hold:
+			out["advance"] = false
+			out["reason"] = "hold"
+			return out
+		out["advance"] = true
+		out["reason"] = "advance"
+		return out
+
+	static func tween_safe_delta(delta: float) -> float:
+		return delta if is_finite(delta) else 0.0
+
+	static func simulate_autoplay_step(state: Dictionary, delta: float) -> Dictionary:
+		return simulate_step(state, delta)
+
+	func begin(host: Control) -> void:
+		main = host
+		set_process(true)
+
+	func _ready() -> void:
+		if main == null:
+			main = get_parent() as Control
+		set_process(true)
+
+	func on_scene_leave() -> void:
+		_active = false
+		_advancing = false
+		_manual_hint_pending = false
+		_manual_hint_shown = false
+		_history_open = false
+		_esc_held = false
+		_esc_time = 0.0
+		_esc_fired = false
+		if _history_root != null and is_instance_valid(_history_root):
+			_history_root.visible = false
+		if _overlay != null and is_instance_valid(_overlay):
+			_overlay.visible = false
+
+	func on_scene_loaded(data: Dictionary) -> void:
+		if main == null:
+			main = get_parent() as Control
+		scene_data = data
+		scene_id = str(data.get("id", ""))
+		elapsed = 0.0
+		_advancing = false
+		_history_open = false
+		_manual_hint_pending = false
+		_manual_hint_shown = false
+		_esc_held = false
+		_esc_time = 0.0
+		_esc_fired = false
+		_vo_duration = 0.0
+		_vo_was_playing = false
+		_vo_finished_elapsed = -1.0
+		if _history_root != null and is_instance_valid(_history_root):
+			_history_root.visible = false
+		var idx := PROLOGUE_ORDER.find(scene_id)
+		if idx < 0:
+			_active = false
+			_auto_on = true
+			_history.clear()
+			if _overlay != null and is_instance_valid(_overlay):
+				_overlay.visible = false
+			return
+		if scene_id == "cg_title":
+			_history.clear()
+			_auto_on = true
+		if _history.is_empty() or str((_history[-1] as Dictionary).get("id", "")) != scene_id:
+			_history.append(_history_entry(data, idx))
+		else:
+			_history[-1] = _history_entry(data, idx)
+		var objective := str(data.get("objective", ""))
+		if objective != "":
+			main.set_meta(&"prologue_objective", objective)
+		_active = is_scene_autoplay(scene_id)
+		_manual_hint_pending = MANUAL_HINT_SCENES.has(scene_id)
+		if not _active and scene_id == "cg_title":
+			var start_btn = main.get("start_button")
+			if start_btn is Button:
+				(start_btn as Button).visible = true
+				(start_btn as Button).disabled = false
+		if _active:
+			_seed_scene_ui(data)
+			chars = chars_for_scene(scene_id)
+			_sample_voice()
+		else:
+			chars = 0
+		_update_overlay()
+
+	func _history_entry(data: Dictionary, idx: int) -> Dictionary:
+		var id := str(data.get("id", ""))
+		var title_text := str(data.get("cg_title", ""))
+		if title_text == "":
+			title_text = str(data.get("title", ""))
+		var body := str(data.get("body", ""))
+		if body == "":
+			body = str(data.get("cg_sub", ""))
+		if body != "" and main != null and main.has_method("_unescape_scene_text"):
+			body = str(main.call("_unescape_scene_text", body))
+		return {
+			"id": id,
+			"index": idx + 1,
+			"title": title_text,
+			"speaker": str(data.get("speaker", "")),
+			"text": body,
+		}
+
+	func _seed_scene_ui(data: Dictionary) -> void:
+		if main == null:
+			return
+		if str(data.get("type", "")) == "title":
+			var start_btn = main.get("start_button")
+			if start_btn is Button:
+				(start_btn as Button).visible = false
+			return
+		if main.has_method("_dialogue_choice_buttons"):
+			var buttons = main.call("_dialogue_choice_buttons")
+			if buttons is Array:
+				for item in buttons:
+					if item is Button:
+						var btn := item as Button
+						btn.visible = false
+						btn.disabled = true
+
+	func _sample_voice() -> void:
+		var playing := _voice_playing()
+		var dur := _voice_duration()
+		if dur > 0.0:
+			_vo_duration = maxf(_vo_duration, dur)
+		if playing:
+			_vo_was_playing = true
+		elif _vo_was_playing:
+			_vo_was_playing = false
+			_vo_finished_elapsed = elapsed
+
+	func _voice_playing() -> bool:
+		if main == null:
+			return false
+		if int(_VOICE._host_id) != main.get_instance_id():
+			return false
+		var player = _VOICE._player
+		if not (player is AudioStreamPlayer) or not is_instance_valid(player):
+			return false
+		var ap := player as AudioStreamPlayer
+		return ap.playing and not ap.stream_paused
+
+	func _voice_duration() -> float:
+		var player = _VOICE._player
+		if not (player is AudioStreamPlayer) or not is_instance_valid(player):
+			return 0.0
+		var ap := player as AudioStreamPlayer
+		if ap.stream == null:
+			return 0.0
+		return float(ap.stream.get_length())
+
+	func _title_revealing() -> bool:
+		if main == null:
+			return false
+		var title_mode = main.get("title_mode")
+		if not (title_mode is Control) or not is_instance_valid(title_mode):
+			return false
+		if not (title_mode as Control).is_visible_in_tree():
+			return false
+		var stage = (title_mode as Node).get_node_or_null("TitleStage")
+		if stage != null and stage.has_method("is_revealing"):
+			return bool(stage.call("is_revealing"))
+		return false
+
+	func _has_blocking_overlay() -> bool:
+		if main == null:
+			return true
+		for prop in ["_ledger_layer", "_save_host", "_chapter_host", "_codex", "_chars_wire", "_vision_stage", "_companion_preview"]:
+			var layer = main.get(prop)
+			if is_instance_valid(layer) and layer is CanvasItem and (layer as CanvasItem).is_visible_in_tree():
+				return true
+		return false
+
+	func _ensure_overlay() -> void:
+		if _overlay != null and is_instance_valid(_overlay):
+			return
+		if main == null:
+			return
+		var root := Control.new()
+		root.name = "PrologueAutoplayOverlay"
+		root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		main.add_child(root)
+		root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_overlay = root
+		var hint := Label.new()
+		hint.name = "Hint"
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hint.add_theme_font_override("font", UiTheme.font())
+		hint.add_theme_font_size_override("font_size", 14)
+		hint.add_theme_color_override("font_color", Color(UiTheme.TEXT, 0.72))
+		hint.visible = false
+		root.add_child(hint)
+		hint.anchor_left = 0.0
+		hint.anchor_right = 1.0
+		hint.anchor_top = 1.0
+		hint.anchor_bottom = 1.0
+		hint.offset_left = 24.0
+		hint.offset_right = -24.0
+		hint.offset_top = -38.0
+		hint.offset_bottom = -12.0
+		_hint_label = hint
+		var toggle := Button.new()
+		toggle.name = "AutoToggle"
+		toggle.text = "自动：开"
+		toggle.focus_mode = Control.FOCUS_NONE
+		UiTheme.style_button(toggle, false)
+		toggle.pressed.connect(_on_toggle_pressed)
+		root.add_child(toggle)
+		toggle.anchor_left = 1.0
+		toggle.anchor_right = 1.0
+		toggle.anchor_top = 0.0
+		toggle.anchor_bottom = 0.0
+		toggle.offset_left = -198.0
+		toggle.offset_right = -104.0
+		toggle.offset_top = 16.0
+		toggle.offset_bottom = 50.0
+		_toggle_btn = toggle
+		var skip := Button.new()
+		skip.name = "SkipToChoice"
+		skip.text = "跳至抉择"
+		skip.focus_mode = Control.FOCUS_NONE
+		UiTheme.style_button(skip, false)
+		skip.pressed.connect(_on_skip_pressed)
+		root.add_child(skip)
+		skip.anchor_left = 1.0
+		skip.anchor_right = 1.0
+		skip.anchor_top = 0.0
+		skip.anchor_bottom = 0.0
+		skip.offset_left = -96.0
+		skip.offset_right = -16.0
+		skip.offset_top = 16.0
+		skip.offset_bottom = 50.0
+		_skip_btn = skip
+		var hroot := Control.new()
+		hroot.name = "History"
+		hroot.mouse_filter = Control.MOUSE_FILTER_STOP
+		hroot.visible = false
+		root.add_child(hroot)
+		hroot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var scrim := ColorRect.new()
+		scrim.name = "Scrim"
+		scrim.color = Color(0.04, 0.035, 0.03, 0.78)
+		scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+		hroot.add_child(scrim)
+		scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var panel := PanelContainer.new()
+		panel.name = "Panel"
+		panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		panel.add_theme_stylebox_override("panel", UiTheme.panel())
+		hroot.add_child(panel)
+		panel.anchor_left = 0.5
+		panel.anchor_right = 0.5
+		panel.anchor_top = 0.5
+		panel.anchor_bottom = 0.5
+		panel.offset_left = -430.0
+		panel.offset_right = 430.0
+		panel.offset_top = -260.0
+		panel.offset_bottom = 260.0
+		var margin := MarginContainer.new()
+		margin.add_theme_constant_override("margin_left", 22)
+		margin.add_theme_constant_override("margin_right", 22)
+		margin.add_theme_constant_override("margin_top", 20)
+		margin.add_theme_constant_override("margin_bottom", 20)
+		panel.add_child(margin)
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 12)
+		margin.add_child(vb)
+		var head := Label.new()
+		head.text = "回看 · 序章"
+		UiTheme.style_section_label(head, 20)
+		vb.add_child(head)
+		var rtl := RichTextLabel.new()
+		rtl.name = "HistoryText"
+		rtl.bbcode_enabled = false
+		rtl.scroll_active = true
+		rtl.selection_enabled = false
+		rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rtl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		UiTheme.style_body(rtl)
+		vb.add_child(rtl)
+		_history_text = rtl
+		var close := Button.new()
+		close.text = "合上"
+		close.focus_mode = Control.FOCUS_NONE
+		close.size_flags_horizontal = Control.SIZE_SHRINK_END
+		UiTheme.style_button(close, false)
+		close.pressed.connect(_close_history)
+		vb.add_child(close)
+		_history_root = hroot
+
+	func _update_overlay() -> void:
+		if not runtime_live():
+			return
+		var need := _history_open or _active or (_manual_hint_pending and _manual_hint_shown)
+		if not need:
+			if _overlay != null and is_instance_valid(_overlay):
+				_overlay.visible = false
+			return
+		_ensure_overlay()
+		if _overlay == null:
+			return
+		_overlay.visible = true
+		if _history_root != null:
+			_history_root.visible = _history_open
+		if _history_open:
+			if _hint_label != null:
+				_hint_label.visible = false
+			if _toggle_btn != null:
+				_toggle_btn.visible = false
+			if _skip_btn != null:
+				_skip_btn.visible = false
+			return
+		if _toggle_btn != null:
+			_toggle_btn.visible = _active
+			_toggle_btn.text = "自动：开" if _auto_on else "自动：关"
+		if _skip_btn != null:
+			_skip_btn.visible = _active
+		if _hint_label == null:
+			return
+		if _active:
+			_hint_label.visible = true
+			_hint_label.text = "自动播映中 · 点击/空格翻页 · H 回看 · Esc 跳过至抉择" if _auto_on else "自动已关 · 点击/空格翻页 · H 回看 · Esc 跳过至抉择"
+		elif _manual_hint_pending and _manual_hint_shown:
+			_hint_label.visible = true
+			_hint_label.text = str(MANUAL_HINT_SCENES.get(scene_id, ""))
+		else:
+			_hint_label.visible = false
+
+	func _open_history() -> void:
+		if _history.is_empty():
+			return
+		_ensure_overlay()
+		_history_open = true
+		var parts := PackedStringArray()
+		for item in _history:
+			var entry := item as Dictionary
+			var idx := int(entry.get("index", 0))
+			var title_text := str(entry.get("title", ""))
+			var head := "第 %d 幕" % idx
+			if title_text != "":
+				head += "　" + title_text
+			parts.append("〔" + head + "〕")
+			var speaker := str(entry.get("speaker", ""))
+			if speaker != "" and speaker != "——" and speaker != title_text:
+				parts.append(speaker)
+			var body := str(entry.get("text", ""))
+			if body != "":
+				parts.append(body)
+			parts.append("")
+		if _history_text != null:
+			_history_text.text = "\n".join(parts)
+			_history_text.scroll_to_line(0)
+		_update_overlay()
+
+	func _close_history() -> void:
+		_history_open = false
+		if _history_root != null and is_instance_valid(_history_root):
+			_history_root.visible = false
+		_update_overlay()
+
+	func _toggle_auto() -> void:
+		_auto_on = not _auto_on
+		if _auto_on:
+			elapsed = 0.0
+		_update_overlay()
+
+	func _on_toggle_pressed() -> void:
+		if not _active:
+			return
+		_toggle_auto()
+
+	func _on_skip_pressed() -> void:
+		_trigger_skip()
+
+	func _trigger_skip() -> void:
+		if not _active or _advancing:
+			return
+		var idx := PROLOGUE_ORDER.find(scene_id)
+		var target := ""
+		for cid in CHOICE_IDS:
+			var ci := PROLOGUE_ORDER.find(cid)
+			if ci > idx:
+				target = cid
+				break
+		if target == "":
+			return
+		_advancing = true
+		_history_open = false
+		if _overlay != null and is_instance_valid(_overlay):
+			_overlay.visible = false
+		main.call_deferred("load_scene", target)
+
+	func _key_is(k: InputEventKey, code: Key) -> bool:
+		return k.keycode == code or k.physical_keycode == code
+
+	func _input(event: InputEvent) -> void:
+		if main == null or not is_instance_valid(main):
+			return
+		if event is InputEventKey:
+			var k := event as InputEventKey
+			if _history_open:
+				get_viewport().set_input_as_handled()
+				if k.pressed and not k.echo and (_key_is(k, KEY_H) or _key_is(k, KEY_ESCAPE)):
+					_close_history()
+				return
+			if _has_blocking_overlay():
+				return
+			if k.pressed and not k.echo and _key_is(k, KEY_H):
+				if PROLOGUE_ORDER.has(scene_id) and not _history.is_empty():
+					get_viewport().set_input_as_handled()
+					_open_history()
+				return
+			if not _active or _advancing:
+				return
+			if k.pressed and not k.echo and _key_is(k, KEY_P):
+				get_viewport().set_input_as_handled()
+				_toggle_auto()
+				return
+			if _key_is(k, KEY_ESCAPE):
+				get_viewport().set_input_as_handled()
+				if k.pressed and not k.echo:
+					_esc_held = true
+					_esc_time = 0.0
+					_esc_fired = false
+				else:
+					_esc_held = false
+					_esc_time = 0.0
+				return
+			if k.pressed and not k.echo and (_key_is(k, KEY_SPACE) or _key_is(k, KEY_ENTER) or _key_is(k, KEY_KP_ENTER)):
+				if _title_revealing():
+					return
+				get_viewport().set_input_as_handled()
+				_manual_advance()
+				return
+		elif event is InputEventMouseButton:
+			var mb := event as InputEventMouseButton
+			if _history_open or _has_blocking_overlay():
+				return
+			if not _active or _advancing:
+				return
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP and not _history.is_empty():
+				get_viewport().set_input_as_handled()
+				_open_history()
+				return
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if main == null or not is_instance_valid(main):
+			return
+		if _history_open or _has_blocking_overlay():
+			return
+		if not _active or _advancing:
+			return
+		if event is InputEventMouseButton:
+			var mb := event as InputEventMouseButton
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+				if _title_revealing():
+					return
+				get_viewport().set_input_as_handled()
+				_manual_advance()
+
+	func _manual_advance() -> void:
+		if not _active or _advancing:
+			return
+		var now := Time.get_ticks_msec()
+		if now - _last_manual_advance_ms < MANUAL_ADVANCE_DEBOUNCE_MS:
+			return
+		_last_manual_advance_ms = now
+		_advance_now()
+
+	func _next_scene_id() -> String:
+		var choices: Array = scene_data.get("choices", [])
+		for item in choices:
+			if typeof(item) != TYPE_DICTIONARY:
+				continue
+			var choice := item as Dictionary
+			if not GameState.choice_visible(choice):
+				continue
+			return str(choice.get("next", ""))
+		if choices.size() > 0 and typeof(choices[0]) == TYPE_DICTIONARY:
+			return str((choices[0] as Dictionary).get("next", ""))
+		return ""
+
+	func _advance_now() -> void:
+		if _advancing:
+			return
+		_advancing = true
+		var next_id := _next_scene_id()
+		if str(scene_data.get("type", "")) == "title":
+			var start_btn = main.get("start_button")
+			if start_btn is Button:
+				var btn := start_btn as Button
+				if not btn.pressed.get_connections().is_empty():
+					btn.pressed.emit()
+					return
+			if next_id != "" and main.has_method("_on_start_game_pressed"):
+				main.call("_on_start_game_pressed", next_id)
+				return
+			if next_id != "":
+				main.call("load_scene", next_id)
+				return
+			_advancing = false
+			return
+		var choices: Array = scene_data.get("choices", [])
+		for item in choices:
+			if typeof(item) != TYPE_DICTIONARY:
+				continue
+			var choice := item as Dictionary
+			if not GameState.choice_visible(choice):
+				continue
+			main.call("_on_choice_pressed", choice)
+			return
+		_advancing = false
+
+	func _process(delta: float) -> void:
+		if main == null or not is_instance_valid(main):
+			return
+		if _esc_held and not _esc_fired and _active:
+			_esc_time += delta
+			if _esc_time >= 1.0:
+				_esc_fired = true
+				_trigger_skip()
+				return
+		if _history_open:
+			return
+		if _has_blocking_overlay():
+			if _overlay != null and is_instance_valid(_overlay):
+				_overlay.visible = false
+			return
+		if _overlay != null and is_instance_valid(_overlay) and not _overlay.visible:
+			_update_overlay()
+		if _manual_hint_pending:
+			if not _manual_hint_shown:
+				elapsed += delta
+				if elapsed >= MANUAL_HINT_DELAY:
+					_manual_hint_shown = true
+					_update_overlay()
+			return
+		if not _active or _advancing:
+			return
+		if not _auto_on:
+			return
+		elapsed += delta
+		_sample_voice()
+		if _title_revealing():
+			return
+		if _voice_playing():
+			return
+		var base_hold := base_hold_seconds_for_scene(scene_id, chars)
+		var vo_required := _vo_duration + 0.6 if _vo_duration > 0.0 else 0.0
+		var effective_hold := maxf(base_hold, vo_required)
+		if _vo_finished_elapsed >= 0.0 and elapsed < _vo_finished_elapsed + 0.6:
+			return
+		if elapsed < effective_hold:
+			return
+		_advance_now()
