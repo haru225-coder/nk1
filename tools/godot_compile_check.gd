@@ -408,6 +408,7 @@ const SCRIPTS := [
 	"res://tools/qa_prologue_autoplay_probe.gd",
 	"res://tools/qa_sea3d_battle_bridge_probe.gd",
 	"res://tools/qa_sea3d_events_probe.gd",
+	"res://tools/qa_sea3d_natural_events_probe.gd",
 	"res://tools/qa_sea3d_opensea_wire_probe.gd",
 	"res://tools/qa_sea3d_vfx_hud_probe.gd",
 ]

@@ -43,6 +43,8 @@ lane id 不再匹配即「未在册」等效 NULL 语义，其余行判红管道
 worktree 下不漂）、NK1_MAIN_REF（缺省 main）——自检 / 量具树变异时改指，生产零动。
 """
 import os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_decision_refs import BRIEFS as _BRIEFS
 
 MAIN_REF = os.environ.get("NK1_MAIN_REF", "main")
 
@@ -88,8 +90,8 @@ if "NK1_COORD" not in os.environ and not os.path.isfile(COORD):
         _alt = os.path.abspath(os.path.join(_main_root, "..", "nk1-agent-briefs", "COORDINATION.md"))
         if os.path.isfile(_alt):
             COORD = _alt
-# 最终回落：固定档案路径，不依赖本机 checkout 位置
-_WORKSPACE_COORD = "/workspace/nk1-agent-briefs/COORDINATION.md"
+# 最终回落：沿用简报目录 owner 的默认根，不依赖本机 checkout 位置
+_WORKSPACE_COORD = os.path.join(_BRIEFS, "COORDINATION.md")
 if "NK1_COORD" not in os.environ and not os.path.isfile(COORD) and os.path.isfile(_WORKSPACE_COORD):
     COORD = _WORKSPACE_COORD
 

@@ -952,6 +952,13 @@ REGISTRY = [
      "judge": "（lane wp-s6 收编登记）WP-S6 默认出航进 3D：看风 / 出城默认 OpenSea3D、验引句带入 3D、舆图切快航仍进 SeaChart、失败留港页探针。",
      "green": "末行 PASS / 自报 cases=N fails=0，退出码 0",
      "red": "`✗` 行；末行 FAIL / fails>0 / 非零退出 / 本进程 SCRIPT ERROR"},
+    {"id": "qa_sea3d_natural_events_probe", "tier": "lane",
+     "when": "动 3D 开放海疆 / 坊市 / 海图对应接线，或动 tools/qa_sea3d_natural_events_probe.gd 自身",
+     "kind": "godot", "file": "tools/qa_sea3d_natural_events_probe.gd",
+     "args": ["--headless", "--path", ".", "-s", "res://tools/qa_sea3d_natural_events_probe.gd"],
+     "judge": "（lane polish-fix-1 收编登记）3D 开放海疆自然航行触发：10 种子 × 300 秒真实推进自然事件次数与间隔、泊位区抑制与目标港距优先探针。",
+     "green": "末行 PASS / 自报 cases=N fails=0，退出码 0",
+     "red": "`✗` 行；末行 FAIL / fails>0 / 非零退出 / 本进程 SCRIPT ERROR"},
 ]
 
 # w27-k4 CHECK FOLLOWS
@@ -1046,7 +1053,6 @@ CHECK = [
      "judge": "（Wave 1）街区热区边界与间距校验：0.06 <= x < 0.6827、0.12 <= y <= 0.88（避开右侧短讯层与边缘）；同街区两两欧氏距离 >= 0.06；热区 ID 非空且全库唯一",
      "green": "`PASS` 退出 0",
      "red": "`FAIL：发现 N 项问题` 列出越界、过近或重复 ID，退出 1"},
-
 ]
 
 # 接 shot_gate.gd 的截图脚本（lane m3 三支 + lane sg2 二十支 + 之后各 lane 新接的）。TAG / 张数 / 截图目录从脚本源码现读，不在此抄。
