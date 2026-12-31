@@ -9,7 +9,7 @@ const _Ship := preload("res://scripts/sea3d/SeaShip3D.gd")
 const CONTACT_SPECS := [
 	{"id": "pirate_01", "faction": "pirate", "name": "海寇快船", "type_id": "pirate_boat", "count": 2, "scale": 0.88, "speed": 3.4, "hostile": true, "crimson": true},
 	{"id": "pirate_02", "faction": "pirate", "name": "闽海贼艘", "type_id": "pirate_boat", "count": 1, "scale": 0.85, "speed": 3.1, "hostile": true, "crimson": true},
-	{"id": "patrol_01", "faction": "patrol", "name": "元军哨船", "type_id": "sea_falcon", "count": 1, "scale": 1.04, "speed": 3.8, "hostile": true, "crimson": true},
+	{"id": "patrol_01", "faction": "patrol", "name": "元军哨船", "type_id": "sea_falcon", "count": 3, "scale": 1.04, "speed": 3.8, "hostile": true, "crimson": true},
 	{"id": "merchant_01", "faction": "merchant", "name": "过往商舶", "type_id": "keel_boat", "count": 1, "scale": 0.95, "speed": 3.0, "hostile": false, "crimson": false},
 	{"id": "merchant_02", "faction": "merchant", "name": "浙闽运船", "type_id": "fu_ship_medium", "count": 1, "scale": 0.98, "speed": 2.8, "hostile": false, "crimson": false},
 ]
