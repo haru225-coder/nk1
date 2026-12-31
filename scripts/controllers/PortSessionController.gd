@@ -4,6 +4,8 @@ extends RefCounted
 ## 旅店 / 住处 / 牙行补给钮等回调。
 ## 自 Main.gd 搬出，Main 留同名同签名的一行转发（传 self 作 main）；状态与节点仍归 Main，经 main 取；这里不存状态。
 
+const _OPEN_SEA_ENTRY := preload("res://scripts/sea3d/OpenSeaEntry.gd")
+
 
 static func show_port_layer(main: Control, show: bool, dur := 0.2, plate_only := false) -> void:
 	var nodes: Array = [main.port_mode.get_node_or_null("PortPlaqueHolder")]
@@ -93,35 +95,7 @@ static func on_enter_port(main: Control, port_id: String) -> void:
 
 
 static func on_set_sail(main: Control) -> void:
-	if GameState.is_ended():
-		main.log_msg("【此局已终】%s。船不再出港了。" % GameState.ended)
-		return
-	if not Fleet.can_sail():
-		var bad := Fleet.crew_shortfall()
-		if bad.is_empty():
-			main.log_msg("【无法出海】水手不足，船开不动。先去船屋雇人。")
-		else:
-			var parts := PackedStringArray()
-			for b in bad:
-				parts.append("%s　水手 %d / %d" % [b["name"], b["crew"], b["crew_min"]])
-			main.log_msg("【无法出海】水手不足　%s。先去船屋雇人。" % "、".join(parts))
-		main.update_status_panel()
-		return
-	if Fleet.supply_days() < 2:
-		main.log_msg("【补给不足】水粮撑不过两日，此时出海是拿全船人的命赌。")
-		main.update_status_panel()
-		return
-
-	var res: Dictionary = GameState.depart_inspection()  # 货引请领之后又装了货的先补抽解，补不起不放行（lane w54-econ）
-	main.log_msg(res["msg"])
-	main.update_status_panel()
-
-	if res["passed"]:
-		GameManager.depart_permit = GameState.has_customs_permit; GameState.consume_permit(); GameManager.depart_note = str(res["msg"])  # 用的是不是货引、验引那句，都交给海图（lane w54-tutorial）
-		# 记下出港（港、日）：回港时据此判断是不是真正抵港，决定出不出抵港横幅（会话内，不进存档）
-		main._CINE.note_departure(GameState.last_port, Calendar.absolute_day())
-		main.get_tree().change_scene_to_file("res://scenes/SeaChart.tscn")
-
+	_OPEN_SEA_ENTRY.depart_to_open_sea(main)
 
 static func on_facility_pressed(main: Control, fac: Dictionary) -> void:
 	var raw_id := str(fac.get("id", ""))

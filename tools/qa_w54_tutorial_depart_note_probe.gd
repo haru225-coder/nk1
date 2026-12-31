@@ -14,6 +14,7 @@ extends SceneTree
 const TAG := "QA_W54_TUTORIAL_DEPART_NOTE"
 const ScriptErrTally := preload("res://tools/script_err_tally.gd")
 const CHART_PATH := "res://scenes/SeaChart.tscn"
+const SEA3D_PATH := "res://scenes/OpenSea3D.tscn"
 const BRIBE := "塞了 50 钱给小吏，强行出港"
 const PERMIT_OK := "出示了泉州货引，缴过抽解，安全放行"
 const TURNED_BACK := "小吏毫不客气地把你轰回港内"
@@ -110,15 +111,26 @@ func _new_main() -> Node:
 	return main
 
 
-## 等「看风」换上海图（change_scene_to_file 在帧尾换场）；一百帧换不上回 null
-func _await_chart() -> Node:
+func _await_scene(path: String) -> Node:
 	for _i in 100:
 		await process_frame
 		var cs := current_scene
-		if cs != null and is_instance_valid(cs) and cs.scene_file_path == CHART_PATH and cs.is_node_ready():
+		if cs != null and is_instance_valid(cs) and cs.scene_file_path == path and cs.is_node_ready():
 			await process_frame
 			return cs
 	return null
+
+
+## 「看风」默认进 3D 开放海疆，再从舆图切往旧海图快航
+func _sail_to_chart(main: Node) -> Node:
+	main.call("_on_set_sail")
+	var sea := await _await_scene(SEA3D_PATH)
+	if sea == null:
+		return null
+	var overlay = sea.get("_map_overlay")
+	if overlay != null:
+		overlay.emit_signal("classic_chart_requested")
+	return await _await_scene(CHART_PATH)
 
 
 func _drop(n: Node) -> void:
@@ -145,8 +157,7 @@ func _index_of(lines: PackedStringArray, needle: String) -> int:
 func _sec_bribe() -> void:
 	_opening_state(940)
 	var main := await _new_main()
-	main.call("_on_set_sail")
-	var chart := await _await_chart()
+	var chart := await _sail_to_chart(main)
 	_check(chart != null, "无引出港：过了验引、换上海图")
 	if chart == null:
 		await _drop(main)
@@ -173,8 +184,7 @@ func _sec_permit() -> void:
 	var res: Dictionary = _gs.call("apply_for_permit")
 	_check(bool(res.get("ok", false)) and bool(_gs.get("has_customs_permit")), "先请领货引（%s）" % str(res.get("msg", "")))
 	var main := await _new_main()
-	main.call("_on_set_sail")
-	var chart := await _await_chart()
+	var chart := await _sail_to_chart(main)
 	_check(chart != null, "凭引出港：换上海图")
 	if chart == null:
 		await _drop(main)

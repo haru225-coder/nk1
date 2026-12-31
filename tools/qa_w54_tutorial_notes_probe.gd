@@ -24,6 +24,7 @@ const _Switches := preload("res://scripts/combat/CombatSwitches.gd")
 const N := preload("res://scripts/ui/CombatNotes.gd")
 const T := preload("res://scripts/ui/TutorialNotes.gd")
 const CHART_PATH := "res://scenes/SeaChart.tscn"
+const SEA3D_PATH := "res://scenes/OpenSea3D.tscn"
 
 const EXPECT_IDS := ["port", "permit", "market", "chart", "pirate", "logbook"]
 const EXPECT_TITLES := {"port": "靠港", "permit": "货引", "market": "牙行", "chart": "看风", "pirate": "遇盗", "logbook": "航海日志"}
@@ -201,15 +202,24 @@ func _drop(n: Node) -> void:
 	await _frames(2)
 
 
-## 港页按「看风」真换上海图（Main._on_set_sail → change_scene_to_file）
+## 港页按「看风」默认进 3D 开放海疆，再由舆图切往旧海图快航
 func _sail_from(main: Node) -> Node:
 	main.call("_on_set_sail")
 	for _i in 100:
 		await process_frame
 		var cs := current_scene
-		if cs != null and is_instance_valid(cs) and cs.scene_file_path == CHART_PATH and cs.is_node_ready():
+		if cs != null and is_instance_valid(cs) and cs.scene_file_path == SEA3D_PATH and cs.is_node_ready():
 			await process_frame
-			return cs
+			var overlay = cs.get("_map_overlay")
+			if overlay != null:
+				overlay.emit_signal("classic_chart_requested")
+			break
+	for _i in 100:
+		await process_frame
+		var cs2 := current_scene
+		if cs2 != null and is_instance_valid(cs2) and cs2.scene_file_path == CHART_PATH and cs2.is_node_ready():
+			await process_frame
+			return cs2
 	return null
 
 

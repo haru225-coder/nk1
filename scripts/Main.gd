@@ -1216,7 +1216,6 @@ func _add_guild_join_slip(port_id: String) -> void:
 ## 返回不收的缘由；空串即可入行。
 func _guild_join_block(port_id: String) -> String:
 	return _GUILD.guild_join_block(self, port_id)
-
 func _on_guild_join(port_id: String) -> void:
 	await _GUILD.on_guild_join(self, port_id)
 
@@ -1225,10 +1224,8 @@ func _on_guild_join(port_id: String) -> void:
 ## headless / -s 工具脚本 / 巡检关闭（Cinematics.live() 为假）时不演：当帧调 at_black 就返回，不 await、不延迟。
 func play_transition(title: String, subtitle := "", at_black := Callable(), seal := "") -> void:
 	await _SCENE_RUNNER.play_transition(self, title, subtitle, at_black, seal)
-
 func _setup_exam(port_id: String) -> void:
 	_GUILD.setup_exam(self, port_id)
-
 func _exam_slip() -> VBoxContainer:
 	return _GUILD.exam_slip(self)
 
@@ -1236,7 +1233,6 @@ func _exam_slip() -> VBoxContainer:
 ## 三月末誊录会跨入四月，月初 _settle_history 按倾向锁 1268 身份、pay_wages 按现银发饷。
 func _on_exam_copy(_port_id: String) -> void:
 	_GUILD.on_exam_copy(self, _port_id)
-
 func _exam_sat_flag() -> String:
 	return _GUILD.exam_sat_flag()
 
@@ -1256,53 +1252,38 @@ const TEMPLE_RUB_DAYS := 1
 ## 寺观：上陆勘见近侧旧迹。记入册子，拓纸入边记；赏格仍回市舶司呈报——不在这里发名声。
 func _setup_temple(port_id: String) -> void:
 	_RESIDENCE.setup_temple(self, port_id)
-
 func _temple_rub_note(name: String, hook: String) -> String:
 	return _RESIDENCE.temple_rub_note(name, hook)
-
 func _has_temple_rub(name: String) -> bool:
 	return _RESIDENCE.has_temple_rub(name)
-
 func _on_temple_look(did: String, name: String) -> void:
 	_RESIDENCE.on_temple_look(self, did, name)
-
 func _on_temple_rub(did: String, name: String, hook: String) -> void:
 	_RESIDENCE.on_temple_rub(self, did, name, hook)
 
 ## 提示下一次季风转向还有多久
 func _monsoon_forecast() -> String:
 	return _PORT_SESSION.monsoon_forecast(self)
-
 func _contract_rest_mark(days: int) -> String:
 	return _PORT_SESSION.contract_rest_mark(self, days)
-
 func _on_rest(days: int, port_id: String, rate: int = INN_RATE, place: String = "店中") -> void:
 	_PORT_SESSION.on_rest(self, days, port_id, rate, place)
-
 func _collect_spreads(port_id: String, limit: int = 3) -> Array:
 	return _PORT_SESSION.collect_spreads(self, port_id, limit)
-
 func _gather_price_intel(port_id: String) -> String:
 	return _PORT_SESSION.gather_price_intel(self, port_id)
-
 func _add_npc_button(npc_id: String, fallback_name: String) -> void:
 	_NPC.add_npc_button(self, npc_id, fallback_name)
-
 func _on_meet_npc(npc_id: String, fallback_name: String) -> void:
 	_NPC.on_meet_npc(self, npc_id, fallback_name)
-
 func _show_npc_mode(npc_id: String, fallback_name: String) -> void:
 	_NPC.show_npc_mode(self, npc_id, fallback_name)
-
 func _set_npc_speech(text: String) -> void:
 	_NPC.set_npc_speech(self, text)
-
 func _on_npc_intel(n_name: String) -> void:
 	_NPC.on_npc_intel(self, n_name)
-
 func _on_npc_bribe(n_name: String) -> void:
 	_NPC.on_npc_bribe(self, n_name)
-
 func _on_npc_leave() -> void:
 	_NPC.on_npc_leave(self)
 
@@ -1312,49 +1293,34 @@ func _on_npc_leave() -> void:
 
 func _setup_title_mode(scene_data: Dictionary) -> void:
 	_TITLE.setup_title_mode(self, scene_data)
-
 func _on_start_game_pressed(next_scene: String) -> void:
 	await _TITLE.on_start_game_pressed(self, next_scene)
-
 func _setup_port_mode(scene_data: Dictionary) -> void:
 	_PORT_SESSION.setup_port_mode(self, scene_data)
-
 func _build_shore() -> void:
 	_SHORE.build_shore(self)
-
 func _clear_shore() -> void:
 	_SHORE.clear_shore(self)
-
 func _shore_title_once(kind: String, build: Callable) -> void:
 	_SHORE.shore_title_once(self, kind, build)
-
 func _fit_port_title() -> void:
 	_SHORE.fit_port_title(self)
-
 func _shore_pin_shipyard() -> bool:
 	return _SHORE.shore_pin_shipyard(self)
-
 func _refresh_shore() -> void:
 	_SHORE.refresh_shore(self)
-
 func _on_reread_ending() -> void:
 	_PORT_SESSION.on_reread_ending(self)
-
 func _band_slip(slip_name: String) -> Array:
 	return _SHORE.band_slip(self, slip_name)
-
 func _band_head(col: Node, title: String, seal := "", aside := "") -> HBoxContainer:
 	return _SHORE.band_head(self, col, title, seal, aside)
-
 func _band_line(col: Node, text: String, color: Color, px := 16, title := false) -> Label:
 	return _SHORE.band_line(self, col, text, color, px, title)
-
 func _shore_band() -> VBoxContainer:
 	return _SHORE.shore_band(self)
-
 func _shore_action(label: String, size: Vector2, accent: bool, callback: Callable) -> Button:
 	return _SHORE.shore_action(self, label, size, accent, callback)
-
 func _make_shore_door(fac: Dictionary, pinned_yard: bool) -> Control:
 	return _SHORE.make_shore_door(self, fac, pinned_yard)
 
@@ -1375,31 +1341,22 @@ const DOOR_MARK := {
 
 func _door_watermark(fac: Dictionary) -> Control:
 	return _SHORE.door_watermark(self, fac)
-
 func _make_shore_shut(fac: Dictionary) -> Button:
 	return _SHORE.make_shore_shut(self, fac)
-
 func _on_shore_shut() -> void:
 	_SHORE.on_shore_shut(self)
-
 func _on_shore_wait() -> void:
 	_SHORE.on_shore_wait(self)
-
 func _on_set_sail() -> void:
 	_PORT_SESSION.on_set_sail(self)
-
 func _show_save_dialog(read_only := false) -> void:
 	_SAVE.show_save_dialog(self, read_only)
-
 func _on_save_dim_input(event: InputEvent) -> void:
 	_SAVE.on_save_dim_input(self, event)
-
 func _close_save_sheet() -> void:
 	_SAVE.close_save_sheet(self)
-
 func _on_save_slot(slot: int) -> void:
 	_SAVE.on_save_slot(self, slot)
-
 func _on_load_slot(slot: int) -> void:
 	_SAVE.on_load_slot(self, slot)
 
@@ -1411,67 +1368,46 @@ func _on_load_slot(slot: int) -> void:
 ## 只有 ports.json 里登记的港口算数——剧情场景不是港口。
 func _on_enter_port(port_id: String) -> void:
 	_PORT_SESSION.on_enter_port(self, port_id)
-
 func _beats_book():
 	return _SCENE_RUNNER.beats_book(self)
-
 func _note_beat_scene(scene_id: String) -> void:
 	_SCENE_RUNNER.note_beat_scene(self, scene_id)
-
 func _beat_scene_chosen(scene_id: String) -> bool:
 	return _SCENE_RUNNER.beat_scene_chosen(self, scene_id)
-
 func _era_summary_lines(years: int) -> Array:
 	return _CHAPTER.era_summary_lines(self, years)
-
 func _show_chapter_dialog(res: Dictionary) -> void:
 	_CHAPTER.show_dialog(self, res)
-
 func _chapter_body_height(text: String, body_w := 560) -> int:
 	return _CHAPTER.body_height(self, text, body_w)
-
 func _cinema_before_sheet(res: Dictionary) -> bool:
 	return _CHAPTER.cinema_before_sheet(self, res)
-
 func _ending_cinema_key(res: Dictionary) -> String:
 	return _CHAPTER.ending_cinema_key(res)
-
 func _confirm_chapter_sheet() -> void:
 	await _CHAPTER.confirm_sheet(self)
-
 func _select_market_ship(idx: int) -> void:
 	_MARKET.select_market_ship(self, idx)
-
 func _cn_chapter(n: int) -> String:
 	return _CHAPTER_FLOW.cn_chapter(self, n)
-
 func _on_facility_pressed(fac: Dictionary) -> void:
 	_PORT_SESSION.on_facility_pressed(self, fac)
-
 func _setup_investigation_mode(scene_data: Dictionary) -> void:
 	_SCENE_RUNNER.setup_investigation_mode(self, scene_data)
-
 func _add_fallback_return_button() -> void:
 	_SCENE_RUNNER.add_fallback_return_button(self)
-
 func _add_leave_button(port_id: String) -> void:
 	_SCENE_RUNNER.add_leave_button(self, port_id)
-
 func _on_investigate_pressed(inv_data: Dictionary, btn: Button) -> void:
 	_SCENE_RUNNER.on_investigate_pressed(self, inv_data, btn)
-
 func show_choices(choices: Array) -> void:
 	_SCENE_RUNNER.show_choices(self, choices)
-
 func _choice_host() -> Node:
 	return _SCENE_RUNNER.choice_host(self)
-
 func _dialogue_choice_buttons() -> Array:
 	return _SCENE_RUNNER.dialogue_choice_buttons(self)
-
 func _ensure_stage_spots() -> Control:
 	return _SCENE_RUNNER.ensure_stage_spots(self)
-
 func _clear_stage_spots() -> void:
 	_SCENE_RUNNER.clear_stage_spots(self)
 
@@ -1479,31 +1415,22 @@ const _SPOT_ANCHOR: Array[Vector2] = [Vector2(0.07, 0.16), Vector2(0.56, 0.22), 
 
 func _mount_stage_spots(file: String, investigations: Array) -> void:
 	_SCENE_RUNNER.mount_stage_spots(self, file, investigations)
-
 func _place_stage_spot(btn: Button, index: int, spot: Dictionary) -> void:
 	_SCENE_RUNNER.place_stage_spot(self, btn, index, spot)
-
 func _stage_spot_button(label: String) -> Button:
 	return _SCENE_RUNNER.stage_spot_button(self, label)
-
 func _on_stage_look(spot: Dictionary, btn: Button) -> void:
 	_SCENE_RUNNER.on_stage_look(self, spot, btn)
-
 func _is_page_turn(label: String) -> bool:
 	return _SCENE_RUNNER.is_page_turn(self, label)
-
 func _on_choice_pressed(choice_data: Dictionary) -> void:
 	_SCENE_RUNNER.on_choice_pressed(self, choice_data)
-
 func apply_effects(effects: Dictionary) -> void:
 	_SCENE_RUNNER.apply_effects(self, effects)
-
 func _apply_cargo_loss(token: String) -> void:
 	_SCENE_RUNNER.apply_cargo_loss(self, token)
-
 func _discovery_id_for(token: String) -> String:
 	return _SCENE_RUNNER.discovery_id_for(self, token)
-
 func _on_stage_click(event: InputEvent) -> void:
 	if not _cg_dialogue or not investigation_mode.visible:
 		return
@@ -1525,7 +1452,6 @@ func _on_stage_click(event: InputEvent) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	_on_stage_click(event)
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		if is_instance_valid(_chapter_host):
@@ -1599,10 +1525,8 @@ const CARD_GANGSHOU := "special_gangshou_end"
 
 func _check_absent_from_xinghua() -> bool:
 	return _CHAPTER_FLOW.check_absent_from_xinghua(self)
-
 func _make_facility_card(fac: Dictionary) -> Control:
 	return _PORT_SESSION.make_facility_card(self, fac)
-
 func _on_gangshou_end() -> void:
 	_CHAPTER_FLOW.on_gangshou_end(self)
 
@@ -1613,34 +1537,24 @@ const HANJIANG_URGENT_DAY := 20
 
 func _on_hanjiang_escape() -> void:
 	_CHAPTER_FLOW.on_hanjiang_escape(self)
-
 func _on_resign_1275() -> void:
 	_CHAPTER_FLOW.on_resign_1275(self)
-
 func _on_siege_card(card_id: String) -> void:
 	_SIEGE.on_siege_card(self, card_id)
-
 func _on_yashan() -> void:
 	_CHAPTER_FLOW.on_yashan(self)
-
 func _resign_decided() -> bool:
 	return _CHAPTER_FLOW.resign_decided(self)
-
 func _setup_ended_port() -> void:
 	_PORT_SESSION.setup_ended_port(self)
-
 func _ended_port_base() -> String:
 	return _PORT_SESSION.ended_port_base(self)
-
 func _epilogue_slip() -> Control:
 	return _PORT_SESSION.epilogue_slip(self)
-
 func _setup_quanzhou_standoff(port_id: String) -> void:
 	_CHAPTER_FLOW.setup_quanzhou_standoff(self, port_id)
-
 func _setup_siege_port() -> void:
 	_SIEGE.setup_siege_port(self)
-
 func _siege_stat_slip() -> Control:
 	return _SIEGE.siege_stat_slip(self)
 
@@ -1649,25 +1563,18 @@ const SIEGE_DIRE_DAYS := 10
 ## 城防账的告急行：离首守城破时点不足 SIEGE_DIRE_DAYS 日时给一句，其余日子空串
 func _siege_dire_warning() -> String:
 	return _SIEGE.siege_dire_warning(self)
-
 func _siege_enter_subtitle() -> String:
 	return _SIEGE.siege_enter_subtitle(self)
-
 func _siege_fall_point() -> Dictionary:
 	return _SIEGE.siege_fall_point(self)
-
 func _seal_mark(ch: String) -> Control:
 	return _HUD_BAR.seal_mark(self, ch)
-
 func _cn_num(n: int, liang := false) -> String:
 	return _HUD_BAR.cn_num(self, n, liang)
-
 func _show_notice_dialog(title: String, head: String, text: String, ending: String = "", aside: String = "") -> void:
 	_HUD_BAR.show_notice_dialog(self, title, head, text, ending, aside)
-
 func _hanjiang_miss(before_ym: String, here: String) -> String:
 	return _CHAPTER_FLOW.hanjiang_miss(self, before_ym, here)
-
 func _hanjiang_miss_death(here: String) -> void:
 	_CHAPTER_FLOW.hanjiang_miss_death(self, here)
 
@@ -1985,43 +1892,17 @@ func _setup_treasure_rumors(port_id: String) -> void:
 func _on_hear_treasure_rumor(tid: String, port_id: String) -> void:
 	_TREASURE_SHOP.on_hear_rumor(self, tid, port_id)
 
-const _COMPANION_DECK := preload("res://scripts/ui/CompanionDeckPage.gd")
+const _COMPANION_CTRL := preload("res://scripts/controllers/CompanionDeckController.gd")
 var _companion_deck: Control
 
-## 伙伴舱单浮页（CompanionDeckPage）：浏览名册、五维与港务/海战被动，调派上船/下船。
 func _open_companion_deck(focus_id := "") -> void:
-	_close_companion_preview()
-	_close_ledger()
-	_dismiss_banner()
-	_close_chars_wire()
-	_close_vision_stage()
-	if is_instance_valid(_codex) and not bool(_codex.get("_closing")):
-		_codex.call("close_codex")
-	if is_instance_valid(_companion_deck) and not bool(_companion_deck.get("_closing")):
-		_companion_deck.call("refresh")
-		return
-	var ov: Control = _COMPANION_DECK.new()
-	add_child(ov)
-	ov.call("open_page", focus_id)
-	_companion_deck = ov
-	ov.connect("formation_changed", func(_ids: Array) -> void:
-		if is_instance_valid(self):
-			update_status_panel()
-	)
-	ov.tree_exited.connect(func() -> void:
-		if _companion_deck == ov:
-			_companion_deck = null
-	)
+	return _COMPANION_CTRL._open_companion_deck(self, focus_id)
 
 func _close_companion_deck() -> void:
-	if is_instance_valid(_companion_deck) and not bool(_companion_deck.get("_closing")):
-		_companion_deck.call("close_overlay")
+	_COMPANION_CTRL._close_companion_deck(self)
 
-
-# ── 泉州鸟瞰坊市双轨薄接入（M3，置尾不挪动前文行号，无单行转发）──
-const _TOWN_MAP_VIEW := preload("res://scripts/ui/TownMapView.gd")
-const _TOWN_RT := preload("res://scripts/town/TownRuntime.gd")
-const _TOWN_FLAVOR := preload("res://scripts/town/TownFlavor.gd")
+# ── 泉州鸟瞰坊市双轨接入（M3）──
+const _TOWN_SEA := preload("res://scripts/controllers/TownSeaBridgeController.gd")
 var _town_map_view: Control = null
 var _town_map_port := ""
 var _town_map_return_pending := false
@@ -2031,375 +1912,89 @@ var _town_last_resolved: Dictionary = {}
 var _town_npc_active_id := ""
 var _town_npc_pinned := false
 
-
 func _has_town_map(port_id: String) -> bool:
-	if port_id == "":
-		return false
-	return _TOWN_RT.has_town_map(port_id)
-
+	return _TOWN_SEA._has_town_map(self, port_id)
 
 func _should_auto_open_town_map(port_id: String) -> bool:
-	if GameState.is_ended() or GameState.siege_open() or _siege_active() or _shore_mode != "port":
-		return false
-	if not _has_town_map(port_id):
-		return false
-	if _town_map_return_pending and _town_map_port == port_id:
-		return true
-	return _TOWN_RT.is_default_enabled()
-
+	return _TOWN_SEA._should_auto_open_town_map(self, port_id)
 
 func _enrich_town_ctx(port_id: String, ctx: Dictionary) -> Dictionary:
-	var ap_left := int(ctx.get("tokens", 3))
-	var month := int(ctx.get("month", Calendar.month))
-	var day := int(ctx.get("day", Calendar.day))
-	var monsoon := str(ctx.get("monsoon", "calm"))
-	var slot: String = _TOWN_FLAVOR.resolve_time_slot(ap_left)
-	var preset: String = _TOWN_FLAVOR.resolve_ambient_preset(port_id, month, day, monsoon, slot)
-	ctx["time_slot"] = slot
-	ctx["ambient_preset"] = preset
-	ctx["has_districts"] = not _DISTRICT_BOOK.districts_of(port_id).is_empty()
-	ctx["open_world_roam"] = (DisplayServer.get_name() != "headless")
-	return ctx
-
+	return _TOWN_SEA._enrich_town_ctx(self, port_id, ctx)
 
 func _open_town_map(focus_lm: String = "", notice: String = "") -> void:
-	var port_id := current_scene_id
-	if not _has_town_map(port_id):
-		if _town_map_port != "" and _has_town_map(_town_map_port):
-			port_id = _town_map_port
-		else:
-			return
-	if GameState.is_ended() or GameState.siege_open() or _siege_active():
-		return
-	_close_companion_deck()
-	_close_companion_preview()
-	_close_ledger()
-	_dismiss_banner()
-	_close_chars_wire()
-	_close_vision_stage()
-	if is_instance_valid(_codex) and not bool(_codex.get("_closing")):
-		_codex.call("close_codex")
-
-	_town_map_return_pending = false
-	_town_map_port = port_id
-	var map_data: Dictionary = _TOWN_RT.load_map_data(port_id)
-	if map_data.is_empty():
-		return
-	_town_map_data_cache = map_data
-	var target_lm := focus_lm
-	if target_lm == "" and _town_map_return_landmark != "":
-		target_lm = _town_map_return_landmark
-	var show_back: bool = true
-	var ctx: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, target_lm, notice, show_back, true))
-	var resolved: Dictionary = _TOWN_RT.resolve_schedule(port_id, ctx)
-	_town_last_resolved = resolved
-	var meta_labels: Dictionary = _TOWN_RT.build_meta_labels(port_id, map_data, ctx)
-
-	if not is_instance_valid(_town_map_view):
-		var v: Control = _TOWN_MAP_VIEW.new()
-		v.name = "TownMapView"
-		v.set_anchors_preset(Control.PRESET_FULL_RECT)
-		add_child(v)
-		v.connect("facility_requested", _on_town_facility_requested)
-		v.connect("district_requested", _on_town_district_requested)
-		v.connect("errand_requested", _on_town_errand_requested)
-		v.connect("npc_requested", _on_town_npc_requested)
-		v.connect("special_event_requested", _on_town_special_event_requested)
-		v.connect("leave_port_requested", _on_town_leave_port)
-		v.connect("wait_day_requested", _on_town_wait_day)
-		v.connect("directory_requested", _on_town_directory)
-		v.connect("ledger_requested", _on_town_ledger_requested)
-		v.connect("companions_requested", _on_town_companions_requested)
-		v.connect("save_requested", _on_town_save_requested)
-		v.connect("codex_requested", _on_town_codex_requested)
-		v.connect("return_shore_requested", _on_town_return_shore)
-		v.connect("landmark_arrived", _on_town_landmark_arrived)
-		v.connect("leave_port_3d_requested", _on_town_leave_port_3d)
-		_town_map_view = v
-
-	_town_map_view.call("setup", map_data, resolved, ctx, meta_labels)
-	var init_lm := str(ctx.get("current_landmark", map_data.get("entry_landmark", "houzhu_dock")))
-	GameState.town_landmark = init_lm
-	_town_map_return_landmark = init_lm
-	_town_map_view.visible = true
-	_town_map_view.move_to_front()
-
+	_TOWN_SEA._open_town_map(self, focus_lm, notice)
 
 func _close_town_map(clear_return: bool = true) -> void:
-	if clear_return:
-		_town_map_return_pending = false
-	if is_instance_valid(_town_map_view):
-		_town_map_view.visible = false
-
+	_TOWN_SEA._close_town_map(self, clear_return)
 
 func _return_to_town_map_if_pending(port_id: String) -> bool:
-	if not _town_map_return_pending or _town_map_port == "" or _town_map_port != port_id:
-		return false
-	if GameState.is_ended() or GameState.siege_open() or _siege_active():
-		_town_map_return_pending = false
-		return false
-	npc_mode.visible = false
-	investigation_mode.visible = false
-	port_mode.visible = true
-	current_scene_id = port_id
-	_set_background_file(_port_bg(port_id))
-	_open_town_map(_town_map_return_landmark)
-	return true
-
+	return _TOWN_SEA._return_to_town_map_if_pending(self, port_id)
 
 func _on_town_landmark_arrived(lm_id: String) -> void:
-	if lm_id != "":
-		GameState.town_landmark = lm_id
-		_town_map_return_landmark = lm_id
-		var kind := "lane"
-		for lm in _town_map_data_cache.get("landmarks", []):
-			if lm is Dictionary and str(lm.get("id", "")) == lm_id:
-				kind = str(lm.get("icon_kind", "lane"))
-				break
-		if kind == "port":
-			_SFX.play(self, &"dist_water")
-		elif kind == "temple":
-			_SFX.play(self, &"dist_bell")
-		elif kind == "office" or kind == "market":
-			_SFX.play(self, &"dist_door")
-		else:
-			_SFX.play(self, &"dist_air")
-
+	_TOWN_SEA._on_town_landmark_arrived(self, lm_id)
 
 func _on_town_facility_requested(fid: String, lm_id: String) -> void:
-	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	_town_map_return_pending = true
-	_town_map_return_landmark = lm_id
-	GameState.town_landmark = lm_id
-	if is_instance_valid(_town_map_view):
-		_town_map_view.visible = false
-	var target := fid
-	if port_id == "xinghua" and target in PROLOGUE_ONLY_FACILITIES and not ("quanzhou" in GameState.visited_ports):
-		load_scene(target)
-		return
-	if target in REMAPPED_FACILITIES:
-		target = port_id + "_" + target.trim_prefix("city_")
-	load_scene(target)
-
+	_TOWN_SEA._on_town_facility_requested(self, fid, lm_id)
 
 func _on_town_district_requested(did: String, lm_id: String) -> void:
-	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	_town_map_return_pending = true
-	_town_map_return_landmark = lm_id
-	GameState.town_landmark = lm_id
-	if is_instance_valid(_town_map_view):
-		_town_map_view.visible = false
-	_DISTRICT_PAGE.open_district(self, port_id, did)
-
+	_TOWN_SEA._on_town_district_requested(self, did, lm_id)
 
 func _on_town_npc_requested(npc_id: String, lm_id: String) -> void:
-	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	_town_map_return_pending = true
-	_town_map_return_landmark = lm_id
-	GameState.town_landmark = lm_id
-	_town_npc_pinned = _TOWN_RT.is_npc_pinned_in_schedule(_town_last_resolved, npc_id)
-	var fallback_name := npc_id
-	var ch: Dictionary = GameManager.character_for_npc(npc_id)
-	if not ch.is_empty() and str(ch.get("name", "")) != "":
-		fallback_name = str(ch.get("name", npc_id))
-	if is_instance_valid(_town_map_view):
-		_town_map_view.visible = false
-	port_mode.visible = false
-	_town_map_port = port_id
-	_show_npc_mode(npc_id, fallback_name)
-
+	_TOWN_SEA._on_town_npc_requested(self, npc_id, lm_id)
 
 func _on_town_special_event_requested(lm_id: String) -> void:
-	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	var ctx_now: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, lm_id, "", true, true))
-	var res: Dictionary = _TOWN_RT.apply_special_event(port_id, lm_id, _town_map_data_cache, ctx_now)
-	var msg := str(res.get("msg", ""))
-	if bool(res.get("ok", false)):
-		_SFX.play(self, &"cs_seal")
-	if msg != "":
-		log_msg(msg)
-	update_status_panel()
-	if is_instance_valid(_town_map_view) and _town_map_view.visible:
-		var next_ctx: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, lm_id, UiTheme.plain_log(msg), true, true))
-		var next_resolved: Dictionary = _TOWN_RT.resolve_schedule(port_id, next_ctx)
-		var next_meta: Dictionary = _TOWN_RT.build_meta_labels(port_id, _town_map_data_cache, next_ctx)
-		_town_last_resolved = next_resolved
-		_town_map_view.call("refresh_state", next_resolved, next_ctx, next_meta)
-
+	_TOWN_SEA._on_town_special_event_requested(self, lm_id)
 
 func _on_town_wait_day() -> void:
-	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	_town_map_return_pending = true
-	_town_map_return_landmark = GameState.town_landmark
-	if is_instance_valid(_town_map_view):
-		_town_map_view.visible = false
-	current_scene_id = port_id
-	_on_shore_wait()
-
+	_TOWN_SEA._on_town_wait_day(self)
 
 func _on_town_leave_port() -> void:
-	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	var note := ""
-	if GameState.is_ended():
-		note = "此局已终，不再出港。"
-	elif not Fleet.can_sail():
-		note = "水手不足，先去船屋雇人。"
-	elif Fleet.supply_days() < 2:
-		note = "水粮撑不过两日，先补给再启航。"
-	if note != "":
-		_on_set_sail()
-		if is_instance_valid(_town_map_view) and _town_map_view.visible:
-			var ctx_warn: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, GameState.town_landmark, note, true, true))
-			_town_map_view.call("refresh_state", _town_last_resolved, ctx_warn)
-		return
-	var owed: int = GameState.permit_topup(port_id)
-	if owed > 0 and GameState.money < owed:
-		_on_set_sail()
-		if is_instance_valid(_town_map_view) and _town_map_view.visible:
-			var ctx_due: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, GameState.town_landmark, "补抽解 %d 钱不足，暂不能出港。" % owed, true, true))
-			_town_map_view.call("refresh_state", _town_last_resolved, ctx_due)
-		return
-	_close_town_map(true)
-	_on_set_sail()
-
+	_TOWN_SEA._on_town_leave_port(self)
 
 func _on_town_directory() -> void:
-	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	_town_map_return_pending = true
-	_town_map_return_landmark = GameState.town_landmark
-	if is_instance_valid(_town_map_view):
-		_town_map_view.visible = false
-	_DISTRICT_PAGE.open_index(self, port_id)
-
+	_TOWN_SEA._on_town_directory(self)
 
 func _on_town_return_shore() -> void:
-	_close_town_map(true)
-	if current_scene_id != "" and current_scene_id == _town_map_port:
-		port_mode.visible = true
-		update_status_panel()
-
-
+	_TOWN_SEA._on_town_return_shore(self)
 func _on_tavern_toast_intel(port_id: String) -> void:
-	var res: Dictionary = _TOWN_RT.apply_tavern_toast_intel(self, port_id)
-	if not bool(res.get("ok", false)):
-		var msg := str(res.get("msg", ""))
-		if msg != "":
-			log_msg(msg)
-	update_status_panel()
-	load_scene(current_scene_id)
-
-
+	_TOWN_SEA._on_tavern_toast_intel(self, port_id)
 func _town_npc_can_deep(npc_id: String) -> bool:
-	var ok: bool = _TOWN_RT.npc_can_deep(npc_id, _town_npc_pinned)
-	return ok
-
-
+	return _TOWN_SEA._town_npc_can_deep(self, npc_id)
 func _town_npc_block_reason(npc_id: String) -> String:
-	var reason: String = _TOWN_RT.npc_block_reason(npc_id, _town_npc_pinned)
-	return reason
-
-
+	return _TOWN_SEA._town_npc_block_reason(self, npc_id)
 func _town_npc_consume_deep(npc_id: String) -> void:
-	var pinned := _town_npc_pinned
-	_TOWN_RT.npc_consume_deep(npc_id, pinned)
-
-
+	_TOWN_SEA._town_npc_consume_deep(self, npc_id)
 func _on_npc_deep_talk(npc_id: String, n_name: String) -> void:
-	var res: Dictionary = _TOWN_RT.apply_npc_deep_talk(npc_id, n_name, _town_npc_pinned)
-	update_status_panel()
-	_set_npc_speech(str(res.get("speech", "")))
-	if bool(res.get("ok", false)):
-		_show_npc_mode(npc_id, n_name)
-
-
+	_TOWN_SEA._on_npc_deep_talk(self, npc_id, n_name)
 func _on_npc_gift(npc_id: String, n_name: String) -> void:
-	var port_id := _town_map_port if _town_map_port != "" else GameState.last_port
-	var res: Dictionary = _TOWN_RT.apply_npc_gift(npc_id, n_name, port_id, _town_npc_pinned)
-	update_status_panel()
-	_set_npc_speech(str(res.get("speech", "")))
-	if bool(res.get("ok", false)):
-		_show_npc_mode(npc_id, n_name)
-
-
+	_TOWN_SEA._on_npc_gift(self, npc_id, n_name)
 func _on_town_facility_leave_hook() -> bool:
-	var port_id := _town_map_port
-	return _return_to_town_map_if_pending(port_id)
-
-
-# ── 3D 开放海疆主流程入口（置尾，严禁写成单行转发）──
-const _OPEN_SEA_ENTRY := preload("res://scripts/sea3d/OpenSeaEntry.gd")
-
-
+	return _TOWN_SEA._on_town_facility_leave_hook(self)
 func _on_set_sail_3d(allow_scene_change: bool = true) -> Dictionary:
-	var res: Dictionary = _OPEN_SEA_ENTRY.depart_to_open_sea(self, allow_scene_change)
-	return res
-
-
+	return _TOWN_SEA._on_set_sail_3d(self, allow_scene_change)
 func _on_town_leave_port_3d() -> void:
-	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	var gate: Dictionary = _OPEN_SEA_ENTRY.check_depart_gate(self)
-	if not bool(gate.get("ok", false)):
-		var note := str(gate.get("short", "暂不能出港。"))
-		if is_instance_valid(_town_map_view) and _town_map_view.visible:
-			var ctx_warn: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, GameState.town_landmark, note, true, true))
-			_town_map_view.call("refresh_state", _town_last_resolved, ctx_warn)
-		return
-	var owed: int = GameState.permit_topup(port_id)
-	if owed > 0 and GameState.money < owed:
-		_OPEN_SEA_ENTRY.depart_to_open_sea(self, false)
-		if is_instance_valid(_town_map_view) and _town_map_view.visible:
-			var ctx_due: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, GameState.town_landmark, "补抽解 %d 钱不足，暂不能出港。" % owed, true, true))
-			_town_map_view.call("refresh_state", _town_last_resolved, ctx_due)
-		return
-	_close_town_map(true)
-	_OPEN_SEA_ENTRY.depart_to_open_sea(self, true)
-
-
+	_TOWN_SEA._on_town_leave_port_3d(self)
 func _on_town_ledger_requested() -> void:
-	if is_instance_valid(_town_map_view):
-		_town_map_view.call("close_brief")
-	_toggle_ledger()
-	if is_instance_valid(_ledger_layer) and _ledger_layer.visible:
-		move_child(_ledger_layer, get_child_count() - 1)
-
-
+	_TOWN_SEA._on_town_ledger_requested(self)
 func _on_town_companions_requested() -> void:
-	if is_instance_valid(_town_map_view):
-		_town_map_view.call("close_brief")
-	_open_companion_deck("")
-	if is_instance_valid(_companion_deck):
-		_companion_deck.move_to_front()
-
-
+	_TOWN_SEA._on_town_companions_requested(self)
 func _on_town_save_requested() -> void:
-	if is_instance_valid(_town_map_view):
-		_town_map_view.call("close_brief")
-	_show_save_dialog(false)
-	if is_instance_valid(_save_host):
-		_save_host.move_to_front()
-
-
+	_TOWN_SEA._on_town_save_requested(self)
 func _on_town_codex_requested() -> void:
-	if is_instance_valid(_town_map_view):
-		_town_map_view.call("close_brief")
-	_open_codex("")
-	if is_instance_valid(_codex):
-		_codex.move_to_front()
-
-
+	_TOWN_SEA._on_town_codex_requested(self)
 func _on_town_errand_requested(lm_id: String, ix_id: String, opt_id: String) -> void:
-	var port_id := _town_map_port if _town_map_port != "" else current_scene_id
-	var ctx_now: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, lm_id, "", true, true))
-	var res: Dictionary = _TOWN_RT.apply_landmark_errand(port_id, lm_id, ix_id, opt_id, _town_map_data_cache, ctx_now)
-	var msg := str(res.get("msg", ""))
-	if bool(res.get("ok", false)):
-		_SFX.play(self, &"cs_seal")
-	if msg != "":
-		log_msg(msg)
-	update_status_panel()
-	if is_instance_valid(_town_map_view) and _town_map_view.visible:
-		var next_ctx: Dictionary = _enrich_town_ctx(port_id, _TOWN_RT.build_ctx(port_id, lm_id, UiTheme.plain_log(msg), true, true))
-		var next_resolved: Dictionary = _TOWN_RT.resolve_schedule(port_id, next_ctx)
-		var next_meta: Dictionary = _TOWN_RT.build_meta_labels(port_id, _town_map_data_cache, next_ctx)
-		_town_last_resolved = next_resolved
-		_town_map_view.call("refresh_state", next_resolved, next_ctx, next_meta)
+	_TOWN_SEA._on_town_errand_requested(self, lm_id, ix_id, opt_id)
+func get_prologue_autoplay_plan() -> Dictionary:
+	return _SCENE_RUNNER.get_prologue_autoplay_plan()
+func is_scene_autoplay(scene_id: String) -> bool:
+	return _SCENE_RUNNER.is_scene_autoplay(scene_id)
+func count_prologue_required_clicks() -> int:
+	return _SCENE_RUNNER.count_prologue_required_clicks()
+func prologue_transition_pad(scene_id: String) -> float:
+	return _SCENE_RUNNER.prologue_transition_pad(scene_id)
+func prologue_hold_seconds(scene_id: String, chars := -1, vo_duration := 0.0) -> float:
+	return _SCENE_RUNNER.prologue_hold_seconds(scene_id, chars, vo_duration)
+func simulate_autoplay_step(state: Dictionary, delta: float) -> Dictionary:
+	return _SCENE_RUNNER.simulate_autoplay_step(state, delta)
+func simulate_prologue_step(state: Dictionary, delta: float) -> Dictionary:
+	return _SCENE_RUNNER.simulate_prologue_step(state, delta)

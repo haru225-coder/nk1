@@ -1,8 +1,16 @@
 extends SceneTree
 
+var _run_done := false
+
 
 func _init() -> void:
-	call_deferred("_run")
+	call_deferred("_run_guarded")
+
+
+func _run_guarded() -> void:
+	await _run()
+	if not _run_done:
+		quit(1)
 
 
 func _run() -> void:
@@ -40,4 +48,5 @@ func _run() -> void:
 	print("nearest after=", os_world.call("_nearest_port_info"), " ship_pos=", ship.global_position)
 	root.remove_child(os_world)
 	os_world.free()
+	_run_done = true
 	quit(0)

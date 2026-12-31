@@ -1119,3 +1119,56 @@ O 浮页 8 支 / 拆前 Main.gd 本体 94 行（删除窗口含紧邻空行共 9
 | `_lift_texts()` | — |
 | `_a11y_mount()` | — |
 | `_seam_fit_phrase()` | — |
+
+## 第二十二刀（lane wp-s6，2026-12-31）：坊市双轨与 3D 出航桥接控制器 → `scripts/controllers/TownSeaBridgeController.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `_has_town_map()` | — |
+| `_should_auto_open_town_map()` | — |
+| `_enrich_town_ctx()` | — |
+| `_open_town_map()` | — |
+| `_close_town_map()` | — |
+| `_return_to_town_map_if_pending()` | — |
+| `_on_town_landmark_arrived()` | — |
+| `_on_town_facility_requested()` | — |
+| `_on_town_district_requested()` | — |
+| `_on_town_npc_requested()` | — |
+| `_on_town_special_event_requested()` | — |
+| `_on_town_wait_day()` | — |
+| `_on_town_leave_port()` | — |
+| `_on_town_directory()` | — |
+| `_on_town_return_shore()` | — |
+| `_on_tavern_toast_intel()` | — |
+| `_town_npc_can_deep()` | — |
+| `_town_npc_block_reason()` | — |
+| `_town_npc_consume_deep()` | — |
+| `_on_npc_deep_talk()` | — |
+| `_on_npc_gift()` | — |
+| `_on_town_facility_leave_hook()` | — |
+| `_on_set_sail_3d()` | — |
+| `_on_town_leave_port_3d()` | — |
+| `_on_town_ledger_requested()` | — |
+| `_on_town_companions_requested()` | — |
+| `_on_town_save_requested()` | — |
+| `_on_town_codex_requested()` | — |
+| `_on_town_errand_requested()` | — |
+
+## 第二十三刀（lane wp-s6，2026-12-31）：伙伴舱单浮页控制器 → `scripts/controllers/CompanionDeckController.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `_open_companion_deck()` | — |
+| `_close_companion_deck()` | — |
+
+## 第二十四刀二（lane wp-s6，2026-12-31）：序章连播查询入口 → `scripts/controllers/SceneRunner.gd`
+
+| 函数 | 原 Main 行段 |
+|---|---|
+| `get_prologue_autoplay_plan()` | — |
+| `is_scene_autoplay()` | — |
+| `count_prologue_required_clicks()` | — |
+| `prologue_transition_pad()` | — |
+| `prologue_hold_seconds()` | — |
+| `simulate_autoplay_step()` | — |
+| `simulate_prologue_step()` | — |

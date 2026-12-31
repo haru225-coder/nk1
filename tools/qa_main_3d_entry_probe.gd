@@ -1,4 +1,6 @@
 extends SceneTree
+
+var _run_done := false
 ## 主流程 3D 开放海疆入口 & B 线 3D 海战开关双轨验证探针。
 ## 支持无头与有窗口模式（-- --shots <dir> 导出 1280x720 对比截图）。
 
@@ -19,7 +21,7 @@ func _init() -> void:
 	for i in range(args.size()):
 		if args[i] == "--shots" and i + 1 < args.size():
 			_shot_dir = args[i + 1]
-	call_deferred("_run")
+	call_deferred("_run_guarded")
 
 
 func _check(cond: bool, msg: String) -> void:
@@ -91,6 +93,12 @@ func _reset_port(gs: Node, gm: Node, cal: Node, fleet: Node, crew: Node, eco: No
 	fleet.at_sea = false
 	gm.depart_permit = false
 	gm.depart_note = ""
+
+
+func _run_guarded() -> void:
+	await _run()
+	if not _run_done:
+		quit(1)
 
 
 func _run() -> void:
@@ -249,4 +257,5 @@ func _run() -> void:
 	for v in _tally.verdicts():
 		_check(v[0], v[1])
 	print("qa_main_3d_entry_probe: %s suites=%d passes=%d fails=%d" % ["PASS" if _fails == 0 else "FAIL", _suites.size(), _passes, _fails])
+	_run_done = true
 	quit(0 if _fails == 0 else 1)

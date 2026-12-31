@@ -1,4 +1,6 @@
 extends SceneTree
+
+var _run_done := false
 ## M5-B 五城鸟瞰坊市联合验证探针（quanzhou / xinghua / guangzhou / wenzhou / hakata）。
 ## 支持无头与有窗口模式（-- --shots <dir> 导出兴化、广州、温州、博多 1280x720 实景截图）。
 
@@ -24,7 +26,7 @@ func _init() -> void:
 	for i in range(args.size()):
 		if args[i] == "--shots" and i + 1 < args.size():
 			_shot_dir = args[i + 1]
-	call_deferred("_run")
+	call_deferred("_run_guarded")
 
 
 func _check(cond: bool, msg: String) -> void:
@@ -108,6 +110,12 @@ func _has_npc_anywhere(resolved: Dictionary, npc_id: String) -> bool:
 		if _has_npc_at(resolved, str(lm_id), npc_id):
 			return true
 	return false
+
+
+func _run_guarded() -> void:
+	await _run()
+	if not _run_done:
+		quit(1)
 
 
 func _run() -> void:
@@ -386,4 +394,5 @@ func _run() -> void:
 	for v in _tally.verdicts():
 		_check(v[0], v[1])
 	print("%s %s suites=%d passes=%d fails=%d" % [TAG, "PASS" if _fails == 0 else "FAIL", _suites.size(), _passes, _fails])
+	_run_done = true
 	quit(0 if _fails == 0 else 1)

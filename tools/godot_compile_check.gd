@@ -396,6 +396,20 @@ const SCRIPTS := [
 	"res://tools/qa_town_expand6_probe.gd",
 	"res://tools/qa_town_living_world_probe.gd",
 	"res://tools/qa_town_open_world_probe.gd",
+	# lane wp-s6：3D 开放海疆 / 坊市桥 / 测深与人心等已跟踪脚本补列
+	"res://scripts/combat/SeaBattleBridge.gd",
+	"res://scripts/sea3d/Sea3DEventDirector.gd",
+	"res://scripts/sea3d/Sea3DEventVisuals.gd",
+	"res://scripts/ui/DepthSoundingWidget.gd",
+	"res://scripts/ui/CrewMoraleWidget.gd",
+	"res://scripts/controllers/TownSeaBridgeController.gd",
+	"res://scripts/controllers/CompanionDeckController.gd",
+	"res://tools/qa_sea3d_default_depart_probe.gd",
+	"res://tools/qa_prologue_autoplay_probe.gd",
+	"res://tools/qa_sea3d_battle_bridge_probe.gd",
+	"res://tools/qa_sea3d_events_probe.gd",
+	"res://tools/qa_sea3d_opensea_wire_probe.gd",
+	"res://tools/qa_sea3d_vfx_hud_probe.gd",
 ]
 
 ## 清单自检（lane ea4）：INVENTORY_ROOTS 下每个 git 已跟踪的 .gd 都必须在 SCRIPTS 里，或在 INVENTORY_EXEMPT 里写明理由；

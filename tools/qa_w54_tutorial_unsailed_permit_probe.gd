@@ -12,6 +12,7 @@ extends SceneTree
 const TAG := "QA_W54_TUTORIAL_UNSAILED_PERMIT"
 const ScriptErrTally := preload("res://tools/script_err_tally.gd")
 const CHART_PATH := "res://scenes/SeaChart.tscn"
+const SEA3D_PATH := "res://scenes/OpenSea3D.tscn"
 const MAIN_PATH := "res://scenes/Main.tscn"
 const GOOD := "qingbai_porcelain"
 
@@ -126,9 +127,15 @@ func _drop(n: Node) -> void:
 	await _frames(2)
 
 
-## 港页按「看风」→ 海图（换不上回 null）
+## 港页按「看风」→ 3D 开放海疆 → 舆图切往旧海图快航（换不上回 null）
 func _sail_from(main: Node) -> Node:
 	main.call("_on_set_sail")
+	var sea := await _await_scene(SEA3D_PATH)
+	if sea == null:
+		return null
+	var overlay = sea.get("_map_overlay")
+	if overlay != null:
+		overlay.emit_signal("classic_chart_requested")
 	return await _await_scene(CHART_PATH)
 
 

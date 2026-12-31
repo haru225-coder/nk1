@@ -1,4 +1,6 @@
 extends SceneTree
+
+var _run_done := false
 ## M2 泉州鸟瞰坊市独立灰盒视图验证探针。
 ## 覆盖：V1 16:9 画布换算、V2 1280×720 零越界与零重叠、V3 NPC 气泡与 +N 截断、
 ##       V4 BFS 折线滑移不穿墙、V5 简签左右避让与 6 类信号、V6 F9 校准与导出 JSON。
@@ -13,7 +15,7 @@ var _ran_suites := PackedStringArray()
 
 
 func _init() -> void:
-	call_deferred("_run")
+	call_deferred("_run_guarded")
 
 
 func _check(cond: bool, label: String) -> void:
@@ -104,6 +106,12 @@ func _save_shot_if_requested(shot_dir: String, filename: String) -> void:
 		var out_path := shot_dir.path_join(filename)
 		var err := img.save_png(out_path)
 		_check(err == OK, "保存截图 %s" % filename)
+
+
+func _run_guarded() -> void:
+	await _run()
+	if not _run_done:
+		quit(1)
 
 
 func _run() -> void:
@@ -410,4 +418,5 @@ func _run() -> void:
 
 	_check(_ran_suites.size() == 7, "全部 7 组视图测试套件均已执行完成")
 	print("qa_town_map_view_probe: %s suites=%d passes=%d fails=%d" % ["PASS" if _fails == 0 else "FAIL", _ran_suites.size(), _passes, _fails])
+	_run_done = true
 	quit(0 if _fails == 0 else 1)

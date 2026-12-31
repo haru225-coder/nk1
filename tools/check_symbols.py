@@ -2271,6 +2271,7 @@ if (
 else:
     print("  ✗ 市舶司关注仍套括号")
     problems.append("市舶司关注仍套括号")
+_open_sea_entry_src = open(os.path.join(SCRIPTS, "sea3d", "OpenSeaEntry.gd"), encoding="utf-8").read()
 if (
     "（缺 %d 人）" not in main_src
     and "缺 %d 人" in main_src
@@ -2279,8 +2280,8 @@ if (
     and "水手 %d/%d" not in main_src
     and "%d / %d 料" in main_src
     and "%d/%d 料" not in main_src
-    and "水手不足　%s" in main_src
-    and "水手不足：" not in main_src
+    and "水手不足　%s" in (main_src + _open_sea_entry_src)
+    and "水手不足：" not in (main_src + _open_sea_entry_src)
 ):
     print("  ✓ 缺员与分船账条写成已有 / 所需，出海拦阻去掉冒号")
 else:

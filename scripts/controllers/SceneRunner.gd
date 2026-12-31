@@ -18,7 +18,10 @@ static func load_scene(main: Control, scene_id: String) -> void:
 
 static func load_scene_inner(main: Control, scene_id: String) -> void:
 	_VO.stop()
-	_prologue_autoplay_leave(main)
+	if main != null and not PrologueAutoplay.is_headless() and PrologueAutoplay.runtime_live():
+		var leave_node = main.get_node_or_null("PrologueAutoplay")
+		if leave_node != null and leave_node.has_method("on_scene_leave"):
+			leave_node.call("on_scene_leave")
 	if main.has_method("_close_town_map"):
 		main.call("_close_town_map", false)
 	# 旧档：兴化海口从前也开守城页，在海口开过城防的档读回海口，直接入城（城防没了结，不给带「看风」的寻常港页）
@@ -86,7 +89,15 @@ static func load_scene_inner(main: Control, scene_id: String) -> void:
 
 	if type == "title":
 		main._setup_title_mode(scene_data)
-		_prologue_autoplay_enter(main, scene_data)
+		if not PrologueAutoplay.is_headless() and PrologueAutoplay.runtime_live():
+			var auto_node = main.get_node_or_null("PrologueAutoplay")
+			if auto_node == null:
+				auto_node = PrologueAutoplay.new()
+				auto_node.name = "PrologueAutoplay"
+				main.add_child(auto_node)
+				auto_node.call("begin", main)
+			if auto_node != null:
+				auto_node.call("on_scene_loaded", scene_data)
 	elif type == "port":
 		GameState.last_port = scene_id
 		main._setup_port_mode(scene_data)
@@ -98,7 +109,15 @@ static func load_scene_inner(main: Control, scene_id: String) -> void:
 		var spoken_body: String = str(main.body_text.text).strip_edges()
 		if spoken_body != "":
 			_VO.try_play_from_text(main, spoken_body)
-		_prologue_autoplay_enter(main, scene_data)
+		if not PrologueAutoplay.is_headless() and PrologueAutoplay.runtime_live():
+			var auto_node = main.get_node_or_null("PrologueAutoplay")
+			if auto_node == null:
+				auto_node = PrologueAutoplay.new()
+				auto_node.name = "PrologueAutoplay"
+				main.add_child(auto_node)
+				auto_node.call("begin", main)
+			if auto_node != null:
+				auto_node.call("on_scene_loaded", scene_data)
 
 
 static func prologue_page_bg(main: Control, scene_id: String, table: Dictionary = main.PROLOGUE_PAGE_BG) -> String:
@@ -660,35 +679,6 @@ static func simulate_autoplay_step(state: Dictionary, delta: float) -> Dictionar
 
 static func simulate_prologue_step(state: Dictionary, delta: float) -> Dictionary:
 	return PrologueAutoplay.simulate_step(state, delta)
-
-
-static func _prologue_autoplay_node(main: Control) -> PrologueAutoplay:
-	if main == null:
-		return null
-	var node := main.get_node_or_null("PrologueAutoplay") as PrologueAutoplay
-	if node != null:
-		return node
-	node = PrologueAutoplay.new()
-	node.name = "PrologueAutoplay"
-	main.add_child(node)
-	node.begin(main)
-	return node
-
-
-static func _prologue_autoplay_enter(main: Control, scene_data: Dictionary) -> void:
-	if PrologueAutoplay.is_headless() or not PrologueAutoplay.runtime_live():
-		return
-	var node := _prologue_autoplay_node(main)
-	if node != null:
-		node.on_scene_loaded(scene_data)
-
-
-static func _prologue_autoplay_leave(main: Control) -> void:
-	if main == null or PrologueAutoplay.is_headless() or not PrologueAutoplay.runtime_live():
-		return
-	var node := main.get_node_or_null("PrologueAutoplay")
-	if node != null and node.has_method("on_scene_leave"):
-		node.call("on_scene_leave")
 
 
 class PrologueAutoplay extends Node:

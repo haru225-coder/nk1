@@ -62,6 +62,13 @@ var _map_overlay: Control = null
 var _compass: Control = null
 var _compass_nav_lbl: Label = null
 var _font_res: Font = null
+var _log_lines: PackedStringArray = PackedStringArray()
+var _log_folds: Dictionary = {}
+var _log_fold_open: String = ""
+var _notice_run: int = 0
+var _notice_when: Array = []
+var _latest_note: String = ""
+var _departure_note_for_chart: String = ""
 
 var time_scale_idx: int = 0
 var time_scale: float = 1.0
@@ -119,6 +126,7 @@ func _ready() -> void:
 	_font_res = load("res://assets/fonts/LXGWWenKai-Medium.ttf") as Font
 	_build_world()
 	_build_hud()
+	_log_departure()
 	_setup_event_director()
 	_initialized = true
 
@@ -1177,6 +1185,31 @@ func _dist_li_to(port_id: String) -> float:
 	return Vector2(ship.global_position.x, ship.global_position.z).distance_to(dxz) * GEO_SCALE / LI_METERS
 
 
+func _plain_note(text: String) -> String:
+	var rx := RegEx.new()
+	rx.compile("\\[[^\\]]*\\]")
+	var plain := rx.sub(text, "", true)
+	return plain.get_slice("\n", 0).strip_edges()
+
+
+func _log_departure() -> void:
+	var note := str(GameManager.depart_note)
+	GameManager.depart_note = ""
+	_departure_note_for_chart = note
+	var origin := str(GameState.last_port).strip_edges()
+	if origin == "":
+		origin = "quanzhou"
+	var anchor := "自 %s 起锚。%s。" % [GameManager.get_port_name(origin), Calendar.get_monsoon_desc()]
+	if note != "":
+		LogFold.push_line(self, UiTheme.plain_log(note), 0)
+	LogFold.push_line(self, UiTheme.plain_log(anchor), 0)
+	if note != "":
+		_latest_note = _plain_note(note)
+	else:
+		_latest_note = _plain_note(anchor)
+	_show_notice(_latest_note, 8.0)
+
+
 func _show_notice(msg: String, dur: float = 4.2) -> void:
 	if _notice_lbl == null or _notice_bar == null:
 		return
@@ -1676,6 +1709,9 @@ func _hail_context() -> void:
 
 
 func _on_classic_chart_requested() -> void:
+	if _departure_note_for_chart != "" and str(GameManager.depart_note) == "":
+		GameManager.depart_note = _departure_note_for_chart
+	_departure_note_for_chart = ""
 	get_tree().change_scene_to_file("res://scenes/SeaChart.tscn")
 
 
