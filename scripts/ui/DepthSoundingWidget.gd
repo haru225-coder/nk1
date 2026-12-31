@@ -12,12 +12,16 @@ const STATE_DEEP := 0
 const STATE_GRADUAL := 1
 const STATE_SHALLOW := 2
 const STATE_DANGER := 3
+const METERS_PER_TO := 1.83
+const DEPTH_LABEL_FONT_SIZE := 15
+const DEPTH_LABEL_RECT := Rect2(0.0, 140.0, 64.0, 28.0)
 
 var _depth_m: float = 12.0
 var _is_shoal: bool = false
 var _is_headless: bool = false
 var _reduce_flicker: bool = false
 var _pulse_t: float = 0.0
+var _depth_label: Label = null
 
 
 func _init() -> void:
@@ -25,6 +29,18 @@ func _init() -> void:
 	size = WIDGET_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_is_headless = (DisplayServer.get_name() == "headless")
+	_depth_label = Label.new()
+	_depth_label.name = "DepthLabel"
+	_depth_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_depth_label.position = DEPTH_LABEL_RECT.position
+	_depth_label.size = DEPTH_LABEL_RECT.size
+	_depth_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_depth_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_depth_label.add_theme_font_size_override("font_size", DEPTH_LABEL_FONT_SIZE)
+	_depth_label.add_theme_color_override("font_outline_color", UiTheme.INK_SOLID)
+	_depth_label.add_theme_constant_override("outline_size", 2)
+	add_child(_depth_label)
+	_apply_label()
 	_apply_process()
 
 
@@ -56,11 +72,52 @@ static func depth_tier_for(depth_m: float, is_shoal: bool = false) -> int:
 			return STATE_DEEP
 
 
+static func depth_text_for(depth_m: float, is_shoal: bool = false) -> String:
+	var to := maxf(depth_m, 0.0) / METERS_PER_TO
+	var num := "%.1f" % to
+	if to >= 10.0:
+		num = "%.0f" % to
+	if is_shoal or depth_m < DEPTH_SHALLOW:
+		return "浅 %s拓" % num
+	return "%s拓" % num
+
+
 func update_depth(depth_m: float, is_shoal: bool) -> void:
 	_depth_m = maxf(depth_m, 0.0)
 	_is_shoal = is_shoal
+	_apply_label()
 	_apply_process()
 	queue_redraw()
+
+
+func get_depth_text() -> String:
+	return depth_text_for(_depth_m, _is_shoal)
+
+
+func get_depth_color() -> Color:
+	if is_shoal_warning():
+		return UiTheme.SEAL
+	var st := get_depth_tier()
+	if st == STATE_SHALLOW:
+		return UiTheme.HONEY
+	if st == STATE_GRADUAL:
+		return UiTheme.TIDE
+	return UiTheme.TEXT
+
+
+func get_frame_color() -> Color:
+	return _frame_color()
+
+
+func get_depth_label() -> Label:
+	return _depth_label
+
+
+func _apply_label() -> void:
+	if _depth_label == null:
+		return
+	_depth_label.text = get_depth_text()
+	_depth_label.add_theme_color_override("font_color", get_depth_color())
 
 
 func get_depth_m() -> float:
@@ -113,7 +170,7 @@ func _frame_color() -> Color:
 		if _is_headless or _reduce_flicker:
 			return UiTheme.SEAL
 		var p := 0.5 + 0.5 * sin(_pulse_t * TAU * 0.6)
-		return UiTheme.GOLD_HI.lerp(UiTheme.SEAL, p)
+		return UiTheme.SEAL.lerp(UiTheme.SEAL_HI, p)
 	if st == STATE_SHALLOW:
 		return UiTheme.HONEY
 	if st == STATE_GRADUAL:
@@ -194,6 +251,6 @@ func _draw() -> void:
 	draw_circle(Vector2(11.0, py), 2.0, bob_col)
 
 	# 底部小底座
-	var base_y := sr.end.y + 14.0
+	var base_y := sr.end.y + 32.0
 	draw_line(Vector2(18.0, base_y), Vector2(62.0 - 18.0, base_y), _tok(UiTheme.GOLD, 0.90), 1.0)
-	draw_line(Vector2(28.0, base_y + 6.0), Vector2(52.0, base_y + 6.0), _tok(UiTheme.TIDE, 0.90), 1.0)
+	draw_line(Vector2(28.0, base_y + 4.0), Vector2(52.0, base_y + 4.0), _tok(UiTheme.TIDE, 0.90), 1.0)

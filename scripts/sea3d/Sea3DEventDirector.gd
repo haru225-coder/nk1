@@ -130,6 +130,11 @@ const DRIFT_OWNER := {
 const RUN_FAME_PER := 100
 const RUN_FAME_MAX := 5
 const PATROL_ENEMY := {"type": "sea_falcon", "sprite": "yuan_patrol", "count": 3, "hull_hp": 120.0}
+const BERTH_EXCLUDE_M := 350.0
+const NATURAL_CHECK_HOURS := 4.0
+const NATURAL_MIN_GAP_HOURS := 6.0
+const NATURAL_CHECK_CHANCE := 0.10
+const DAY_SECONDS_AT_1X := 180.0
 
 var ctx: Dictionary = {}
 var visuals: Sea3DEventVisuals = null
@@ -166,6 +171,9 @@ var _hail_calls: int = 0
 var _event_seq: int = 0
 var _entered_blockade: bool = false
 var _battle_prompt_emitted: bool = false
+var _voyage_clock_hours: float = 0.0
+var _natural_check_hours: float = 0.0
+var _last_event_clock_hours: float = -1.0
 
 
 func _ready() -> void:
@@ -442,11 +450,16 @@ func start_event(kind: int, ev: Dictionary = {}, opts: Dictionary = {}) -> Dicti
 		return {}
 	if _active_kind != 0:
 		return {}
+	if not bool(opts.get("force", false)):
+		if _last_event_clock_hours >= 0.0 and (_voyage_clock_hours - _last_event_clock_hours) < NATURAL_MIN_GAP_HOURS:
+			return {}
 	if not bool(opts.get("force", true)):
 		if not can_trigger(kind, opts):
 			return {}
 	var event := _next_event(kind, ev, opts)
 	_active_kind = kind
+	_last_event_clock_hours = _voyage_clock_hours
+	_natural_check_hours = 0.0
 	_active = event
 	_active_elapsed = 0.0
 	_window = float(WINDOWS.get(kind, 0.0))
@@ -804,9 +817,11 @@ func get_hail_calls() -> int:
 
 
 func tick(delta: float, ship_state: Dictionary = {}) -> Dictionary:
-	if _active_kind == 0:
-		return {}
 	var dt := maxf(0.0, delta)
+	var game_hours := _game_hours_for(dt)
+	_voyage_clock_hours += game_hours
+	if _active_kind == 0:
+		return _maybe_natural_event(dt, ship_state, game_hours)
 	var kind := _active_kind
 	var st := _ship_state(ship_state)
 	var merged: Dictionary = _merge_state(st, ship_state)
@@ -2126,6 +2141,9 @@ func begin_voyage() -> void:
 	_entered_requisition = false
 	_entered_pirate = false
 	_entered_blockade = false
+	_voyage_clock_hours = 0.0
+	_natural_check_hours = 0.0
+	_last_event_clock_hours = -1.0
 	if _active_kind != 0:
 		_force_abort_active()
 	var voy := get_node_or_null("/root/Voyage")
@@ -2146,6 +2164,125 @@ func _force_abort_active() -> void:
 	_unlock_time_scale()
 
 
+func _game_hours_for(delta: float) -> float:
+	var scale := maxf(time_scale, 0.1)
+	return maxf(delta, 0.0) * scale * (24.0 / DAY_SECONDS_AT_1X)
+
+
+func _resolve_target_port_distance(merged: Dictionary) -> float:
+	var td = merged.get("target_port_distance", null)
+	if (typeof(td) == TYPE_FLOAT or typeof(td) == TYPE_INT) and float(td) > 0.0:
+		return float(td)
+	var host = merged.get("host", ctx.get("host", null))
+	var ship = merged.get("ship", ctx.get("ship", null))
+	if host != null and is_instance_valid(host) and ship is Node3D:
+		var pid := ""
+		if host.has_method("get"):
+			var hv = host.get("target_port_id")
+			if hv != null:
+				pid = str(hv)
+		if pid != "":
+			var streamer = host.get("streamer") if host.get("streamer") != null else null
+			if streamer != null and is_instance_valid(streamer) and streamer.has_method("get_port"):
+				var tp: Dictionary = streamer.call("get_port", pid)
+				if not tp.is_empty():
+					var dxz = tp.get("dock_xz", tp.get("world_xz", null))
+					if dxz is Vector2:
+						var sp: Vector3 = (ship as Node3D).global_position
+						return Vector2(sp.x, sp.z).distance_to(dxz as Vector2)
+	var pd = merged.get("port_distance", null)
+	if (typeof(pd) == TYPE_FLOAT or typeof(pd) == TYPE_INT) and float(pd) > 0.0:
+		return float(pd)
+	return -1.0
+
+
+func _is_in_target_berth(merged: Dictionary, target_dist: float) -> bool:
+	if target_dist >= 0.0 and target_dist < BERTH_EXCLUDE_M:
+		return true
+	var to_id := str(merged.get("to_id", ""))
+	var np = merged.get("nearby_port", ctx.get("nearby_port", {}))
+	if np is Dictionary and bool((np as Dictionary).get("ok", false)):
+		var nid := str((np as Dictionary).get("id", (np as Dictionary).get("port_id", "")))
+		if nid != "" and (to_id == "" or nid == to_id):
+			var nd = (np as Dictionary).get("dist_m", (np as Dictionary).get("dist", 0.0))
+			if (typeof(nd) == TYPE_FLOAT or typeof(nd) == TYPE_INT) and float(nd) < BERTH_EXCLUDE_M:
+				return true
+	return false
+
+
+func _maybe_natural_event(_delta: float, ship_state: Dictionary, game_hours: float) -> Dictionary:
+	if not _check_autoloads():
+		return {}
+	var fleet := get_node_or_null("/root/Fleet")
+	if fleet == null or not bool(fleet.get("at_sea")):
+		_natural_check_hours = 0.0
+		return {}
+	if _last_event_clock_hours >= 0.0 and (_voyage_clock_hours - _last_event_clock_hours) < NATURAL_MIN_GAP_HOURS:
+		_natural_check_hours = 0.0
+		return {}
+	_natural_check_hours += game_hours
+	if _natural_check_hours < NATURAL_CHECK_HOURS:
+		return {}
+	_natural_check_hours -= NATURAL_CHECK_HOURS
+	if _rng.randf() >= NATURAL_CHECK_CHANCE:
+		return {}
+	var merged := _merge_context(ship_state if ship_state is Dictionary else {})
+	var eco := get_node_or_null("/root/Economy")
+	var sea_id := str(merged.get("sea_id", ""))
+	if sea_id == "" and eco != null:
+		sea_id = str(eco.get("sea_here"))
+	var from_id := str(merged.get("from_id", ""))
+	if from_id == "":
+		from_id = sea_id
+	var to_id := str(merged.get("to_id", ""))
+	if to_id == "":
+		var host = merged.get("host", ctx.get("host", null))
+		if host != null and is_instance_valid(host):
+			var hv = host.get("target_port_id")
+			if hv != null:
+				to_id = str(hv)
+	merged["from_id"] = from_id
+	merged["to_id"] = to_id
+	merged["sea_id"] = sea_id if sea_id != "" else from_id
+	var target_dist := _resolve_target_port_distance(merged)
+	merged["target_port_distance"] = target_dist
+	if _is_in_target_berth(merged, target_dist):
+		return {}
+	if merged["sea_id"] != "" and eco != null:
+		eco.set("sea_here", merged["sea_id"])
+	return _trigger_staged_event(from_id, to_id, merged, target_dist)
+
+
+func _trigger_staged_event(from_id: String, to_id: String, merged: Dictionary, port_dist: float) -> Dictionary:
+	var fleet := get_node_or_null("/root/Fleet")
+	if fleet == null:
+		return {}
+	if bool(fleet.call("mutiny_ready")):
+		if can_trigger(K_MUTINY, merged):
+			return start_event(K_MUTINY, {}, merged)
+	if to_id != "" and not bool(_blockade_used.get(to_id, false)):
+		var st_port := _war_status(to_id)
+		if st_port == "besieged" and int(fleet.call("cargo_qty", "grain", -1)) > 0:
+			if port_dist >= BERTH_EXCLUDE_M and port_dist <= 700.0:
+				var bopts := merged.duplicate(true)
+				bopts["port_id"] = to_id
+				var b_chance := float(merged.get("blockade_chance", 0.4))
+				var b_force := bool(merged.get("force_blockade", false))
+				if (b_force or _rng.randf() < b_chance) and can_trigger(K_BLOCKADE, bopts):
+					return start_event(K_BLOCKADE, {}, bopts)
+	var war_ev := _roll_war_event(from_id, to_id, merged)
+	if not war_ev.is_empty() and int(war_ev.get("kind", 0)) != 0:
+		var wk := int(war_ev.get("kind", 0))
+		if can_trigger(wk, merged):
+			return start_event(wk, war_ev, merged)
+	var reg_ev := _roll_regular_event(from_id, to_id, merged)
+	if not reg_ev.is_empty() and int(reg_ev.get("kind", 0)) != 0:
+		var rk := int(reg_ev.get("kind", 0))
+		if can_trigger(rk, merged):
+			return start_event(rk, reg_ev, merged)
+	return {}
+
+
 func step_day_advance(c: Dictionary = {}) -> Dictionary:
 	var merged := _merge_context(c)
 	advance_day(int(merged.get("days", 1)))
@@ -2156,8 +2293,9 @@ func step_day_advance(c: Dictionary = {}) -> Dictionary:
 	var fleet := get_node("/root/Fleet")
 	if not bool(fleet.get("at_sea")):
 		return {}
-	var port_dist := float(merged.get("port_distance", merged.get("target_port_distance", 9999.0)))
-	if port_dist < 350.0:
+	var port_dist := _resolve_target_port_distance(merged)
+	merged["target_port_distance"] = port_dist
+	if _is_in_target_berth(merged, port_dist):
 		return {}
 	var from_id := str(merged.get("from_id", ""))
 	var to_id := str(merged.get("to_id", ""))
@@ -2166,34 +2304,7 @@ func step_day_advance(c: Dictionary = {}) -> Dictionary:
 		var eco0 := get_node_or_null("/root/Economy")
 		if eco0 != null:
 			eco0.set("sea_here", sea_id)
-	# 1) 哗变优先：非随机，ready 即触发
-	if bool(fleet.call("mutiny_ready")):
-		if can_trigger(K_MUTINY, merged):
-			return start_event(K_MUTINY, {}, merged)
-	# 2) 闯封锁（港外，带米粮，一次航程一次）
-	if to_id != "" and not bool(_blockade_used.get(to_id, false)):
-		var st_port := _war_status(to_id)
-		if st_port == "besieged" and int(fleet.call("cargo_qty", "grain", -1)) > 0:
-			if port_dist >= 350.0 and port_dist <= 700.0:
-				var bopts := merged.duplicate(true)
-				bopts["port_id"] = to_id
-				var b_chance := float(merged.get("blockade_chance", 0.4))
-				var b_force := bool(merged.get("force_blockade", false))
-				if (b_force or _rng.randf() < b_chance) and can_trigger(K_BLOCKADE, bopts):
-					return start_event(K_BLOCKADE, {}, bopts)
-	# 3) 战争事件：3D 与海图共享 sea_here 与 Voyage 结算去重
-	var war_ev := _roll_war_event(from_id, to_id, merged)
-	if not war_ev.is_empty() and int(war_ev.get("kind", 0)) != 0:
-		var wk := int(war_ev.get("kind", 0))
-		if can_trigger(wk, merged):
-			return start_event(wk, war_ev, merged)
-	# 4) 常规事件
-	var reg_ev := _roll_regular_event(from_id, to_id, merged)
-	if not reg_ev.is_empty() and int(reg_ev.get("kind", 0)) != 0:
-		var rk := int(reg_ev.get("kind", 0))
-		if can_trigger(rk, merged):
-			return start_event(rk, reg_ev, merged)
-	return {}
+	return _trigger_staged_event(from_id, to_id, merged, port_dist)
 
 
 func step_day_advance_hours(hours: float, c: Dictionary = {}) -> Dictionary:

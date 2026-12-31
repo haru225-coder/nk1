@@ -220,6 +220,33 @@ func _sec_widgets() -> void:
 	depth.call("update_depth", 12.0, true)
 	_check(str(depth.call("get_depth_state")) == "danger", "is_shoal=true 时即使深水也进入 danger")
 	_check(bool(depth.call("is_shoal_warning")), "is_shoal_warning() 为真")
+
+	print("-- 测深数字与危险色")
+	var dlabel: Label = depth.call("get_depth_label") as Label
+	_check(dlabel != null, "测深组件带可读 Label 子节点（headless 可读）")
+	_check(str(depth.call("get_depth_text")).contains("拓") and str(depth.call("get_depth_text")).contains("浅"),
+		"is_shoal 危险态文本含「浅」与「拓」")
+	_check(dlabel != null and dlabel.text == str(depth.call("get_depth_text")), "Label 文本与组件文本一致")
+	_check((depth.call("get_depth_color") as Color).is_equal_approx(UiTheme.SEAL),
+		"危险态数字色为 UiTheme.SEAL")
+	_check((depth.call("get_frame_color") as Color).is_equal_approx(UiTheme.SEAL),
+		"危险态边框色为 UiTheme.SEAL")
+	depth.call("update_depth", 0.8, false)
+	_check(str(depth.call("get_depth_text")) == "浅 0.4拓", "浅水 0.8m（<1.8m）文本按拓换算并带「浅」：%s" % str(depth.call("get_depth_text")))
+	_check(dlabel != null and dlabel.text == "浅 0.4拓", "浅水 Label 文本随深度更新")
+	_check((depth.call("get_depth_color") as Color).is_equal_approx(UiTheme.SEAL),
+		"浅水 depth<DEPTH_SHALLOW 数字为危险色")
+	var txt_shallow := str(depth.call("get_depth_text"))
+	depth.call("update_depth", 12.0, false)
+	var txt_deep := str(depth.call("get_depth_text"))
+	_check(txt_deep != txt_shallow and txt_deep == "6.6拓", "深水 12m 文本换算为 6.6拓（%s）" % txt_deep)
+	_check(dlabel != null and dlabel.text == txt_deep, "深水 Label 文本随深度更新")
+	_check((depth.call("get_depth_color") as Color) != UiTheme.SEAL, "深水数字不处于危险色")
+	depth.call("update_depth", 1.2, false)
+	_check((depth.call("get_depth_color") as Color).is_equal_approx(UiTheme.SEAL), "1.2m 浅滩数字进入危险色")
+	depth.call("update_depth", 2.5, false)
+	_check(str(depth.call("get_depth_text")) == "1.4拓" and not str(depth.call("get_depth_text")).contains("浅"),
+		"2.5m 浅水过渡区文本仍按拓换算且不加「浅」")
 	await _frames(1)
 
 	print("-- 人心")
