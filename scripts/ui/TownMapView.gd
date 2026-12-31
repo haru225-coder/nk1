@@ -1124,17 +1124,17 @@ func _refresh_header_footer() -> void:
 	if _ctx.has("supply_days"):
 		var sd := int(_ctx["supply_days"])
 		if sd <= 2:
-			parts.append("水粮 %d日(急)" % maxi(0, sd))
+			parts.append("水粮 %d日（急）" % maxi(0, sd))
 		elif sd <= 900:
 			parts.append("水粮 %d日" % sd)
-	_lbl_ctx.text = " · ".join(parts)
+	_lbl_ctx.text = "・".join(parts)
 	_global_nav_row.visible = bool(_ctx.get("show_global_nav", false))
 
 	if _ctx.has("tokens") and _ctx.has("tokens_max"):
 		var ap_now := int(_ctx["tokens"])
 		var ap_max := int(_ctx["tokens_max"])
 		if ap_now <= 0:
-			_lbl_tokens.text = "日暮筹尽 · 0/%d" % ap_max
+			_lbl_tokens.text = "日暮筹尽・0/%d" % ap_max
 			_lbl_tokens.add_theme_color_override("font_color", UiThemeRef.HONEY)
 			_style_wait_highlight(_btn_wait_day, true)
 		else:
@@ -1153,9 +1153,9 @@ func _refresh_header_footer() -> void:
 	var cur_name := str(_lm_index[_current_landmark].get("name", _current_landmark)) if _lm_index.has(_current_landmark) else "未停驻"
 	var notice := str(_ctx.get("notice", "")).strip_edges()
 	if not notice.is_empty():
-		_lbl_location.text = "停驻：%s　·　%s" % [cur_name, notice]
+		_lbl_location.text = "停驻：%s　・　%s" % [cur_name, notice]
 	else:
-		_lbl_location.text = "停驻：%s · WASD 漫步 · 点地行走 · 滚轮缩放 · E 互动" % cur_name
+		_lbl_location.text = "停驻：%s・WASD 漫步・点地行走・滚轮缩放・E 互动" % cur_name
 	_refresh_cam_mode_btn()
 	_update_debug_label()
 
@@ -1852,7 +1852,7 @@ func _update_proximity_prompt() -> void:
 					"kind": "npc",
 					"id": str(n["npc_id"]),
 					"landmark_id": str(n["landmark_id"]),
-					"label": "[E] 攀谈 · %s" % str(n["name"]),
+					"label": "[E] 攀谈・%s" % str(n["name"]),
 					"dist": d,
 				}
 	for lm in _landmarks:
@@ -1866,7 +1866,7 @@ func _update_proximity_prompt() -> void:
 				"kind": "landmark",
 				"id": lid,
 				"landmark_id": lid,
-				"label": "[E] 踏入 · %s" % str(lm.get("name", lid)),
+				"label": "[E] 踏入・%s" % str(lm.get("name", lid)),
 				"dist": d,
 			}
 	_prox_target = best
@@ -2087,7 +2087,7 @@ func _populate_brief_panel(lm_id: String) -> void:
 			sp_btn.text = "%s（日暮筹尽）" % sp_label
 			sp_btn.tooltip_text = "日暮筹尽，明日再赴。"
 		else:
-			sp_btn.text = "%s · 耗 1 筹" % sp_label
+			sp_btn.text = "%s・耗 1 筹" % sp_label
 			sp_btn.tooltip_text = "赴%s一游（耗 1 筹，每日一次）。" % sp_label
 		sp_btn.disabled = sp_disabled
 		_style_brief_btn(sp_btn, not sp_disabled, sp_disabled)
@@ -2112,7 +2112,7 @@ func _populate_brief_panel(lm_id: String) -> void:
 				btn.text = "%s（戒严闭门）" % title
 				btn.disabled = true
 			else:
-				btn.text = ("%s · %s" % [title, sub]) if not sub.is_empty() else title
+				btn.text = ("%s・%s" % [title, sub]) if not sub.is_empty() else title
 			btn.tooltip_text = sub if not sub.is_empty() else title
 			_style_brief_btn(btn, false, siege_closed)
 			btn.pressed.connect(func() -> void: facility_requested.emit(fid, lm_id))
@@ -2172,7 +2172,7 @@ func _populate_brief_panel(lm_id: String) -> void:
 					obtn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 					obtn.custom_minimum_size = Vector2(0, 32)
 					obtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					obtn.text = ("%s · 耗 1 筹" % str(opt.get("label", "择此路"))) if o_open else ("%s（%s）" % [str(opt.get("label", "择此路")), o_why if not o_why.is_empty() else "暂不可办"])
+					obtn.text = ("%s・耗 1 筹" % str(opt.get("label", "择此路"))) if o_open else ("%s（%s）" % [str(opt.get("label", "择此路")), o_why if not o_why.is_empty() else "暂不可办"])
 					obtn.tooltip_text = etxt if o_open else (o_why if not o_why.is_empty() else "暂不可办")
 					obtn.disabled = not o_open
 					_style_brief_btn(obtn, false, not o_open)
@@ -2190,8 +2190,8 @@ func _populate_brief_panel(lm_id: String) -> void:
 				ebtn.custom_minimum_size = Vector2(0, 34)
 				ebtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				if e_open:
-					var tail := (" · %s" % e_aside) if (not e_aside.is_empty() and e_aside.contains("件")) else ""
-					ebtn.text = "%s%s · 耗 1 筹" % [e_lbl, tail]
+					var tail := ("・%s" % e_aside) if (not e_aside.is_empty() and e_aside.contains("件")) else ""
+					ebtn.text = "%s%s・耗 1 筹" % [e_lbl, tail]
 				else:
 					ebtn.text = "%s（%s）" % [e_lbl, e_why if not e_why.is_empty() else "暂不可办"]
 				ebtn.tooltip_text = etxt if not etxt.is_empty() else e_lbl
@@ -2223,7 +2223,7 @@ func _populate_brief_panel(lm_id: String) -> void:
 			if (not bool(rec.get("pinned", false))) and bool(done_map.get("npc_deep:" + nid, false)):
 				line += "（今日已叙）"
 			if not status.is_empty():
-				line += " · %s" % status
+				line += "・%s" % status
 			var btn := Button.new()
 			btn.name = "Npc_%s" % nid
 			btn.text = line
@@ -2369,7 +2369,7 @@ func _update_hover(pt: Vector2) -> void:
 			_hover_lm_id = lm_id
 			_hover_npc_id = str(npc_hit["npc_id"])
 			var status := str(rec.get("status", ""))
-			_hover_label.text = ("%s · %s" % [rec.get("name", _hover_npc_id), status]) if not status.is_empty() else str(rec.get("name", _hover_npc_id))
+			_hover_label.text = ("%s・%s" % [rec.get("name", _hover_npc_id), status]) if not status.is_empty() else str(rec.get("name", _hover_npc_id))
 		_place_hover_chip(pt)
 		queue_redraw()
 		return
@@ -2389,7 +2389,7 @@ func _update_hover(pt: Vector2) -> void:
 			parts.append("今日开市「%s」" % str(sp_hov.get("label", "")))
 		if not npcs.is_empty():
 			parts.append("%d人在场" % npcs.size())
-		_hover_label.text = " · ".join(parts)
+		_hover_label.text = "・".join(parts)
 		_place_hover_chip(pt)
 		queue_redraw()
 		return
@@ -2525,9 +2525,9 @@ func _populate_overview() -> void:
 			continue
 		sp_count += 1
 		var sp_done := bool(done_map.get("special_open:" + lid, false))
-		var status_s := "战时戒严" if bool(sp.get("siege_closed", false)) else ("今日已赴" if sp_done else ("当期开放 · 耗1筹" if bool(sp.get("open", false)) else str(sp.get("stamp", "未逢期"))))
+		var status_s := "战时戒严" if bool(sp.get("siege_closed", false)) else ("今日已赴" if sp_done else ("当期开放・耗1筹" if bool(sp.get("open", false)) else str(sp.get("stamp", "未逢期"))))
 		var btn := Button.new()
-		btn.text = "%s · %s（%s）" % [str(sp.get("label", "")), str(lm.get("name", lid)), status_s]
+		btn.text = "%s・%s（%s）" % [str(sp.get("label", "")), str(lm.get("name", lid)), status_s]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.custom_minimum_size = Vector2(0, 32)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2544,11 +2544,11 @@ func _populate_overview() -> void:
 	var ov_slot := str(_ctx.get("time_slot", "any"))
 	var ov_npc_head := "城中人物行踪"
 	if ov_slot == "morning":
-		ov_npc_head = "城中人物行踪（晨 · 卯辰，耗筹随时辰迁徙）"
+		ov_npc_head = "城中人物行踪（晨・卯辰，耗筹随时辰迁徙）"
 	elif ov_slot == "noon":
-		ov_npc_head = "城中人物行踪（午 · 午未，耗筹随时辰迁徙）"
+		ov_npc_head = "城中人物行踪（午・午未，耗筹随时辰迁徙）"
 	elif ov_slot == "dusk":
-		ov_npc_head = "城中人物行踪（暮 · 申酉，耗筹随时辰迁徙）"
+		ov_npc_head = "城中人物行踪（暮・申酉，耗筹随时辰迁徙）"
 	_add_overview_section(ov_npc_head, f)
 	var rank_map := {"story_pin": 0, "onboard": 1, "resident": 2, "visitor": 3}
 	var all_npcs: Array = []
@@ -2581,7 +2581,7 @@ func _populate_overview() -> void:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 6)
 			var loc_btn := Button.new()
-			loc_btn.text = "%s［%s］ · %s · %s" % [str(rec.get("name", nid)), tag, lm_name, str(rec.get("status", ""))]
+			loc_btn.text = "%s［%s］・%s・%s" % [str(rec.get("name", nid)), tag, lm_name, str(rec.get("status", ""))]
 			loc_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			loc_btn.clip_text = true
 			loc_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2614,7 +2614,7 @@ func _populate_overview() -> void:
 		var lead := str(fl.get("desc", "")).strip_edges()
 		if lead.length() > 30:
 			lead = lead.substr(0, 30) + "…"
-		var ftxt := ("设施 %d 处 · " % fcnt) if fcnt > 0 else ""
+		var ftxt := ("设施 %d 处・" % fcnt) if fcnt > 0 else ""
 		var lbtn := Button.new()
 		lbtn.text = "%s（%s%s）" % [str(lm.get("name", lid)), ftxt, lead]
 		lbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT

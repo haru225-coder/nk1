@@ -895,11 +895,11 @@ func _draw_ship_labels() -> void:
 		var flood_lv := float(n2.get("flood_level")) if n2.get("flood_level") != null else 0.0
 		var nm := str(entry["label_name"])
 		if struck:
-			nm += "·降"
+			nm += "・降"
 		if fire_lv > 0.12:
-			nm += "·火"
+			nm += "・火"
 		if flood_lv > 0.20:
-			nm += "·浸"
+			nm += "・浸"
 		var is_behind := cam.is_position_behind(head_w)
 		var p2 := cam.unproject_position(head_w) * scale_xy
 		var left_safe := 308.0
@@ -918,7 +918,7 @@ func _draw_ship_labels() -> void:
 				if local_dir.z > 0.0 and edge_x > left_safe + 40.0 and edge_x < _overlay.size.x - 160.0 and edge_y > 140.0 and edge_y < _overlay.size.y - 120.0:
 					edge_y = _overlay.size.y - 86.0
 				var dist_tag := "近" if s3d.global_position.distance_to(flag_pos) < 45.0 else "远"
-				var tag := ("◂ %s·%s" % [nm, dist_tag]) if edge_x <= (_overlay.size.x + left_safe) * 0.5 else ("%s·%s ▸" % [nm, dist_tag])
+				var tag := ("◂ %s・%s" % [nm, dist_tag]) if edge_x <= (_overlay.size.x + left_safe) * 0.5 else ("%s・%s ▸" % [nm, dist_tag])
 				var off_col := Color(0.70, 0.76, 0.78) if struck else Color(0.95, 0.44, 0.36)
 				if _font_res != null:
 					var tsz_o := _font_res.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
@@ -941,7 +941,7 @@ func _draw_ship_labels() -> void:
 			_overlay.draw_string(_font_res, Vector2(p2.x - tsz.x * 0.5, p2.y - 7.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.94, 0.88))
 
 	if _font_res != null:
-		var ctrl_hint := "右键环视 · 滚轮缩放 · F8 切2D"
+		var ctrl_hint := "右键环视・滚轮缩放・F8 切2D"
 		var hsz := _font_res.get_string_size(ctrl_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 		var hp_pos := Vector2(maxf(_overlay.size.x - 486.0, 16.0), 102.0)
 		_overlay.draw_rect(Rect2(hp_pos + Vector2(-8.0, -14.0), Vector2(hsz.x + 16.0, 20.0)), Color(0.06, 0.06, 0.05, 0.62), true)

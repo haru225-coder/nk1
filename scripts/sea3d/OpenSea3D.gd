@@ -813,7 +813,7 @@ func _build_hud() -> void:
 	top_box.add_child(vb)
 
 	var title := Label.new()
-	title.text = "东南沿海 · 真 3D 开放海疆（1:20）"
+	title.text = "东南沿海・真 3D 开放海疆（1:20）"
 	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", Color(0.95, 0.87, 0.68))
 	_apply_font(title)
@@ -1058,7 +1058,7 @@ func _build_hud() -> void:
 
 	# 左下极简操控提示
 	var hint := Label.new()
-	hint.text = "W/S 帆档 · A/D 操舵 · G 定针巡航 · 右键环视 · Tab 倍率 · T 日夜 · M 舆图/切海图 · E 入港/察事 · F 海讯 · 1-4 天气"
+	hint.text = "W/S 帆档・A/D 操舵・G 定针巡航・右键环视・Tab 倍率・T 日夜・M 舆图/切海图・E 入港/察事・F 海讯・1-4 天气"
 	hint.position = Vector2(18, 686)
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88, 0.95))
@@ -1283,7 +1283,7 @@ func _hail_merchant(open_dialog: bool = false) -> void:
 	if open_dialog and _merchant_panel != null:
 		_active_merchant = nearby_merchant.duplicate(true)
 		_active_merchant_tip = tip
-		_merchant_title.text = "海上会船 · %s" % str(_active_merchant.get("name", "商舶"))
+		_merchant_title.text = "海上会船・%s" % str(_active_merchant.get("name", "商舶"))
 		_merchant_body.text = msg
 		var has_tip := not tip.is_empty() and not str(tip.get("port_id", "")).is_empty()
 		_merchant_btn_nav.disabled = not has_tip
@@ -1410,14 +1410,14 @@ func _refresh_hud() -> void:
 		_hud_env.text = "%s  %02d:%02d（%s）  |  %s  |  水粮约 %d 日" % [
 			date_s, int(floor(day_hour)), int(floor(fmod(day_hour, 1.0) * 60.0)), phase_s, monsoon_s, sup_days,
 		]
-	_hud_info.text = "东经 %.2f° 北纬 %.2f° | 航向 %03d° 帆 %d/2 速 %.1f | %dx | 目标：%s (%.0f 里)%s | 块(%d,%d)%s" % [
+	_hud_info.text = "东经 %.2f° 北纬 %.2f° | 航向 %03d° 帆 %d/2 速 %.1f | %dx | 目标：%s（%.0f 里）%s | 块（%d,%d）%s" % [
 		ll.x, ll.y,
 		int(round(float(bs["heading_deg"]))) % 360,
 		int(bs["sail_gear"]),
 		float(bs["speed"]),
 		int(round(time_scale)),
 		t_name, t_li,
-		" | 定针:开" if autopilot_enabled else "",
+		" | 定针：开" if autopilot_enabled else "",
 		cc.x, cc.y, warn,
 	]
 
@@ -1449,10 +1449,10 @@ func _refresh_hud() -> void:
 					if absf(rel_deg) <= 8.0:
 						steer_txt = "直指 %s" % t_name
 					elif rel_deg < 0.0:
-						steer_txt = "%s · 左舵 %d°" % [t_name, int(round(absf(rel_deg)))]
+						steer_txt = "%s・左舵 %d°" % [t_name, int(round(absf(rel_deg)))]
 					else:
-						steer_txt = "%s · 右舵 %d°" % [t_name, int(round(rel_deg))]
-			_compass_nav_lbl.text = "%s · %s" % [wind_txt, steer_txt]
+						steer_txt = "%s・右舵 %d°" % [t_name, int(round(rel_deg))]
+			_compass_nav_lbl.text = "%s・%s" % [wind_txt, steer_txt]
 
 	var merch_open := (_merchant_panel != null and _merchant_panel.visible)
 	if _enc_panel != null:
@@ -1471,7 +1471,7 @@ func _refresh_hud() -> void:
 				body = str(ev.get("appear_text", ""))
 			if body == "":
 				body = str((_EventDirector.COPY.get(kind, {}) as Dictionary).get("appear", ""))
-			_enc_title.text = "海途事端 · %s" % etitle
+			_enc_title.text = "海途事端・%s" % etitle
 			_enc_body.text = body
 			if _enc_combat_row != null:
 				_enc_combat_row.visible = false
@@ -1482,7 +1482,7 @@ func _refresh_hud() -> void:
 			_enc_panel.offset_bottom = 232.0 if (_event_btn_row != null and _event_btn_row.visible) else 174.0
 		elif has_enc:
 			var wind_note := "风位有利，抢风避让可稳妥脱身。" if (wind_txt == "顺风" or float(bs["speed"]) >= 5.0) else ("风位不利，强行避让将耗损些许水粮与士气。" if wind_txt == "顶风" else "风向斜吹，避让须看准舵机。")
-			_enc_title.text = "海上遇敌 · %s" % str(active_encounter.get("name", "不明船影"))
+			_enc_title.text = "海上遇敌・%s" % str(active_encounter.get("name", "不明船影"))
 			_enc_body.text = "%s海域迎面撞见%s（%d 艘）。%s" % [
 				_sea_name_for_ll(ll), str(active_encounter.get("name", "敌船")), int(active_encounter.get("count", 1)), wind_note,
 			]

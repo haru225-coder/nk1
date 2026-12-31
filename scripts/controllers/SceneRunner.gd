@@ -769,8 +769,8 @@ class PrologueAutoplay extends Node:
 		"cg_servant_speak": 0.8,
 	}
 	const MANUAL_HINT_SCENES := {
-		"cg_choice_sea": "踩进雨里 · 点击继续",
-		"cg_choice_land": "掀帘上马 · 点击继续",
+		"cg_choice_sea": "踩进雨里・点击继续",
+		"cg_choice_land": "掀帘上马・点击继续",
 	}
 	const MANUAL_HINT_DELAY := 5.2
 	const MANUAL_ADVANCE_DEBOUNCE_MS := 180
@@ -1247,7 +1247,7 @@ class PrologueAutoplay extends Node:
 		vb.add_theme_constant_override("separation", 12)
 		margin.add_child(vb)
 		var head := Label.new()
-		head.text = "回看 · 序章"
+		head.text = "回看・序章"
 		UiTheme.style_section_label(head, 20)
 		vb.add_child(head)
 		var rtl := RichTextLabel.new()
@@ -1300,7 +1300,7 @@ class PrologueAutoplay extends Node:
 			return
 		if _active:
 			_hint_label.visible = true
-			_hint_label.text = "自动播映中 · 点击/空格翻页 · H 回看 · Esc 跳过至抉择" if _auto_on else "自动已关 · 点击/空格翻页 · H 回看 · Esc 跳过至抉择"
+			_hint_label.text = "自动播映中・点击/空格翻页・H 回看・Esc 跳过至抉择" if _auto_on else "自动已关・点击/空格翻页・H 回看・Esc 跳过至抉择"
 		elif _manual_hint_pending and _manual_hint_shown:
 			_hint_label.visible = true
 			_hint_label.text = str(MANUAL_HINT_SCENES.get(scene_id, ""))

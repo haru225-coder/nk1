@@ -651,7 +651,7 @@ func _draw_caption(font: Font, rel: Dictionary) -> void:
 		return
 
 	var n_str := needle_name(_target_bearing)
-	var sep_str := "·"
+	var sep_str := "・"
 	var r_str := str(rel["label"])
 	var r_col: Color = rel["color"]
 	var nw := font.get_string_size(n_str, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

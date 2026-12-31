@@ -122,7 +122,7 @@ func _build_hud() -> void:
 	top_box.add_child(vb)
 
 	var title := Label.new()
-	title.text = "泉州湾 · 真 3D 物理海疆（1:20）"
+	title.text = "泉州湾・真 3D 物理海疆（1:20）"
 	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", Color(0.95, 0.87, 0.68))
 	vb.add_child(title)
@@ -139,7 +139,7 @@ func _build_hud() -> void:
 		_hud_info.add_theme_font_override("font", font_res)
 
 	var hint := Label.new()
-	hint.text = "W/S 帆档 · A/D 操舵 · 右键拖拽 360° 环视 · 滚轮拉近/拉远 · 1-4 晨/晴/暮/崖山雾"
+	hint.text = "W/S 帆档・A/D 操舵・右键拖拽 360° 环视・滚轮拉近/拉远・1-4 晨/晴/暮/崖山雾"
 	hint.position = Vector2(20, 684)
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88, 0.95))

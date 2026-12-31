@@ -291,7 +291,7 @@ func _draw_chart() -> void:
 			var brg := fposmod(rad_to_deg(atan2((pll.x - _ship_ll.x) * cos(deg_to_rad(_ship_ll.y)), pll.y - _ship_ll.y)), 360.0)
 			var wraw := str(_port_wars.get(_hover_port_id, "loyal"))
 			var wtxt := "戒严" if wraw in ["besieged", "closed"] else ("对峙" if wraw == "contested" else "太平")
-			var tip_txt := "%s · 约 %d 里 · %s · %s" % [str(p["name"]), d_li, _Compass.needle_name(brg), wtxt]
+			var tip_txt := "%s・约 %d 里・%s・%s" % [str(p["name"]), d_li, _Compass.needle_name(brg), wtxt]
 			var tsz := _font.get_string_size(tip_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
 			var pt_h := _ll_to_canvas(pll.x, pll.y)
 			var box_sz := Vector2(tsz.x + 18.0, 26.0)
