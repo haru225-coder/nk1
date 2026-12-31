@@ -278,17 +278,20 @@ func bake_region(center_wx: float = 0.0, center_wz: float = 0.0, half_extent: fl
 
 			var h := 0.0
 			if sdf_m >= 0.0:
-				var coast_ramp := smoothstep(0.0, 260.0, sdf_m)
-				var high_ramp := smoothstep(90.0, 1400.0, sdf_m)
+				var coast_ramp := smoothstep(0.0, 210.0, sdf_m)
+				var high_ramp := smoothstep(65.0, 1150.0, sdf_m)
 				var macro_elev := macro_buf[idx] * macro_buf[idx] * 4000.0
-				var macro_h := clampf(macro_elev * 0.28, 12.0, 195.0)
-				var ridge_n := _fbm(wx * 0.0019 + 1.3, wz * 0.0019 - 4.7, 4)
-				var ridged := 1.0 - absf(ridge_n * 2.0 - 1.0)
-				var fine_n := _fbm(wx * 0.0072 - 3.1, wz * 0.0072 + 2.5, 3) - 0.5
-				# 滨海缓坡/岬角崖台 + 内陆起伏山脊
-				var cliff_shelf := smoothstep(0.0, 58.0, sdf_m) * (5.5 + 9.0 * ridged)
-				h = cliff_shelf + coast_ramp * (24.0 + macro_h * 0.58 * (0.55 + 0.72 * ridged)) + high_ramp * (macro_h * 0.42 + ridged * 68.0) + fine_n * 9.0 * coast_ramp
-				h = maxf(h, 0.25)
+				var macro_h := clampf(macro_elev * 0.36, 22.0, 240.0)
+				var ridge_n := _fbm(wx * 0.0021 + 1.3, wz * 0.0021 - 4.7, 4)
+				var ridged := pow(clampf(1.0 - absf(ridge_n * 2.0 - 1.0), 0.0, 1.0), 1.25)
+				var headland_n := _fbm(wx * 0.0038 - 5.4, wz * 0.0038 + 2.1, 3)
+				var headland_k := smoothstep(0.32, 0.74, headland_n)
+				var crag_n := 1.0 - absf(_fbm(wx * 0.0085 - 3.1, wz * 0.0085 + 2.5, 3) * 2.0 - 1.0)
+				# 陡峭海蚀岬角悬崖（近岸即起 18~52m 崖壁）+ 起伏山岭轮廓（最高 ~290m）
+				var cliff_shelf := smoothstep(0.0, 44.0, sdf_m) * (10.0 + 34.0 * headland_k * (0.45 + 0.55 * ridged) + 12.0 * crag_n)
+				var ridge_peaks := coast_ramp * (32.0 + macro_h * 0.55 * (0.35 + 0.95 * ridged)) + high_ramp * (macro_h * 0.48 + ridged * 105.0)
+				h = cliff_shelf + ridge_peaks + (crag_n - 0.35) * 20.0 * coast_ramp
+				h = maxf(h, 0.30)
 			else:
 				var sea_d := -sdf_m
 				var shelf := smoothstep(0.0, 140.0, sea_d) * 5.8

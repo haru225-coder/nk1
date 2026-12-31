@@ -44,9 +44,9 @@ const PRESETS := {
 		"fog_density": 0.00017,
 		"vol_fog": false,
 		"exposure": 1.0,
-		"shallow_color": Color(0.20, 0.54, 0.49),
-		"mid_color": Color(0.09, 0.29, 0.38),
-		"deep_color": Color(0.032, 0.11, 0.19),
+		"shallow_color": Color(0.14, 0.40, 0.37),
+		"mid_color": Color(0.055, 0.20, 0.29),
+		"deep_color": Color(0.018, 0.068, 0.135),
 	},
 	"dusk": {
 		"label": "落日熔金",
@@ -457,12 +457,14 @@ func _make_rain_node() -> GPUParticles3D:
 	pm.gravity = Vector3(0.0, -9.8, 0.0)
 	p.process_material = pm
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.07, 1.1)
+	quad.size = Vector2(0.045, 1.35)
 	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.75, 0.80, 0.84, 0.34)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	mat.billboard_keep_scale = true
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var tex := load("res://assets/fx/rain_streak.png") as Texture2D
 	if tex != null:
 		mat.albedo_texture = tex
