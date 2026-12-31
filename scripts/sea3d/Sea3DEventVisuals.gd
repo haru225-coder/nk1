@@ -200,6 +200,12 @@ func tick(dt: float, ship_state: Dictionary = {}, event: Dictionary = {}) -> voi
 				var ph := float(c.get_meta("bob_phase", 0.0))
 				c.position = Vector3(base.x, base.y + sin(_bob_t * spd + ph) * amp, base.z)
 				c.rotation.z = sin(_bob_t * spd * 0.7 + ph) * 0.035
+			if c.has_meta("pulse_spin"):
+				c.rotation.y += dt * float(c.get_meta("pulse_spin", 1.4))
+			if c.has_meta("pulse_scale"):
+				var bs := c.get_meta("pulse_base_scale", Vector3.ONE) as Vector3
+				var pk := 1.0 + sin(_bob_t * 4.2) * float(c.get_meta("pulse_scale", 0.12))
+				c.scale = bs * pk
 		_flash_alpha = maxf(0.0, _flash_alpha - dt * 2.5)
 	_sync_state()
 
@@ -341,6 +347,8 @@ func _orient_root(kind: int, root: Node3D, ship_state: Dictionary) -> void:
 			# 浪墙正对航向迎面压来
 			root.rotation.y = -h
 		KIND_SHOAL:
+			root.rotation.y = -h
+		KIND_MUTINY:
 			root.rotation.y = -h
 		_:
 			root.rotation.y = 0.0
@@ -557,16 +565,126 @@ func _build_treasure(root: Node3D) -> void:
 		wreck.set_meta("drift_role", "wreckage")
 
 
+func _build_diamond_mesh(radius: float, half_h: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var top := Vector3(0.0, half_h, 0.0)
+	var bot := Vector3(0.0, -half_h, 0.0)
+	var pts: Array[Vector3] = [
+		Vector3(radius, 0.0, 0.0),
+		Vector3(0.0, 0.0, radius),
+		Vector3(-radius, 0.0, 0.0),
+		Vector3(0.0, 0.0, -radius),
+	]
+	for i in range(4):
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[(i + 1) % 4]
+		var n_up := (b - top).cross(a - top).normalized()
+		for v in [top, b, a]:
+			st.set_normal(n_up)
+			st.add_vertex(v)
+		var n_dn := (a - bot).cross(b - bot).normalized()
+		for v in [bot, a, b]:
+			st.set_normal(n_dn)
+			st.add_vertex(v)
+	return st.commit()
+
+
+func _emissive_mat(col: Color, emit_col: Color, emit_energy: float, alpha: float = 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(col.r, col.g, col.b, alpha)
+	m.emission_enabled = true
+	m.emission = emit_col
+	m.emission_energy_multiplier = emit_energy
+	m.roughness = 0.42
+	if alpha < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
 func _build_mutiny(root: Node3D) -> void:
+	# 1. 船身贴合朱砂红脉冲光环（紧裹玩家船体吃水线与甲板边缘，无文字）
 	var ring := TorusMesh.new()
-	ring.inner_radius = 3.0
-	ring.outer_radius = 3.5
-	ring.rings = 20
-	ring.ring_segments = 6
-	_mesh_node(root, "DeckAlarmRing", ring, Vector3(0, 0.4, 0), Vector3(PI * 0.5, 0, 0), Vector3.ONE, UiTheme.CINNABAR, 0.9)
-	for i in range(3):
-		_cyl(root, "DeckLantern_%d" % i, 0.35, 0.35, 0.8, Vector3(-3.0 + 3.0 * float(i), 2.2, -2.0), UiTheme.CINNABAR, 1.0)
-	_box(root, "OarRail", Vector3(7.0, 0.35, 0.35), Vector3(0, 1.2, 1.5), UiTheme.HONEY)
+	ring.inner_radius = 4.6
+	ring.outer_radius = 5.15
+	ring.rings = 36
+	ring.ring_segments = 10
+	var deck_ring := MeshInstance3D.new()
+	deck_ring.name = "DeckAlarmRing"
+	deck_ring.mesh = ring
+	deck_ring.position = Vector3(0.0, 0.45, 0.0)
+	deck_ring.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+	deck_ring.scale = Vector3(0.62, 1.38, 1.0)
+	deck_ring.material_override = _emissive_mat(Color(0.86, 0.14, 0.09), Color(1.0, 0.20, 0.10), 2.4, 0.88)
+	deck_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	deck_ring.set_meta("pulse_scale", 0.08)
+	deck_ring.set_meta("pulse_base_scale", deck_ring.scale)
+	root.add_child(deck_ring)
+
+	# 2. 船上空悬浮朱砂警示菱形信标（主桅顶上方，醒目剪影 + 暗青铜外框，零文字）
+	var beacon := Node3D.new()
+	beacon.name = "MutinyBeacon"
+	beacon.position = Vector3(0.0, 11.4, -0.2)
+	root.add_child(beacon)
+	_mark_bob(beacon, 0.35, 2.4, 0.0)
+	beacon.set_meta("pulse_spin", 1.35)
+	beacon.set_meta("pulse_scale", 0.10)
+	beacon.set_meta("pulse_base_scale", Vector3.ONE)
+
+	var core_mi := MeshInstance3D.new()
+	core_mi.name = "MutinyDiamondCore"
+	core_mi.mesh = _build_diamond_mesh(1.15, 2.10)
+	core_mi.material_override = _emissive_mat(Color(0.92, 0.16, 0.10), Color(1.0, 0.24, 0.10), 3.0, 1.0)
+	core_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beacon.add_child(core_mi)
+
+	var halo := TorusMesh.new()
+	halo.inner_radius = 1.65
+	halo.outer_radius = 1.92
+	halo.rings = 24
+	halo.ring_segments = 8
+	var halo_mi := MeshInstance3D.new()
+	halo_mi.name = "MutinyDiamondFrame"
+	halo_mi.mesh = halo
+	halo_mi.rotation = Vector3(0.0, 0.0, PI * 0.25)
+	halo_mi.material_override = _emissive_mat(Color(0.18, 0.12, 0.10), Color(0.85, 0.22, 0.08), 1.4, 0.95)
+	halo_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beacon.add_child(halo_mi)
+
+	# 两侧暗金朱砂火炬警示角标（对称斜翼，强化「哗变危机」剪影辨识度）
+	for side in [-1.0, 1.0]:
+		var wing := MeshInstance3D.new()
+		wing.name = "MutinyChevron_%s" % ("L" if side < 0.0 else "R")
+		wing.mesh = _build_diamond_mesh(0.42, 0.95)
+		wing.position = Vector3(side * 2.15, 0.0, 0.0)
+		wing.rotation = Vector3(0.0, 0.0, side * -0.45)
+		wing.material_override = _emissive_mat(Color(0.88, 0.24, 0.10), Color(1.0, 0.36, 0.12), 2.2, 1.0)
+		wing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		beacon.add_child(wing)
+
+	# 3. 桅顶浓烟与火把火星粒子（无头模式下自动跳过）
+	if not _headless:
+		_add_smoke(root, Vector3(0.0, 8.6, -0.2))
+		var embers := CPUParticles3D.new()
+		embers.name = "MutinyEmbersFx"
+		embers.amount = 36
+		embers.lifetime = 1.6
+		embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		embers.emission_sphere_radius = 1.1
+		embers.direction = Vector3(0.18, 1.0, 0.12).normalized()
+		embers.spread = 32.0
+		embers.initial_velocity_min = 1.8
+		embers.initial_velocity_max = 4.2
+		embers.gravity = Vector3(0.25, 0.6, 0.0)
+		embers.scale_amount_min = 0.45
+		embers.scale_amount_max = 1.15
+		var em_q := QuadMesh.new()
+		em_q.size = Vector2(0.55, 0.55)
+		em_q.material = _fx_billboard_mat("res://assets/fx/ember.png", Color(1.0, 0.36, 0.12, 0.95), true)
+		embers.mesh = em_q
+		embers.position = Vector3(0.0, 8.2, -0.2)
+		root.add_child(embers)
 
 
 func _build_marker(root: Node3D, token: Color) -> void:
