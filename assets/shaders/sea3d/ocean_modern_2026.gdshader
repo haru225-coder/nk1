@@ -245,7 +245,7 @@ void fragment() {
 	vec3 refl_d = reflect(-view_dir_w, wn);
 	float rup = clamp(refl_d.y, 0.0, 1.0);
 
-	vec3 day_horizon_tamed = mix(sky_reflect_horizon * 0.68, sky_reflect_zenith * 1.35 + vec3(0.04, 0.09, 0.12), 0.48);
+	vec3 day_horizon_tamed = mix(sky_reflect_horizon * 0.56, sky_reflect_zenith * 1.25 + vec3(0.02, 0.09, 0.15), 0.62);
 	vec3 eff_horizon = mix(day_horizon_tamed, sky_reflect_horizon * 0.90, dusk_warmth);
 	vec3 eff_zenith = mix(sky_reflect_zenith * 0.78, sky_reflect_zenith * 0.92, dusk_warmth);
 	vec3 sky_refl = mix(eff_horizon, eff_zenith, pow(rup, 0.45));
@@ -257,7 +257,7 @@ void fragment() {
 	float glint_sharp = pow(rsun, 220.0) * 2.65;
 	sky_refl += sun_color * (glint_broad + glint_sharp);
 
-	float refl_mix = mix(0.56, 0.78, dusk_warmth);
+	float refl_mix = mix(0.46, 0.78, dusk_warmth);
 	vec3 col = mix(refracted, sky_refl, fresnel * refl_mix);
 
 	// 迎光浪面轻提暖亮，背光浪面压出暗调厚涂体积感

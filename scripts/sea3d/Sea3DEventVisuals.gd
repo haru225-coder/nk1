@@ -315,8 +315,8 @@ func _anchor_for_kind(kind: int, ev: Dictionary, ship_state: Dictionary) -> Vect
 			default_fwd = 24.0
 			default_side = 6.0
 		KIND_SHOAL:
-			min_clear = 16.0
-			default_fwd = 22.0
+			min_clear = 20.0
+			default_fwd = 26.0
 			default_side = 0.0
 		KIND_STORM:
 			min_clear = 26.0
@@ -508,10 +508,10 @@ func _build_wave_wall_mesh(width: float, max_h: float, thickness: float, is_cres
 				prof_y = -1.6 + (local_h + 1.6) * steep
 				prof_z = (v - 0.30) * thickness - curl * 2.2 * end_taper
 			else:
-				# 浪顶翻卷厚白沫带（仅贴合卷顶前缘）
+				# 浪顶翻卷厚白沫带（完整包裹卷顶前缘，略抬高前移消除与浪体穿插锯齿）
 				var crest_arch := sin(v * PI)
-				prof_y = local_h * 0.86 + crest_arch * (1.85 * end_taper + 0.35) - 0.5 * (1.0 - end_taper)
-				prof_z = (v - 0.45) * (thickness * 0.28) - 1.9 * end_taper
+				prof_y = local_h * 0.92 + crest_arch * (1.75 * end_taper) - 0.6 * (1.0 - end_taper)
+				prof_z = (v - 0.38) * (thickness * 0.32) - 2.4 * end_taper
 			var jitter := sin(x * 0.22 + float(iz) * 1.1) * 0.35 * end_taper
 			verts[ix * (nz + 1) + iz] = Vector3(x, prof_y + jitter, arc_z + prof_z)
 
@@ -539,9 +539,12 @@ func _build_wave_wall_mesh(width: float, max_h: float, thickness: float, is_cres
 func _build_storm(root: Node3D) -> void:
 	# 1. 厚实前浪墙（深暗墨青涌浪体 + 卷顶碎白沫，彻底移除竖向矩形 RainWall 盒）
 	var wall_mat := StandardMaterial3D.new()
-	wall_mat.albedo_color = Color(0.045, 0.11, 0.15, 1.0)
-	wall_mat.roughness = 0.24
-	wall_mat.specular = 0.65
+	wall_mat.albedo_color = Color(0.09, 0.21, 0.26, 1.0)
+	wall_mat.emission_enabled = true
+	wall_mat.emission = Color(0.04, 0.11, 0.14)
+	wall_mat.emission_energy_multiplier = 0.55
+	wall_mat.roughness = 0.22
+	wall_mat.specular = 0.72
 	wall_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	var crest_mat := StandardMaterial3D.new()
@@ -666,8 +669,8 @@ func _build_reef_rock_mesh(radius_xz: float, height: float, seed_val: int) -> Ar
 
 func _reef_rock_mat(dark_moss: bool) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.15, 0.16, 0.13, 1.0) if dark_moss else Color(0.17, 0.155, 0.14, 1.0)
-	m.roughness = 0.68
+	m.albedo_color = Color(0.22, 0.24, 0.19, 1.0) if dark_moss else Color(0.26, 0.23, 0.20, 1.0)
+	m.roughness = 0.72
 	m.metallic = 0.04
 	m.specular = 0.35
 	return m
@@ -695,7 +698,7 @@ func _sync_ocean_shoal(active: bool) -> void:
 			ocean.call("set_reef_points", [])
 		if ocean.has_method("set_shoal_params"):
 			# 恢复近岸自然浅滩泛黄（仅在极浅水 1.4~5.5m 生效，深海不受影响）
-			ocean.call("set_shoal_params", Color(0.60, 0.54, 0.31), 1.4, 5.5, 0.58)
+			ocean.call("set_shoal_params", Color(0.62, 0.55, 0.30), 0.8, 2.8, 0.50)
 
 
 func _build_shoal(root: Node3D) -> void:
@@ -835,8 +838,8 @@ func _emissive_mat(col: Color, emit_col: Color, emit_energy: float, alpha: float
 func _build_mutiny(root: Node3D) -> void:
 	# 1. 船身贴合朱砂红脉冲光环（紧裹玩家船体吃水线与甲板边缘，无文字）
 	var ring := TorusMesh.new()
-	ring.inner_radius = 4.6
-	ring.outer_radius = 5.15
+	ring.inner_radius = 3.7
+	ring.outer_radius = 4.15
 	ring.rings = 36
 	ring.ring_segments = 10
 	var deck_ring := MeshInstance3D.new()
@@ -844,8 +847,8 @@ func _build_mutiny(root: Node3D) -> void:
 	deck_ring.mesh = ring
 	deck_ring.position = Vector3(0.0, 0.45, 0.0)
 	deck_ring.rotation = Vector3(PI * 0.5, 0.0, 0.0)
-	deck_ring.scale = Vector3(0.62, 1.38, 1.0)
-	deck_ring.material_override = _emissive_mat(Color(0.86, 0.14, 0.09), Color(1.0, 0.20, 0.10), 2.4, 0.88)
+	deck_ring.scale = Vector3(0.56, 1.32, 1.0)
+	deck_ring.material_override = _emissive_mat(Color(0.72, 0.07, 0.05), Color(0.95, 0.12, 0.06), 1.6, 0.86)
 	deck_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	deck_ring.set_meta("pulse_scale", 0.08)
 	deck_ring.set_meta("pulse_base_scale", deck_ring.scale)
@@ -854,17 +857,18 @@ func _build_mutiny(root: Node3D) -> void:
 	# 2. 船上空悬浮朱砂警示菱形信标（主桅顶上方，醒目剪影 + 暗青铜外框，零文字）
 	var beacon := Node3D.new()
 	beacon.name = "MutinyBeacon"
-	beacon.position = Vector3(0.0, 11.4, -0.2)
+	beacon.position = Vector3(0.0, 7.6, -0.2)
+	beacon.scale = Vector3.ONE * 0.72
 	root.add_child(beacon)
-	_mark_bob(beacon, 0.35, 2.4, 0.0)
+	_mark_bob(beacon, 0.28, 2.4, 0.0)
 	beacon.set_meta("pulse_spin", 1.35)
-	beacon.set_meta("pulse_scale", 0.10)
-	beacon.set_meta("pulse_base_scale", Vector3.ONE)
+	beacon.set_meta("pulse_scale", 0.09)
+	beacon.set_meta("pulse_base_scale", beacon.scale)
 
 	var core_mi := MeshInstance3D.new()
 	core_mi.name = "MutinyDiamondCore"
 	core_mi.mesh = _build_diamond_mesh(1.15, 2.10)
-	core_mi.material_override = _emissive_mat(Color(0.92, 0.16, 0.10), Color(1.0, 0.24, 0.10), 3.0, 1.0)
+	core_mi.material_override = _emissive_mat(Color(0.82, 0.09, 0.06), Color(0.96, 0.15, 0.07), 1.85, 1.0)
 	core_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	beacon.add_child(core_mi)
 
@@ -894,7 +898,7 @@ func _build_mutiny(root: Node3D) -> void:
 
 	# 3. 桅顶浓烟与火把火星粒子（无头模式下自动跳过）
 	if not _headless:
-		_add_smoke(root, Vector3(0.0, 8.6, -0.2))
+		_add_smoke(root, Vector3(0.0, 5.4, -0.2))
 		var embers := CPUParticles3D.new()
 		embers.name = "MutinyEmbersFx"
 		embers.amount = 36
@@ -912,7 +916,7 @@ func _build_mutiny(root: Node3D) -> void:
 		em_q.size = Vector2(0.55, 0.55)
 		em_q.material = _fx_billboard_mat("res://assets/fx/ember.png", Color(1.0, 0.36, 0.12, 0.95), true)
 		embers.mesh = em_q
-		embers.position = Vector3(0.0, 8.2, -0.2)
+		embers.position = Vector3(0.0, 5.2, -0.2)
 		root.add_child(embers)
 
 
@@ -988,8 +992,8 @@ func _build_ship(root: Node3D, node_name: String, sail_token: Color, flag_token:
 				baked_sh.visible = false
 			_style_glb_ship(rig, sail_token, hull_tint)
 			# 桅顶素色燕尾战旗（无文字，远距一眼分辨敌我）
-			var pen_mesh := _build_pennant_mesh(2.6, 0.95)
-			_mesh_node(ship, "MastFlag", pen_mesh, Vector3(0.0, 9.2, -0.3), Vector3(0.0, 0.2, 0.0), Vector3.ONE, flag_token, 1.0, false)
+			var pen_mesh := _build_pennant_mesh(1.75, 0.62)
+			_mesh_node(ship, "MastFlag", pen_mesh, Vector3(0.0, 6.15, -0.25), Vector3(0.0, 0.15, 0.0), Vector3.ONE, flag_token, 1.0, false)
 	else:
 		_box(ship, "Hull", Vector3(3.6, 1.5, 11.0), Vector3(0, 0.7, 0), hull_tint)
 		_cyl(ship, "Mast", 0.16, 0.22, 8.0, Vector3(0, 5.5, -0.4), hull_tint)
