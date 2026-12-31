@@ -147,6 +147,9 @@ func _setup_event_director() -> void:
 	event_visuals = _EventVisuals.new()
 	event_visuals.name = "Sea3DEventVisuals"
 	add_child(event_visuals)
+	event_visuals.setup({"ocean": ocean})
+	if ocean != null and ocean.has_method("set_shoal_params"):
+		ocean.call("set_shoal_params", Color(0.60, 0.54, 0.31), 1.4, 5.5, 0.58)
 	ctx["visuals"] = event_visuals
 	event_director = _EventDirector.new()
 	event_director.name = "Sea3DEventDirector"

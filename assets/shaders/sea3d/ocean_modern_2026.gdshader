@@ -265,9 +265,27 @@ void fragment() {
 	col *= mix(0.76, 1.14, smoothstep(0.10, 0.78, ndl));
 	col += sun_color * pow(rsun, 360.0) * (0.45 + 0.55 * micro_fade) * 1.25;
 
-	// 3b. 浅滩沙色带（极浅水泛沙黄绿，掠射角保留反射）
-	float shoal_k = (1.0 - smoothstep(shoal_depth_full, max(shoal_depth_fade, shoal_depth_full + 0.001), eff_depth)) * shoal_strength;
-	col = mix(col, shoal_tint_color, clamp(shoal_k * (1.0 - fresnel * 0.45), 0.0, 1.0));
+	// 3b. 浅滩沙色带（「水色发黄」：兼顾近岸浅水区与开放海域暗礁浅滩事件区，边缘叠加旋转浑沙羽流）
+	float shoal_noise = fbm3_rot(ROT_A * wp * 0.048 + vec2(3.1, -2.4));
+	float shoal_k_depth = (1.0 - smoothstep(shoal_depth_full, max(shoal_depth_fade, shoal_depth_full + 0.001), eff_depth)) * shoal_strength;
+	float shoal_k_reef = 0.0;
+	if (reef_count > 0.5 && shoal_strength > 0.005) {
+		for (int i = 0; i < 8; i++) {
+			if (float(i) >= reef_count) {
+				break;
+			}
+			vec4 rp = reef_pts[i];
+			float rd = distance(wp, rp.xy);
+			float rr = max(rp.z, 1.0);
+			float plume_r = rr * (3.6 + 1.4 * shoal_noise);
+			float rk = (1.0 - smoothstep(rr * 0.85, plume_r, rd)) * rp.w;
+			shoal_k_reef = max(shoal_k_reef, rk);
+		}
+		shoal_k_reef *= shoal_strength;
+	}
+	float shoal_k = clamp(max(shoal_k_depth, shoal_k_reef), 0.0, 1.0);
+	vec3 murky_shoal = mix(shoal_tint_color * 0.78, shoal_tint_color * 1.12, shoal_noise);
+	col = mix(col, murky_shoal, clamp(shoal_k * (1.0 - fresnel * 0.35), 0.0, 0.92));
 
 	// 4. 浪峰次表面散射（逆光碧绿透光）
 	float sss_view = pow(clamp(dot(view_dir_w, -s_dir + wn * 0.42), 0.0, 1.0), 2.8);
@@ -317,7 +335,7 @@ void fragment() {
 		}
 	}
 
-	// 7b. 暗礁/浅滩周期白浪圈
+	// 7b. 暗礁/浅滩周期拍礁白沫圈（紧贴礁石边缘强碎浪 + 外扩细碎浪环）
 	float reef_foam = 0.0;
 	for (int i = 0; i < 8; i++) {
 		if (float(i) >= reef_count) {
@@ -325,10 +343,12 @@ void fragment() {
 		}
 		vec4 rp = reef_pts[i];
 		float rd = distance(wp, rp.xy);
-		float rr = max(rp.z, 0.001);
-		float ring = 1.0 - smoothstep(rr * 0.75, rr * 1.65, rd);
-		float pulse = 0.55 + 0.45 * sin(rd * 0.9 - u_time * 2.0 + float(i) * 1.7);
-		reef_foam = max(reef_foam, ring * pulse * rp.w * (0.55 + 0.45 * foam_turb));
+		float rr = max(rp.z, 0.5);
+		float core_wash = 1.0 - smoothstep(rr * 0.55, rr * 1.25, rd);
+		float outer_ring = (1.0 - smoothstep(rr * 1.0, rr * 2.15, rd)) * smoothstep(rr * 0.45, rr * 0.95, rd);
+		float pulse = 0.50 + 0.50 * sin(rd * 1.15 - u_time * 2.4 + float(i) * 1.7 + foam_n * 3.0);
+		float rf = max(core_wash * (0.68 + 0.32 * foam_turb), outer_ring * pulse * (0.45 + 0.55 * foam_turb)) * rp.w;
+		reef_foam = max(reef_foam, rf);
 	}
 	reef_foam = clamp(reef_foam, 0.0, 1.0);
 

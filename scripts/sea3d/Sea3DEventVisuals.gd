@@ -156,6 +156,7 @@ func show_event(kind: int, ev: Dictionary = {}, ship_state: Dictionary = {}) -> 
 		_highlight.visible = _is_interactive(kind) and kind != KIND_MUTINY and kind != KIND_SHOAL
 		_highlight.position = _anchor + Vector3(0.0, 0.18, 0.0)
 		_highlight.rotation.y = 0.0
+	_sync_ocean_shoal(kind == KIND_SHOAL)
 	_sync_state()
 	return root
 
@@ -178,6 +179,7 @@ func _clear_active() -> void:
 	_active_event = {}
 	if _highlight != null:
 		_highlight.visible = false
+	_sync_ocean_shoal(false)
 
 
 func tick(dt: float, ship_state: Dictionary = {}, event: Dictionary = {}) -> void:
@@ -489,13 +491,128 @@ func _build_storm(root: Node3D) -> void:
 		_add_rain(root)
 
 
+func _build_reef_rock_mesh(radius_xz: float, height: float, seed_val: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4100 + seed_val * 97
+	var rings := 7
+	var segs := 12
+	var verts := PackedVector3Array()
+	var indices := PackedInt32Array()
+
+	# 底部与顶部锚点
+	var base_y := -1.8
+	for ir in range(rings + 1):
+		var t := float(ir) / float(rings) # 0 = 海底基座, 1 = 礁顶
+		var y := lerpf(base_y, height, pow(t, 0.88))
+		var r_profile := sin(clampf(t * 0.92 + 0.08, 0.0, 1.0) * PI * 0.5)
+		r_profile = lerpf(1.22, 0.16, pow(t, 1.35)) * (0.75 + 0.25 * r_profile)
+		for ia in range(segs):
+			var ang := TAU * float(ia) / float(segs)
+			var crag := 0.74 + 0.34 * sin(ang * 3.0 + float(seed_val) * 1.7 + t * 2.5) * cos(ang * 2.0 - t * 3.2)
+			var jag := rng.randf_range(0.84, 1.18)
+			var rx := radius_xz * r_profile * crag * jag
+			var rz := radius_xz * r_profile * crag * (0.82 + 0.36 * cos(ang * 2.0 + float(seed_val))) * jag
+			var y_jit := rng.randf_range(-0.18, 0.22) * (1.0 - t * 0.4)
+			verts.append(Vector3(cos(ang) * rx, y + y_jit, sin(ang) * rz))
+
+	var top_idx := verts.size()
+	verts.append(Vector3(rng.randf_range(-0.25, 0.25), height + 0.35, rng.randf_range(-0.25, 0.25)))
+
+	for ir in range(rings):
+		var r0 := ir * segs
+		var r1 := (ir + 1) * segs
+		for ia in range(segs):
+			var ia1 := (ia + 1) % segs
+			var a := r0 + ia
+			var b := r0 + ia1
+			var c := r1 + ia1
+			var d := r1 + ia
+			indices.append(a); indices.append(c); indices.append(b)
+			indices.append(a); indices.append(d); indices.append(c)
+
+	var top_row := rings * segs
+	for ia in range(segs):
+		var ia1 := (ia + 1) % segs
+		indices.append(top_row + ia)
+		indices.append(top_idx)
+		indices.append(top_row + ia1)
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, indices.size(), 3):
+		var v0 := verts[indices[i]]
+		var v1 := verts[indices[i + 1]]
+		var v2 := verts[indices[i + 2]]
+		var n := (v1 - v0).cross(v2 - v0).normalized()
+		if n.length_squared() < 1e-4:
+			n = Vector3.UP
+		st.set_normal(n); st.add_vertex(v0)
+		st.set_normal(n); st.add_vertex(v1)
+		st.set_normal(n); st.add_vertex(v2)
+	return st.commit()
+
+
+func _reef_rock_mat(dark_moss: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.15, 0.16, 0.13, 1.0) if dark_moss else Color(0.17, 0.155, 0.14, 1.0)
+	m.roughness = 0.68
+	m.metallic = 0.04
+	m.specular = 0.35
+	return m
+
+
+func _sync_ocean_shoal(active: bool) -> void:
+	var ocean = _ctx.get("ocean", null)
+	if ocean == null or not is_instance_valid(ocean):
+		return
+	if active and _active_root != null and is_instance_valid(_active_root):
+		if ocean.has_method("set_shoal_params"):
+			# 宋末暗调浑黄浅滩水色（贴合「水色发黄」文案）
+			ocean.call("set_shoal_params", Color(0.64, 0.56, 0.30), 1.6, 6.8, 0.84)
+		if ocean.has_method("set_reef_points"):
+			var pts: Array = []
+			var local_pts: Array = _active_root.get_meta("reef_local_pts", [])
+			for item in local_pts:
+				if item is Vector4:
+					var lp: Vector4 = item
+					var wp := _active_root.to_global(Vector3(lp.x, 0.0, lp.y))
+					pts.append(Vector4(wp.x, wp.z, lp.z, lp.w))
+			ocean.call("set_reef_points", pts)
+	else:
+		if ocean.has_method("set_reef_points"):
+			ocean.call("set_reef_points", [])
+		if ocean.has_method("set_shoal_params"):
+			# 恢复近岸自然浅滩泛黄（仅在极浅水 1.4~5.5m 生效，深海不受影响）
+			ocean.call("set_shoal_params", Color(0.60, 0.54, 0.31), 1.4, 5.5, 0.58)
+
+
 func _build_shoal(root: Node3D) -> void:
-	_box(root, "MuddyWater", Vector3(46, 0.25, 28), Vector3(0, 0.15, 0), UiTheme.HONEY, 0.72)
-	for i in range(5):
-		var r := _prism(root, "Reef_%d" % i, Vector3(2.2 + float(i), 2.8 + float(i) * 0.4, 2.0), Vector3(-12.0 + 6.0 * float(i), 0.8, -6.0 + 2.0 * float((i * 3) % 5)), UiTheme.MOSS, 1.0, Vector3(0, float(i) * 0.7, 0))
-		_mark_bob(r, 0.08, 1.4, float(i))
-	_cyl(root, "WarningPost", 0.18, 0.18, 4.0, Vector3(0, 2.0, 0), UiTheme.GOLD)
-	_box(root, "WarningFlag", Vector3(2.2, 1.2, 0.1), Vector3(1.0, 3.4, 0), UiTheme.CINNABAR)
+	# 7 组实心、不透明、高低错落的暗黑玄武岩礁石群（扎根海底、不漂浮，周围由海面 shader 绘出泛黄浅水与拍礁白沫）
+	var specs := [
+		{"pos": Vector3(-11.5, 0.0, -4.5), "r": 2.9, "h": 2.6, "moss": false},
+		{"pos": Vector3(-5.2, 0.0, 2.8), "r": 2.4, "h": 1.9, "moss": true},
+		{"pos": Vector3(0.4, 0.0, -1.8), "r": 3.6, "h": 3.4, "moss": false},
+		{"pos": Vector3(6.8, 0.0, 3.4), "r": 2.7, "h": 2.3, "moss": true},
+		{"pos": Vector3(12.2, 0.0, -3.2), "r": 3.1, "h": 2.9, "moss": false},
+		{"pos": Vector3(-2.6, 0.0, -8.4), "r": 2.1, "h": 1.5, "moss": true},
+		{"pos": Vector3(4.5, 0.0, -7.2), "r": 2.2, "h": 1.7, "moss": false},
+	]
+	var local_pts: Array = []
+	for i in range(specs.size()):
+		var sp: Dictionary = specs[i]
+		var r_xz := float(sp["r"])
+		var h := float(sp["h"])
+		var p: Vector3 = sp["pos"]
+		var mi := MeshInstance3D.new()
+		mi.name = "Reef_%d" % i
+		mi.mesh = _build_reef_rock_mesh(r_xz, h, i + 1)
+		mi.position = p
+		mi.rotation.y = float(i) * 1.15
+		mi.material_override = _reef_rock_mat(bool(sp["moss"]))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		root.add_child(mi)
+		local_pts.append(Vector4(p.x, p.z, r_xz * 1.45, 0.95))
+	root.set_meta("reef_local_pts", local_pts)
 
 
 func _build_calm(root: Node3D) -> void:
