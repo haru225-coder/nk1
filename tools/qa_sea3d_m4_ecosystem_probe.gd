@@ -162,6 +162,47 @@ func _run() -> void:
 		os_world.call("set_camera_orbit", 0.0, -9.5, 32.0, true)
 		await _save_shot("eco3d_02_night_lantern_sea.png")
 
+	# 2.5 事端期间：顶部通知不重复长文案、时钟照走、风涛标签贴合天色
+	var dir: Node = os_world.get("event_director")
+	os_world.call("set_day_hour", 12.0)
+	os_world.set("auto_day_cycle", true)
+	var h_ev0 := float(os_world.get("day_hour"))
+	dir.call("start_event", 3, {"title": "风涛", "severity": 0.85}, {"force": true})
+	var ev_body_lbl: Label = os_world.get("_enc_body") as Label
+	var ev_panel: PanelContainer = os_world.get("_enc_panel") as PanelContainer
+	var nbar: PanelContainer = os_world.get("_notice_bar") as PanelContainer
+	var notice_txt := nlbl.text if nlbl != null else ""
+	var body_txt := ev_body_lbl.text if ev_body_lbl != null else ""
+	_check(
+		ev_panel != null and ev_panel.visible and body_txt != ""
+		and nbar != null and nbar.visible and notice_txt != ""
+		and notice_txt != body_txt and not notice_txt.contains(body_txt)
+		and notice_txt.contains("海途事端") and notice_txt.length() <= 16,
+		"事端面板显示正文时顶部通知仅显示短标题（notice=「%s」body_len=%d）" % [notice_txt, body_txt.length()]
+	)
+	var sky_node: Node = os_world.get("sky")
+	var sd0: Dictionary = sky_node.call("get_preset_data")
+	var storm_lbl0 := str(sd0.get("label", ""))
+	var env_lbl: Label = os_world.get("_hud_env") as Label
+	var env_txt0 := env_lbl.text if env_lbl != null else ""
+	_check(
+		storm_lbl0 in ["起风", "风涛", "狂涛"] and not env_txt0.contains("晴日") and env_txt0.contains(storm_lbl0),
+		"风涛事端天色标签非晴日且与天色同调（sky=「%s」hud=「%s」）" % [storm_lbl0, env_txt0]
+	)
+	await create_timer(0.9).timeout
+	var h_ev1 := float(os_world.get("day_hour"))
+	_check(h_ev1 > h_ev0 + 0.03, "事端面板停留期间日夜时钟仍推进（%.4f → %.4f）" % [h_ev0, h_ev1])
+	os_world.call("resolve_event_choice", "correct")
+	await _frames(2)
+	var sd1: Dictionary = sky_node.call("get_preset_data")
+	var env_txt1 := env_lbl.text if env_lbl != null else ""
+	_check(
+		str(os_world.get("_weather_host_mode")) == "" and int(sky_node.call("get_storm_tier")) == 0
+		and not (str(sd1.get("label", "")) in ["起风", "风涛", "狂涛"])
+		and env_txt1.contains("晴日"),
+		"事端收尾回到当前时刻正常清朗天色（sky=「%s」hud=「%s」）" % [str(sd1.get("label", "")), env_txt1]
+	)
+
 	# 3. 跨日推进日历、水粮消耗与季风同步
 	var day_before := int(cal.get("day")) if cal != null else 0
 	var water_before := int(fl.get("water")) if fl != null else 0

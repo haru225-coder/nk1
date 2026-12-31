@@ -33,6 +33,14 @@ const GEO_SCALE := 20.0
 const TIME_SCALES := [1.0, 4.0, 12.0]
 const LI_METERS := 576.0
 const DAY_SECONDS_AT_1X := 180.0
+const COMBAT_PRELOAD_PATHS := [
+	"res://scenes/WorldMap.tscn",
+	"res://scenes/SeaChart.tscn",
+	"res://scripts/sea3d/CombatStage3D.gd",
+	"res://scripts/combat/CombatNoteWatch.gd",
+	"res://assets/map/ChartPost.gdshader",
+]
+const COMBAT_PRELOAD_WARMUP_FRAMES := 2
 
 var wave_field = null
 var sky: Node3D = null
@@ -120,6 +128,10 @@ var _weather_saved_preset: String = ""
 var _weather_saved_hour: float = 9.5
 var _weather_saved_auto: bool = true
 var _weather_host_mode: String = ""
+var _preload_ready: Dictionary = {}
+var _preload_inflight: Array = []
+var _preload_next: int = 0
+var _preload_warmup: int = COMBAT_PRELOAD_WARMUP_FRAMES
 
 
 func _ready() -> void:
@@ -349,8 +361,16 @@ func _on_event_missed(_ev: Dictionary, result: Dictionary) -> void:
 
 
 func _on_event_notice(text: String) -> void:
-	if text.strip_edges() != "":
-		_show_notice(text, 5.0)
+	if text.strip_edges() == "":
+		return
+	if _director_active():
+		var ev: Dictionary = event_director.call("get_active_event")
+		var short_title := str(ev.get("title", "")).strip_edges()
+		if short_title == "" or short_title == text.strip_edges():
+			short_title = "事端"
+		_show_notice("海途事端・%s" % short_title, 4.0)
+		return
+	_show_notice(text, 5.0)
 
 
 func _on_battle_requested(request: Dictionary) -> void:
@@ -444,15 +464,14 @@ func _end_host_weather() -> void:
 		if mode == "storm":
 			if ocean != null and wave_field != null:
 				ocean.call("bind_wave_field", wave_field)
-		if _weather_saved_preset == "dynamic" or _weather_saved_preset == "":
-			sky.call("apply_time_of_day", _weather_saved_hour)
-		else:
-			sky.call("apply_preset", _weather_saved_preset)
+		sky.call("apply_time_of_day", day_hour)
 	if ocean != null:
 		if ocean.has_method("set_storm_tier"):
 			ocean.call("set_storm_tier", 0, 0.0)
 		if sky != null and ocean.has_method("sync_sky"):
 			ocean.call("sync_sky", sky)
+	_weather_saved_preset = ""
+	_weather_saved_hour = day_hour
 	auto_day_cycle = _weather_saved_auto
 
 
@@ -1056,16 +1075,22 @@ func _build_hud() -> void:
 	_depth_widget.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	comp_box.add_child(_depth_widget)
 
-	# 左下极简操控提示
+	# 左下极简操控提示（深色托底提升海面/夜航可读性）
+	var hint_bar := PanelContainer.new()
+	hint_bar.name = "ControlHintBar"
+	hint_bar.position = Vector2(18, 680)
+	hint_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_bar.add_theme_stylebox_override("panel", _make_panel_sb(Color(0.035, 0.05, 0.065, 0.94), Color(0.76, 0.65, 0.40, 0.78), 1))
+	_hud_layer.add_child(hint_bar)
 	var hint := Label.new()
 	hint.text = "W/S 帆档・A/D 操舵・G 定针巡航・右键环视・Tab 倍率・T 日夜・M 舆图/切海图・E 入港/察事・F 海讯・1-4 天气"
-	hint.position = Vector2(18, 686)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint.add_theme_font_size_override("font_size", 13)
-	hint.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88, 0.95))
-	hint.add_theme_color_override("font_outline_color", Color(0.03, 0.05, 0.06, 0.86))
-	hint.add_theme_constant_override("outline_size", 3)
+	hint.add_theme_color_override("font_color", Color(1.0, 0.98, 0.92, 1.0))
+	hint.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.03, 1.0))
+	hint.add_theme_constant_override("outline_size", 4)
 	_apply_font(hint)
-	_hud_layer.add_child(hint)
+	hint_bar.add_child(hint)
 
 	_map_overlay = _MapOverlay.new()
 	_map_overlay.name = "OpenSeaMapOverlay"
@@ -1709,10 +1734,15 @@ func _hail_context() -> void:
 
 
 func _on_classic_chart_requested() -> void:
+	_ensure_combat_preloads()
 	if _departure_note_for_chart != "" and str(GameManager.depart_note) == "":
 		GameManager.depart_note = _departure_note_for_chart
 	_departure_note_for_chart = ""
-	get_tree().change_scene_to_file("res://scenes/SeaChart.tscn")
+	var chart_scene := get_preloaded_resource("res://scenes/SeaChart.tscn") as PackedScene
+	if chart_scene != null:
+		get_tree().change_scene_to_packed(chart_scene)
+	else:
+		get_tree().change_scene_to_file("res://scenes/SeaChart.tscn")
 
 
 func set_day_hour(h: float) -> Dictionary:
@@ -1730,7 +1760,8 @@ func step_day_advance(hours: float) -> int:
 	var days := int(floor(total / 24.0))
 	day_hour = fposmod(total, 24.0)
 	if sky != null:
-		sky.call("apply_time_of_day", day_hour)
+		if _weather_host_mode != "fog":
+			sky.call("apply_time_of_day", day_hour)
 	if ocean != null and sky != null:
 		ocean.call("sync_sky", sky)
 	for _i in range(days):
@@ -1876,6 +1907,7 @@ func evade_encounter() -> void:
 func _begin_seamless_battle(contact: Dictionary, source_override: Dictionary = {}) -> bool:
 	if _in_battle or contact.is_empty():
 		return false
+	_ensure_combat_preloads()
 	var gm := get_node_or_null("/root/GameManager")
 	var fl := get_node_or_null("/root/Fleet")
 	if gm == null:
@@ -1918,7 +1950,7 @@ func _begin_seamless_battle(contact: Dictionary, source_override: Dictionary = {
 	_after_action_pending = false
 	_set_world_visible(false)
 
-	var wm_scene := load("res://scenes/WorldMap.tscn") as PackedScene
+	var wm_scene := get_preloaded_resource("res://scenes/WorldMap.tscn") as PackedScene
 	if wm_scene == null:
 		_restore_after_battle("flee", {})
 		return false
@@ -2164,6 +2196,7 @@ func _process(delta: float) -> void:
 		_notice_timer -= delta
 		if _notice_timer <= 0.0 and _notice_bar != null:
 			_notice_bar.visible = false
+	_tick_combat_preload()
 	if _after_action_pending:
 		return
 
@@ -2175,7 +2208,7 @@ func _process(delta: float) -> void:
 	if ship != null:
 		_sync_widgets(ship.call("get_buoyancy_state"))
 
-	if auto_day_cycle and not bool(_map_overlay.visible) and active_encounter.is_empty() and not _director_active() and _pending_event_battle.is_empty():
+	if auto_day_cycle and not bool(_map_overlay.visible) and active_encounter.is_empty() and _pending_event_battle.is_empty():
 		var dh := (delta * time_scale / DAY_SECONDS_AT_1X) * 24.0
 		step_day_advance(dh)
 
@@ -2244,6 +2277,52 @@ func _process(delta: float) -> void:
 		_refresh_hud()
 
 
+func _tick_combat_preload() -> void:
+	if _preload_warmup > 0:
+		_preload_warmup -= 1
+		return
+	for path in _preload_inflight.duplicate():
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			var res := ResourceLoader.load_threaded_get(path)
+			if res != null:
+				_preload_ready[path] = res
+			_preload_inflight.erase(path)
+		elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			_preload_inflight.erase(path)
+	if not _preload_inflight.is_empty():
+		return
+	if _preload_next < COMBAT_PRELOAD_PATHS.size():
+		var next_path: String = COMBAT_PRELOAD_PATHS[_preload_next]
+		_preload_next += 1
+		if not _preload_ready.has(next_path):
+			var err := ResourceLoader.load_threaded_request(next_path)
+			if err == OK:
+				_preload_inflight.append(next_path)
+
+
+func _ensure_combat_preloads() -> void:
+	for path in COMBAT_PRELOAD_PATHS:
+		get_preloaded_resource(path)
+
+
+func get_preloaded_resource(path: String) -> Resource:
+	if _preload_ready.has(path):
+		return _preload_ready[path] as Resource
+	if _preload_inflight.has(path):
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_LOADED or status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			var res := ResourceLoader.load_threaded_get(path)
+			_preload_inflight.erase(path)
+			if res != null:
+				_preload_ready[path] = res
+			return res as Resource
+		_preload_inflight.erase(path)
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Resource
+
+
 func get_diagnostics() -> Dictionary:
 	var s_xz := Vector2(ship.global_position.x, ship.global_position.z) if ship != null else Vector2.ZERO
 	return {
@@ -2277,4 +2356,6 @@ func get_diagnostics() -> Dictionary:
 		"morale_widget": _morale_widget != null,
 		"weather_host_mode": _weather_host_mode,
 		"storm_host_tier": _storm_host_tier,
+		"combat_preload_ready": _preload_ready.keys(),
+		"combat_preload_inflight": _preload_inflight.duplicate(),
 	}

@@ -373,6 +373,10 @@ func _apply_storm_overlay(base: Dictionary, eff: Dictionary) -> void:
 		eff["cloud_coverage"] = maxf(cov_base, lerpf(cov_base, float(layer["cloud_coverage"]), w))
 	eff["storm_tier"] = _storm_tier
 	eff["storm_weight"] = w
+	var storm_label := str(layer.get("label", ""))
+	if storm_label != "":
+		eff["base_label"] = str(base.get("label", ""))
+		eff["label"] = storm_label
 
 
 func _apply_dict(p: Dictionary) -> void:
