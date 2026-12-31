@@ -44,9 +44,9 @@ const PRESETS := {
 		"fog_density": 0.00017,
 		"vol_fog": false,
 		"exposure": 1.0,
-		"shallow_color": Color(0.20, 0.54, 0.49),
-		"mid_color": Color(0.09, 0.29, 0.38),
-		"deep_color": Color(0.032, 0.11, 0.19),
+		"shallow_color": Color(0.14, 0.40, 0.37),
+		"mid_color": Color(0.055, 0.20, 0.29),
+		"deep_color": Color(0.018, 0.068, 0.135),
 	},
 	"dusk": {
 		"label": "落日熔金",
