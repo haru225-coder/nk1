@@ -10,6 +10,7 @@ signal _precursor_woken
 signal _port_transition_woken
 
 const _CombatFx := preload("res://scripts/combat/CombatFx.gd")
+const _BattleBridge := preload("res://scripts/combat/SeaBattleBridge.gd")
 const _Letterbox := preload("res://scripts/ui/CombatLetterbox.gd")
 const _Switches := preload("res://scripts/combat/CombatSwitches.gd")
 const _AfterAction := preload("res://scripts/combat/AfterAction.gd")
@@ -739,14 +740,19 @@ func _run_gate() -> bool:
 
 func _on_fight_blockade() -> void:
 	event_panel.visible = false
-	GameManager.pending_battle = {
-		"battle": true,
-		"power": randf_range(Voyage.BLOCKADE_POWER_MIN, Voyage.BLOCKADE_POWER_MAX),
-		"player_power": _fleet_power(),
-		"enemy": Voyage.BLOCKADE_PATROL.duplicate(true),
+	var here := _sea_here()
+	if here == "":
+		here = _run_port
+	var spec: Dictionary = _BattleBridge.build_encounter_spec("blockade", {
+		"sea_here": here,
 		"sea_name": _battle_sea_name(),
+		"player_power": _fleet_power(),
 		"source": {"scene": "SeaChart", "event": "blockade", "port": _run_port},
-	}
+	})
+	if not (spec.get("enemy", []) is Array) or (spec.get("enemy", []) as Array).is_empty():
+		spec["enemy"] = Voyage.BLOCKADE_PATROL.duplicate(true)
+	spec["source"] = {"scene": "SeaChart", "event": "blockade", "port": _run_port}
+	GameManager.pending_battle = spec
 	_enter_battle()
 
 
@@ -759,13 +765,13 @@ func _on_run_yield() -> void:
 
 ## 拦港那一仗打完（_on_battle_result 收尾前）：赢了，或大风 / 天黑两散（哨船收帆回泊，趁乱进港）照围城米价卖粮；
 ## 甩脱了（弃战逃成、甩开追船）米粮抛海轻船；输了、没逃成（被追上跳帮）米粮扣下——船还浮着就折回起锚港
-func _run_settle(outcome: String, data: Dictionary) -> void:
+func _run_settle(outcome: String, data: Dictionary, afloat: bool = true) -> void:
 	if outcome == "win" or outcome == "disengaged" or bool(data.get("parted", false)):
 		_run_sell()
 	elif outcome == "flee" and bool(data.get("flee_ok", false)):
-		_run_seize("flee")
+		_run_seize("flee", afloat)
 	else:
-		_run_seize("lose")
+		_run_seize("lose", afloat)
 
 
 ## 闯进了港：舱里的米粮全按围城米价卖给城里（Economy.blockade_grain_unit），名声按件数记（_run_take）
@@ -801,7 +807,7 @@ func _run_sell() -> void:
 ## 没闯过去：舱里要卖的那批米一件不剩（输了被扣、逃了抛海、掉头交出），船还浮着就折回起锚港——
 ## 起讫对调，从港外照常一日日走回去（遇事照抽）；全队沉了不对调，由沉船那条路送回起锚港。
 ## 在身委办要留的米不上船去闯、也就不跟着赔进去（与 _run_take 同一个口径，lane w54-hunt）
-func _run_seize(how: String) -> void:
+func _run_seize(how: String, afloat: bool = true) -> void:
 	var pid := _run_port
 	if pid == "":
 		return
@@ -817,7 +823,7 @@ func _run_seize(how: String) -> void:
 			t = "为了轻船甩开哨船，米粮 %d 件都抛下了海。" % qty
 		_:
 			t = "落帆让哨船上来，米粮 %d 件都扣下了。" % qty
-	if Fleet.total_durability() > 0.0:
+	if afloat and Fleet.total_durability() > 0.0:
 		var back := origin_port
 		origin_port = pid
 		selected_port = back
@@ -2234,10 +2240,9 @@ func _on_event_continue() -> void:
 
 ## 舰队战力：耐久 + 水手 + 炮位 + 甲级，计入士气
 func _fleet_power() -> float:
-	var cannons := 0
-	for s in Fleet.ships:
-		cannons += int(Fleet.ship_def(s.get("type", "")).get("cannon_slots", 0))
-	return (Fleet.total_durability() * 0.5 + Fleet.total_crew() * 4.0 + cannons * 25.0 + Fleet.fleet_armor_level() * 30.0) * Fleet.morale_factor()
+	if Fleet.fleet_armor_level() >= 0:
+		return _BattleBridge.compute_player_power(Fleet)
+	return _BattleBridge.PLAYER_POWER_MIN
 
 
 ## Lane L：海战题签用港外海域名（「泉州外海」）；无起运港则退回「外海」。
@@ -2256,17 +2261,16 @@ func _battle_sea_name() -> String:
 
 func _on_fight_pirates() -> void:
 	event_panel.visible = false
-	var power := _fleet_power()
-	var enemy := randf_range(180.0, 520.0)
-	# P4-1 海战接入：构造战斗上下文，切 WorldMap 炮击分胜负
-	GameManager.pending_battle = {
-		"battle": true,
-		"power": enemy,
-		"player_power": power,
-		"enemy": [PIRATE_ENEMY.duplicate()],
+	var spec: Dictionary = _BattleBridge.build_encounter_spec("pirate", {
+		"sea_here": _sea_here(),
 		"sea_name": _battle_sea_name(),
+		"player_power": _fleet_power(),
 		"source": {"scene": "SeaChart", "event": "pirate"},
-	}
+	})
+	if not (spec.get("enemy", []) is Array) or (spec.get("enemy", []) as Array).is_empty():
+		spec["enemy"] = [PIRATE_ENEMY.duplicate()]
+	spec["source"] = {"scene": "SeaChart", "event": "pirate"}
+	GameManager.pending_battle = spec
 	_enter_battle()
 
 
@@ -2291,118 +2295,83 @@ func _enter_battle() -> void:
 ## 战斗结果写回：对齐现有文本结算公式（逐字保留），再续航行
 func _on_battle_result(outcome: String, data: Dictionary) -> void:
 	var dmg := float(data.get("player_damage", 0.0))
-	_battle_notes(outcome, data)  # lane w54-polish：赏钱分账 / 人心 / 大风两散 / 接任旗舰的旁注小笺（只读 data 与船队，不动账）
-	# 闯封锁拦港那一仗（_on_fight_blockade 起的）：这一程途中撞上的海寇、哨船不算，只认 source.event
+	_battle_notes(outcome, data)
 	var run_fight := str((GameManager.pending_battle.get("source", {}) as Dictionary).get("event", "")) == "blockade"
-	# w53-p6-landing：剿寨那一行要看这一仗打的是谁（海寇还是官军），下船的人与所在港也取收战这一刻的——
-	# 胜局底下 _after_action_offer 挂卡就读这两样，得在分胜负之前扣住（原先扣在尾段，挂卡读到的是上一仗的，lane w54-hunt）；
-	# 尾段清空 pending_battle 之后再取不到，卡是异步等的也不再现取。
 	_landing_src = (GameManager.pending_battle.get("source", {}) as Dictionary).duplicate()
 	_landing_port = _sea_here()
+	_battle_wreck_port = ""
+	var fleet_gone_before := Fleet.total_durability() <= 0.0
+	var settled: Dictionary = {}
 	if outcome == "win":
-		# combat12：按敌船下场分账（win_kind）——敌降全赏走受降句；只是遁走的赏半（spoil_rule half）走敌遁句。
-		# w53-16 一期：开关 bounty_by_outcome 开时，赏钱改读 combat_phases.json「spoil」分赃规则——
-		# 击沉 1/3、逼降全赏、夺船给船（不另加钱）、敌逃一半；读不到数据退回旧区间。
-		var kind := win_kind(data)
-		var surrendered := kind == "surrender"
-		var fled_only := kind == "fled"
-		var spoil := _spoil_by_outcome(data, fled_only) if _Switches.on("bounty_by_outcome") \
-			else (int(randf_range(75, 300)) if fled_only else int(randf_range(150, 600)))
-		GameState.add_money(spoil)
-		var fame_res: Dictionary = GameState.add_fame(3)
-		Fleet.morale = mini(Fleet.MORALE_MAX, Fleet.morale + 5)
-		# 名声照修埠 / 赴试 / 呈报的口径写进注记，改题跟在名声后（原先只在改题时提一句，平常加 3 不吭声；lane w53-10 八轮）
-		var promo := "名声加 %d。" % int(fame_res.get("gained", 0))
-		if fame_res.get("promoted", false):
-			promo += "案册改题「%s」。" % str(fame_res.get("title", {}).get("name", ""))
-		# Lane N：战果注记走 CombatFx 论文纪实句；接舷夺船时附一句并入注记
-		var win_msg := _CombatFx.sea_win_note(spoil, int(dmg), promo)
-		if surrendered:
-			win_msg = _CombatFx.sea_surrender_note(spoil, int(dmg), promo)
-		elif fled_only:
-			win_msg = _CombatFx.sea_fled_note(spoil, int(dmg), promo)
-		if bool(data.get("boarded", false)):
-			win_msg = "接舷既定。" + win_msg
-		# w53-16 一期战后单子：先两三行写这一仗的下场（谁降了、沉几艘、救起几人），再写账目原句（一个 Enter 结束）
-		if _Switches.on("after_action"):
-			var sheet := _Letterbox.aftermath_note(_Letterbox.fates_of(data), int(data.get("rescued", 0)))
-			if sheet != "":
-				win_msg = sheet + win_msg
-		_log(_ink(UiTheme.MOSS, win_msg))
-		# w53-p4-after 四期：战后收拾小卡（押船 / 救人 / 俘虏 / 索赎 / 追击）——札记落下后挂卡，
-		# 玩家 Enter 或点「收拾停当」再续航行（返程收尾随卡走）；开关全关 / 无可挂行 = 旧形直落。
+		var _fame_note_fmt := "名声加 %d。"
+		settled = _BattleBridge.resolve_victory(data, {
+			"source": _landing_src,
+			"sea_here": _landing_port,
+			"defer_choices": true,
+		})
+		if not bool(settled.get("ok", false)):
+			GameState.add_fame(3)
+	elif outcome == "lose":
+		settled = _BattleBridge.resolve_defeat(data, {
+			"source": _landing_src,
+			"sea_here": _rescue_port(),
+		})
+	else:
+		settled = _BattleBridge.resolve_flee(data, {
+			"source": _landing_src,
+			"sea_here": _landing_port,
+			"outcome": outcome,
+		})
+	var lines: Array = settled.get("log_lines", [])
+	var primary := str(lines[0]) if not lines.is_empty() else ""
+	if outcome == "win":
+		if primary == "":
+			var promo := "名声加 %d。" % int(settled.get("fame_gained", 0))
+			primary = _CombatFx.sea_win_note(int(settled.get("spoil", 0)), int(dmg), promo)
+			if bool(data.get("boarded", false)):
+				primary = "接舷既定。" + primary
+		_log(_ink(UiTheme.MOSS, primary))
 		_after_action_offer(outcome, data)
 	elif outcome == "lose":
-		Fleet.morale = maxi(0, Fleet.morale - 12)
-		# WorldMap 只在旗舰沉没时发 lose。先按该船货舱全损记账，
-		# 不要写成「部分」——护航船还在则只清旗舰，全队耐久归零再由沉没结算收尾。（云端 c148；00b4 同向但只判全队）
-		if bool(data.get("sunk", false)) or Fleet.total_durability() <= 0.0:
-			var lost := Fleet.clear_ship_cargo(0)
+		if not bool(settled.get("ok", false)):
+			if Fleet.total_durability() <= 0.0:
+				Fleet.clear_ship_cargo(0)
+			else:
+				Fleet.lose_cargo_ratio(0.25)
+		elif bool(data.get("sunk", false)) and not fleet_gone_before and not bool(settled.get("flagship_replaced", false)):
+			var lost: Dictionary = settled.get("cargo_lost", {})
 			var lost_str := ""
 			for gid in lost.keys():
 				lost_str += "%s %d　" % [GameManager.get_good_name(gid), lost[gid]]
-			# lane w19-g2：沉前本场夺来、收战时仍在册的船（WorldMap._prize_ledger 按名册格认）在沉船句里交代；全队俱没不写
 			var fleet_gone := Fleet.total_durability() <= 0.0
 			var mv_s: Dictionary = data.get("stores_moved", {})
 			var prize_s := "" if fleet_gone else _CombatFx.sea_prize_note(data.get("prizes", []), int(mv_s.get("water", 0)), int(mv_s.get("food", 0)))
-			var sunk_msg := _CombatFx.sea_sunk_note(lost_str, int(dmg), fleet_gone, prize_s)
-			# w53-16 一期 13c：旗舰沉了、护航还在时，把沉船移出船队、旗舰交给护航船；开关 flagship_handoff 关掉照旧
-			var handoff_s := _flagship_handoff() if _Switches.on("flagship_handoff") else ""
-			_log(_ink(UiTheme.CINNABAR, _lose_aftermath(data) + sunk_msg + handoff_s))
-		else:
-			var lost := Fleet.lose_cargo_ratio(0.25)
-			var lost_str := ""
-			for gid in lost.keys():
-				lost_str += "%s %d　" % [GameManager.get_good_name(gid), lost[gid]]
-			# lane w53-14：我方降幡写降幡句（不写失守的「白刃不利」）；两式都交代本场夺来、收战时仍在册的船
-			var mv_l: Dictionary = data.get("stores_moved", {})
-			var prize_l := _CombatFx.sea_prize_note(data.get("prizes", []), int(mv_l.get("water", 0)), int(mv_l.get("food", 0)))
-			if str(data.get("morale_verdict", "")) == "player_struck" or bool(data.get("struck", false)):
-				_log(_ink(UiTheme.CINNABAR, _lose_aftermath(data) + _CombatFx.sea_struck_note(lost_str, int(dmg), prize_l)))
-			else:
-				_log(_ink(UiTheme.CINNABAR, _lose_aftermath(data) + _CombatFx.sea_board_lose_note(lost_str, int(dmg), prize_l)))
-	else:  # flee / disengaged
-		# lane fx3：夺过船再脱身，夺船句接在脱战句之后（同一行注记；无夺船时为空串，原句不变）
-		var mv: Dictionary = data.get("stores_moved", {})
-		var prize := _CombatFx.sea_prize_note(data.get("prizes", []), int(mv.get("water", 0)), int(mv.get("food", 0)))
+			primary = _lose_aftermath(data) + _CombatFx.sea_sunk_note(lost_str, int(dmg), fleet_gone, prize_s)
+		_log(_ink(UiTheme.CINNABAR, primary))
+	else:
 		if bool(data.get("parted", false)) or outcome == "disengaged":
-			# w53-16 一期：大风两散与天黑两散分开写——风到七级以上不能战（combat_phases.json t_gale，
-			# 机制归 w53-17 的 gale 键对接：outcome=disengaged 且 data.gale 时写风，flee{parted} 照旧写天晚）
-			if bool(data.get("gale", false)):
-				_log(_ink(UiTheme.INK, "海风转厉，两边各自收帆。" + prize))
-			else:
-				_log(_ink(UiTheme.INK, _CombatFx.sea_parted_note() + prize))
-		elif data.get("flee_ok", false):
-			remaining_li += Fleet.fleet_speed() * 0.5  # 绕路
+			_log(_ink(UiTheme.INK, primary))
+		elif bool(data.get("flee_ok", false)):
+			remaining_li += Fleet.fleet_speed() * 0.5
+			var mv: Dictionary = data.get("stores_moved", {})
+			var prize := _CombatFx.sea_prize_note(data.get("prizes", []), int(mv.get("water", 0)), int(mv.get("food", 0)))
 			if prize == "":
 				_log_shook_pursuers()
 			else:
-				_log(_ink(UiTheme.MOSS, _CombatFx.sea_flee_ok_note() + prize))
+				_log(_ink(UiTheme.MOSS, primary))
 		else:
-			Fleet.damage_fleet(30.0 * Fleet.armor_damage_reduction())
-			var lost := Fleet.lose_cargo_ratio(0.18)
-			var lost_str := ""
-			for gid in lost.keys():
-				lost_str += "%s %d　" % [GameManager.get_good_name(gid), lost[gid]]
-			var fail_msg := _CombatFx.sea_flee_fail_note(lost_str)
-			if prize != "":
-				# 被夺货物清单收尾是全角空格、不带句号（strip_edges 不去全角空格）：接夺船句前去掉空格补句号
-				fail_msg = fail_msg.rstrip("　 ")
-				if not fail_msg.ends_with("。"):
-					fail_msg += "。"
-			_log(_ink(UiTheme.CINNABAR, fail_msg + prize))
-	# lane w53-p6-escort：护航上阵的下场（沉 / 被夺 / 退出战阵 / 受损 / 跳帮夺船）——WorldMap 收战时已照实记回 Fleet，这里只写一句札记
-	var escort_note := _EscortWing.settle_note(data)
+			_log(_ink(UiTheme.CINNABAR, primary))
+	var escort_note := str(settled.get("escort_note", ""))
 	if escort_note != "":
 		_log(_ink(UiTheme.INK, escort_note))
 	if run_fight and _run_port != "":
-		_run_settle(outcome, data)
+		_run_settle(outcome, data, not fleet_gone_before)
+	if outcome == "lose" and bool(settled.get("need_teleport", false)):
+		_battle_wreck_port = str(settled.get("nearest_port", settled.get("port", "")))
 	GameManager.pending_battle = {}; _stage3d_after_battle()
 	if not _after_action_pending():
-		# 没挂卡（开关全关 / 无可挂行 / 非胜局）：照旧当帧续航行
 		_finish_battle(outcome)
 		return
-	# 挂了卡：返程收尾（札记以外的航行 / 底栏 / 条件页）等卡按「收拾停当」再走（见 _on_after_action_done）
 
 
 ## 返程收尾（原 _on_battle_result 尾段）：等卡按下一张才走；没卡时照旧当帧
@@ -2413,6 +2382,11 @@ func _finish_battle(outcome: String) -> void:
 			c.visible = true
 	_close_condition()
 	_refresh_status()
+	if _battle_wreck_port != "":
+		var port := _battle_wreck_port
+		_battle_wreck_port = ""
+		_show_battle_wreck_return(port)
+		return
 	_after_combat()
 
 
@@ -2427,6 +2401,7 @@ func _after_action_pending() -> bool:
 ## 卡是异步等的，等玩家 Enter 时 pending_battle 早清了、船也走了一段，两样都不能现取。
 var _landing_src: Dictionary = {}
 var _landing_port: String = ""
+var _battle_wreck_port: String = ""
 
 
 ## 追击挨舷炮的一发船体伤（w53-p4-after）：WorldMap 侧现码（lane w53-2 后）敌一发 Ship._hull_loss 按
@@ -2460,47 +2435,17 @@ func _after_action_offer(outcome: String, data: Dictionary) -> void:
 ## 卡按下「收拾停当」：照选择逐项落账（钱 / 名声 / 收编 / 夺船漂走 / 追击一舷），注记句缀进札记，再续航行
 func _on_after_action_done(chosen: Dictionary, choices: Array, data: Dictionary) -> void:
 	_aa_pending = false
-	var notes: PackedStringArray = []
-	for row in choices:
-		if not row is Dictionary:
-			continue
-		var key := str(row.get("key", ""))
-		var c := (row as Dictionary).duplicate()
-		c["chosen"] = str(chosen.get(key, ""))
-		# w53-p6-landing 剿寨那一行不走 AfterAction（那一套是海上的账：押船 / 救人 / 俘虏 / 索赎 / 追击）——
-		# 认 key 岔出来走 LandingRaid，落账与注记各归各的，AfterAction.apply 对认不得的 key 本来就返 ok=false
-		if key == "landing":
-			var lres: Dictionary = _Landing.layout(c, Fleet.total_crew(), Fleet.captain_power(), Fleet.morale_factor())
-			if bool(lres.get("ok", false)):
-				_landing_settle(lres, notes)
-			continue
-		var r: Dictionary = _AfterAction.apply(c, "win", data)
-		if not bool(r.get("ok", false)):
-			continue
-		var note := str(r.get("note", ""))
-		if note != "":
-			notes.append(note)
-		# 落账
-		if int(r.get("money", 0)) != 0:
-			GameState.add_money(int(r.get("money", 0)))
-		if int(r.get("fame_gained", 0)) != 0:
-			var fr: Dictionary = GameState.add_fame(int(r.get("fame_gained", 0)))
-			if bool(fr.get("promoted", false)):
-				notes.append("案册改题「%s」。" % str(fr.get("title", {}).get("name", "")))
-		if int(r.get("crew_delta", 0)) > 0:
-			Fleet.hire_crew(int(r.get("crew_delta", 0)))
-		# 追击追上：比照夺船并入船队（WorldMap 原路——add_ship + settle_prize 按满体）
-		if str(r.get("ship_added", "")) != "":
-			var type_id := str(r.get("ship_added", ""))
-			if Fleet.add_ship(type_id):
-				Fleet.settle_prize(Fleet.ships.size() - 1, 1.0)
-		# 追击没追上：挨一顿舷炮
-		if str(r.get("pursuit_roll", "")) == "missed":
-			Fleet.damage_fleet(_AfterAction.pursuit_damage(data, WAA_HIT_DMG))
-		# 押船漂走：夺来 / 受降的船从名册摘掉（WorldMap 夺船已在册；派不出人看守的船放它漂）
-		# 账：boarded_drifted 艘从名册尾往前摘（夺来 / 受降的船在 WorldMap 并入时排在尾）
-		if int(r.get("boarded_drifted", 0)) > 0:
-			_drift_prizes(int(r.get("boarded_drifted", 0)))
+	var settled: Dictionary = _BattleBridge.apply_after_action(chosen, choices, data, {
+		"source": _landing_src,
+		"sea_here": _landing_port,
+	})
+	var lres = settled.get("landing", {})
+	if lres is Dictionary and not (lres as Dictionary).is_empty():
+		var ldict := lres as Dictionary
+		_landing_report = ldict.duplicate(true)
+		if int(ldict.get("landing", 0)) > 0:
+			_SFX.play(self, &"landing_win" if bool(ldict.get("won", false)) else &"landing_lose")
+	var notes: PackedStringArray = settled.get("notes", PackedStringArray())
 	if not notes.is_empty():
 		_log(_ink(UiTheme.MOSS, "".join(notes)))
 	_finish_battle("win")
@@ -2519,13 +2464,7 @@ func _drift_prizes(drifted: int) -> void:
 ## 下场艘数走 CombatLetterbox.fate_counts（data.fates / struck_types / enemy_fled / 旗标），与出战题签同一口径：
 ## 士气收场的 morale_verdict 只看收场时在场的船，先沉一艘、后遁一艘也报 enemy_fled，所以不单凭它。
 static func win_kind(data: Dictionary) -> String:
-	var n: Dictionary = _Letterbox.fate_counts(data)
-	var verdict := str(data.get("morale_verdict", ""))
-	if int(n["struck"]) > 0 or verdict == "enemy_struck" or verdict == "enemy_broken":
-		return "surrender"
-	if bool(data.get("boarded", false)) or int(n["boarded"]) > 0 or int(n["sunk"]) > 0 or int(n["burned"]) > 0:
-		return ""
-	return "fled" if int(n["fled"]) > 0 else ""
+	return _BattleBridge.win_kind(data)
 
 
 ## 赏钱按打法分（w53-16 一期，方案一页结论 3）：整场赏钱一笔，读 combat_phases.json「spoil」分赃规则——
@@ -2538,33 +2477,7 @@ static func _spoil_zashi_mul(cfg: Dictionary) -> float:
 
 
 static func _spoil_by_outcome(data: Dictionary, fled_only: bool) -> int:
-	var d := _phases_data()
-	var spoil_cfg: Dictionary = d.get("spoil", {}) if d is Dictionary else {}
-	var base: Array = spoil_cfg.get("base", []) if spoil_cfg is Dictionary else []
-	if base.size() != 2:
-		return int(randf_range(75, 300)) if fled_only else int(randf_range(150, 600))
-	var lo := float(base[0])
-	var hi := float(base[1])
-	var by_fate: Dictionary = spoil_cfg.get("by_fate", {})
-	var mul := func(fate: String, fallback: float) -> float:
-		return float((by_fate.get(fate, {}) as Dictionary).get("mul", fallback))
-	var n: Dictionary = _Letterbox.fate_counts(data)
-	var verdict := str(data.get("morale_verdict", ""))
-	var has_struck := int(n.get("struck", 0)) > 0 or verdict == "enemy_struck" or verdict == "enemy_broken"
-	var has_boarded := bool(data.get("boarded", false)) or int(n.get("boarded", 0)) > 0
-	var total := 0.0
-	if has_struck:
-		total = randf_range(lo, hi)  # 逼降全赏
-	elif fled_only:
-		total = randf_range(lo, hi) * mul.call("fled", 0.5)  # 敌逃一半
-	elif has_boarded:
-		total = 0.0  # 夺船给船：钱不给，船就是赏
-	else:
-		total = randf_range(lo, hi) * mul.call("sunk", 0.333)  # 击沉 / 焚毁 / 什么都没捞着：三分之一
-	# 二职业事「杂事缴获」：杂事会点，每级多一成
-	if _Switches.on("crew_role_effects"):
-		total *= 1.0 + _spoil_zashi_mul(spoil_cfg) * float(Crew.level_of("zashi"))
-	return maxi(0, int(round(total)))
+	return _BattleBridge._spoil_by_outcome(data, fled_only)
 
 
 ## 败局的战后单子头（w53-16）：把敌船下场明细成句垫在败局原句前面（同样一个 Enter 结束）；开关 off 时返 ""
@@ -2577,28 +2490,12 @@ static func _lose_aftermath(data: Dictionary) -> String:
 ## 13c：旗舰沉了、护航还在时，把沉船移出船队、旗舰交给护航船（新旗舰即首艘耐久 > 0 的船）。
 ## 坞位指着的船跟着沉船移出一道拨：坞位 0 → 归 0；坞位原在旗舰后面 → −1。返回接任句（没有护航返 ""，沉船不移）。
 static func _flagship_handoff() -> String:
-	if Fleet.ships.is_empty() or float((Fleet.ships[0] as Dictionary).get("durability", 0.0)) > 0.0:
-		return ""
-	var next := -1
-	for i in range(1, Fleet.ships.size()):
-		if float((Fleet.ships[i] as Dictionary).get("durability", 0.0)) > 0.0:
-			next = i
-			break
-	if next < 0:
-		return ""
-	var lost_name := str((Fleet.ships[0] as Dictionary).get("name", "旗舰"))
-	Fleet.ships.remove_at(0)
-	GameState.berth_index = maxi(0, int(GameState.berth_index) - 1)
-	return "「%s」沉入海底，「%s」接任旗舰。" % [lost_name, str((Fleet.ships[0] as Dictionary).get("name", "护航船"))]
+	return _BattleBridge._flagship_handoff()
 
 
 ## combat_phases.json 整表（_spoil_by_outcome 自取 spoil 节；读不到返回 {}）
 static func _phases_data() -> Dictionary:
-	var f := FileAccess.open("res://data/combat_phases.json", FileAccess.READ)
-	if f == null:
-		return {}
-	var d = JSON.parse_string(f.get_as_text())
-	return d if d is Dictionary else {}
+	return _BattleBridge._phases_data()
 
 
 func _log_shook_pursuers() -> void:
@@ -2730,16 +2627,16 @@ func _on_patrol_submit() -> void:
 
 func _on_fight_patrol() -> void:
 	event_panel.visible = false
-	var power := _fleet_power()
-	var enemy := randf_range(320.0, 760.0)
-	GameManager.pending_battle = {
-		"battle": true,
-		"power": enemy,
-		"player_power": power,
-		"enemy": [PATROL_ENEMY.duplicate()],
+	var spec: Dictionary = _BattleBridge.build_encounter_spec("yuan_patrol", {
+		"sea_here": _sea_here(),
 		"sea_name": _battle_sea_name(),
+		"player_power": _fleet_power(),
 		"source": {"scene": "SeaChart", "event": "yuan_patrol"},
-	}
+	})
+	if not (spec.get("enemy", []) is Array) or (spec.get("enemy", []) as Array).is_empty():
+		spec["enemy"] = [PATROL_ENEMY.duplicate()]
+	spec["source"] = {"scene": "SeaChart", "event": "yuan_patrol"}
+	GameManager.pending_battle = spec
 	_enter_battle()
 
 
@@ -2853,6 +2750,26 @@ func _arrive() -> void:
 	for c in event_actions.get_children():
 		c.queue_free()
 	_add_event_action("下船入港", _play_arrive_transition_and_enter)
+	_open_event_panel()
+
+
+func _show_battle_wreck_return(port: String) -> void:
+	sailing = false
+	Fleet.at_sea = false
+	if port == "":
+		port = _rescue_port()
+	GameState.last_port = port
+	_SFX.play(self, &"chart_sink")
+	if map:
+		map.hide_ship()
+	event_title.text = "沉　没"
+	event_text.text = "旗舰沉没，货舱随船。残船随潮漂到「%s」外。" % GameManager.get_port_name(port)
+	for c in event_actions.get_children():
+		c.queue_free()
+	_add_event_action("……", func():
+		GameState.last_port = port
+		_return_to_port()
+	)
 	_open_event_panel()
 
 
