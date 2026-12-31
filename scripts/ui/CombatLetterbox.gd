@@ -570,6 +570,21 @@ func _on_choice_press(idx: int, opt_id: String) -> void:
 		return
 	_chosen[idx] = opt_id
 	_paint_row(idx)
+	# 独占一行的「收队回船」是收尾选项：按下即照「收拾停当」结账收卡；多行卡仍须逐行选完再确认。
+	if _choice_meta.size() == 1 and _is_closing_choice(idx, opt_id):
+		_on_choice_done()
+
+
+func _is_closing_choice(idx: int, opt_id: String) -> bool:
+	if idx < 0 or idx >= _choice_meta.size() or opt_id != "hold":
+		return false
+	var row = _choice_meta[idx]
+	if not row is Dictionary or str(row.get("key", "")) != "landing":
+		return false
+	for o in _choice_opts(idx):
+		if o is Dictionary and str(o.get("id", "")) == opt_id:
+			return bool(o.get("default", false)) or str(o.get("label", "")) == "收队回船"
+	return false
 
 
 ## 该行各钮按选没选上描底色（选中 = 泥金题签那一路的亮底，未选 = 照旧）

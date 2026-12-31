@@ -187,9 +187,14 @@ func _test_headless_bypass() -> void:
 	await process_frame
 	_expect(str(main.get("current_scene_id")) != "", "Main entered initial scene")
 	_expect(main.get_node_or_null("PrologueAutoplay") == null, "headless mounts no autoplay controller at boot")
+	var explorer = main.find_child("TitleMapExplorer", true, false)
+	_expect(explorer != null, "title page mounts TitleMapExplorer")
+	_expect(explorer != null and bool(explorer.call("is_exploring")), "title page keeps ExplorerHint active")
 	main.call("load_scene", "cg_world_north")
 	await process_frame
 	_expect(str(main.get("current_scene_id")) == "cg_world_north", "title sand autoplay scene loads in headless")
+	_expect(explorer != null and not (explorer as Control).visible and not bool(explorer.call("is_exploring")),
+		"prologue title sand page hides ExplorerHint")
 	_expect(main.get_node_or_null("PrologueAutoplay") == null, "headless mounts no autoplay controller on title")
 	_expect(main.find_child("PrologueAutoplayOverlay", true, false) == null, "headless creates no autoplay overlay on title")
 	var sb = main.get("start_button")
@@ -197,6 +202,10 @@ func _test_headless_bypass() -> void:
 	await process_frame
 	await process_frame
 	_expect(str(main.get("current_scene_id")) == "cg_world_north", "headless title autoplay scene stays put")
+	main.call("load_scene", "cg_title")
+	await process_frame
+	_expect(explorer != null and (explorer as Control).visible and bool(explorer.call("is_exploring")),
+		"returning to title restores ExplorerHint")
 	main.call("load_scene", "cg_narrate_table")
 	await process_frame
 	_expect(str(main.get("current_scene_id")) == "cg_narrate_table", "investigation autoplay scene loads in headless")

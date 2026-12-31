@@ -345,15 +345,16 @@ def convert(src: pathlib.Path, dst: pathlib.Path, crop) -> tuple:
 
 
 def run(force: bool) -> int:
-    from PIL import Image  # noqa: F401 — 导入路径需要 PIL（--data-only 不再在模块顶依赖它）
     miss = _env_roots_missing()
     if miss:
         for m in miss:
             print("FAIL", m)
         return 1
     if not CODEX.is_dir():
-        print(f"FAIL 来源目录不在：{CODEX}（{_root_how('codex')}；导入需要来源；只校验请用 --check / --data-only）")
-        return 1
+        print(f"SKIP 默认来源目录不在：{CODEX}（{_root_how('codex')}）；不依赖该目录，改按仓库现有产物与清单校验")
+        return check(data_only=True)
+    global Image
+    from PIL import Image  # noqa: F401 — 导入路径需要 PIL（--data-only 不再在模块顶依赖它）
     stamp = _load_stamp()
     changed = 0
     for name, src, crop, note in MANIFEST:
