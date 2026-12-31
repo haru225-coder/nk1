@@ -482,13 +482,125 @@ func _build_root(kind: int) -> Node3D:
 	return root
 
 
+func _build_wave_wall_mesh(width: float, max_h: float, thickness: float, is_crest: bool) -> ArrayMesh:
+	var nx := 36
+	var nz := 10
+	var verts := PackedVector3Array()
+	verts.resize((nx + 1) * (nz + 1))
+
+	for ix in range(nx + 1):
+		var u := float(ix) / float(nx)
+		var x := (u - 0.5) * width
+		# 两端自然收低融入海面，杜绝硬切矩形端面
+		var end_taper := pow(sin(u * PI), 0.72)
+		var ridge := 0.78 + 0.24 * sin(u * TAU * 2.5 + 0.6) + 0.14 * cos(u * TAU * 5.2 - 1.1)
+		var local_h := max_h * end_taper * ridge
+		var arc_z := -pow((u - 0.5) * 2.0, 2.0) * 10.0
+
+		for iz in range(nz + 1):
+			var v := float(iz) / float(nz) # 0 = 迎面陡坡前脚, 1 = 背后缓坡尾脚
+			var prof_y := 0.0
+			var prof_z := 0.0
+			if not is_crest:
+				# 厚实卷涌剖面：前坡陡峭微前倾卷曲、浪背宽厚缓降
+				var curl := sin(v * PI)
+				var steep := pow(clampf(v / 0.32, 0.0, 1.0), 0.65) if v < 0.32 else pow(clampf((1.0 - v) / 0.68, 0.0, 1.0), 1.25)
+				prof_y = -1.6 + (local_h + 1.6) * steep
+				prof_z = (v - 0.30) * thickness - curl * 2.2 * end_taper
+			else:
+				# 浪顶翻卷厚白沫带（仅贴合卷顶前缘）
+				var crest_arch := sin(v * PI)
+				prof_y = local_h * 0.86 + crest_arch * (1.85 * end_taper + 0.35) - 0.5 * (1.0 - end_taper)
+				prof_z = (v - 0.45) * (thickness * 0.28) - 1.9 * end_taper
+			var jitter := sin(x * 0.22 + float(iz) * 1.1) * 0.35 * end_taper
+			verts[ix * (nz + 1) + iz] = Vector3(x, prof_y + jitter, arc_z + prof_z)
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ix in range(nx):
+		for iz in range(nz):
+			var a := ix * (nz + 1) + iz
+			var b := (ix + 1) * (nz + 1) + iz
+			var c := (ix + 1) * (nz + 1) + (iz + 1)
+			var d := ix * (nz + 1) + (iz + 1)
+			for tri in [[a, c, b], [a, d, c]]:
+				var v0 := verts[tri[0]]
+				var v1 := verts[tri[1]]
+				var v2 := verts[tri[2]]
+				var n := (v1 - v0).cross(v2 - v0).normalized()
+				if n.length_squared() < 1e-4:
+					n = Vector3.UP
+				st.set_normal(n); st.add_vertex(v0)
+				st.set_normal(n); st.add_vertex(v1)
+				st.set_normal(n); st.add_vertex(v2)
+	return st.commit()
+
+
 func _build_storm(root: Node3D) -> void:
-	_box(root, "WaveWall", Vector3(90, 10, 3), Vector3(0, 4.5, -30), UiTheme.VEIL, 0.82)
-	_box(root, "WaveCrest", Vector3(90, 2.2, 4), Vector3(0, 9.6, -30), UiTheme.TEXT, 0.76)
-	for i in range(4):
-		_box(root, "RainWall_%d" % i, Vector3(2.0, 16, 2.0), Vector3(-18.0 + 12.0 * float(i), 8, -18.0 - 3.0 * float(i)), UiTheme.TIDE, 0.35)
+	# 1. 厚实前浪墙（深暗墨青涌浪体 + 卷顶碎白沫，彻底移除竖向矩形 RainWall 盒）
+	var wall_mat := StandardMaterial3D.new()
+	wall_mat.albedo_color = Color(0.045, 0.11, 0.15, 1.0)
+	wall_mat.roughness = 0.24
+	wall_mat.specular = 0.65
+	wall_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+	var crest_mat := StandardMaterial3D.new()
+	crest_mat.albedo_color = Color(0.82, 0.86, 0.85, 0.94)
+	crest_mat.roughness = 0.72
+	crest_mat.specular = 0.18
+	crest_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	crest_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+	var wall_mi := MeshInstance3D.new()
+	wall_mi.name = "WaveWall"
+	wall_mi.mesh = _build_wave_wall_mesh(118.0, 10.8, 24.0, false)
+	wall_mi.position = Vector3(0.0, 0.0, -14.0)
+	wall_mi.material_override = wall_mat
+	wall_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(wall_mi)
+	_mark_bob(wall_mi, 0.55, 1.35, 0.0)
+
+	var crest_mi := MeshInstance3D.new()
+	crest_mi.name = "WaveCrest"
+	crest_mi.mesh = _build_wave_wall_mesh(114.0, 10.8, 24.0, true)
+	crest_mi.position = Vector3(0.0, 0.0, -14.0)
+	crest_mi.material_override = crest_mat
+	crest_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(crest_mi)
+	_mark_bob(crest_mi, 0.55, 1.35, 0.0)
+
+	# 2. 次层后涌（增强纵深厚重感）
+	var back_mi := MeshInstance3D.new()
+	back_mi.name = "WaveWallBack"
+	back_mi.mesh = _build_wave_wall_mesh(140.0, 13.5, 30.0, false)
+	back_mi.position = Vector3(6.0, 0.0, -34.0)
+	back_mi.material_override = wall_mat
+	back_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(back_mi)
+	_mark_bob(back_mi, 0.65, 1.10, 1.4)
+
 	if not _headless:
 		_add_rain(root)
+		# 浪顶狂风吹散水雾粒子
+		var spray := CPUParticles3D.new()
+		spray.name = "WaveSprayFx"
+		spray.amount = 44
+		spray.lifetime = 1.9
+		spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		spray.emission_box_extents = Vector3(38.0, 1.2, 2.5)
+		spray.direction = Vector3(0.15, 0.35, 1.0).normalized()
+		spray.spread = 22.0
+		spray.initial_velocity_min = 4.0
+		spray.initial_velocity_max = 8.5
+		spray.gravity = Vector3(0.0, -1.6, 1.2)
+		spray.scale_amount_min = 1.8
+		spray.scale_amount_max = 4.2
+		var sm := QuadMesh.new()
+		sm.size = Vector2(2.6, 2.0)
+		sm.material = _fx_billboard_mat("res://assets/fx/mist_puff.png", Color(0.76, 0.81, 0.82, 0.32), false)
+		spray.mesh = sm
+		spray.position = Vector3(0.0, 9.2, -14.0)
+		root.add_child(spray)
 
 
 func _build_reef_rock_mesh(radius_xz: float, height: float, seed_val: int) -> ArrayMesh:
@@ -919,20 +1031,22 @@ func _add_rain(root: Node3D) -> void:
 		return
 	var p := CPUParticles3D.new()
 	p.name = "RainFx"
-	p.amount = 80
-	p.lifetime = 1.1
+	p.amount = 140
+	p.lifetime = 0.95
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(36, 8, 24)
-	p.direction = Vector3(0.18, -1.0, 0.1)
-	p.spread = 6.0
-	p.initial_velocity_min = 22.0
-	p.initial_velocity_max = 30.0
-	p.gravity = Vector3(0.0, -18.0, 0.0)
+	p.emission_box_extents = Vector3(32, 6, 22)
+	p.direction = Vector3(0.22, -1.0, 0.12).normalized()
+	p.spread = 5.0
+	p.initial_velocity_min = 24.0
+	p.initial_velocity_max = 32.0
+	p.gravity = Vector3(0.0, -16.0, 0.0)
 	var qm := QuadMesh.new()
-	qm.size = Vector2(0.05, 1.2)
-	qm.material = _mat(UiTheme.VEIL, 0.55, true)
+	qm.size = Vector2(0.045, 1.45)
+	var rmat := _fx_billboard_mat("res://assets/fx/rain_streak.png", Color(0.76, 0.81, 0.85, 0.34), false)
+	rmat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	qm.material = rmat
 	p.mesh = qm
-	p.position = Vector3(0, 12, -8)
+	p.position = Vector3(0, 14, -6)
 	root.add_child(p)
 
 
