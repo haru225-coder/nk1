@@ -324,7 +324,11 @@ func _test_t4_time_slot(map_data: Dictionary) -> void:
 	_ran_suites.append("T4")
 
 
-func _initialize() -> void:
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
 	var map_data := _read_json("res://data/town_maps/quanzhou.json")
 	_check(not map_data.is_empty(), "读取 data/town_maps/quanzhou.json 成功")
 	var lms := _landmark_map(map_data)

@@ -1,12 +1,11 @@
 class_name TownNpcScheduler
 extends RefCounted
 ## 城镇鸟瞰坊市确定性 NPC 调度器（P0-P3 四层优先级，预留 time_slot）。
-## 零 autoload 依赖、纯函数不存盘，保证同一日同一 NPC 全局唯一且不与在船伙伴冲突。
+## 纯函数不存盘，人物生卒 / 名签走 GameManager 取数口，保证同一日同一 NPC 全局唯一且不与在船伙伴冲突。
 
 const VALID_TIME_SLOTS := ["any", "morning", "noon", "dusk"]
 const SIEGE_WAR_STATES := ["besieged", "closed"]
 
-const _CHAR_PATH := "res://data/characters.json"
 const _NPC_PATH := "res://data/npcs.json"
 const _COMP_PATH := "res://data/companions.json"
 
@@ -23,13 +22,26 @@ static func _read_json_dict(path: String) -> Dictionary:
 	return {}
 
 
+static func _all_characters() -> Array:
+	var loop := Engine.get_main_loop()
+	if not (loop is SceneTree):
+		return []
+	var root := (loop as SceneTree).root
+	if root == null:
+		return []
+	var gm := root.get_node_or_null("GameManager")
+	if gm == null or not gm.has_method("all_characters"):
+		return []
+	var data: Variant = gm.call("all_characters")
+	return data if data is Array else []
+
+
 static func load_catalog() -> Dictionary:
 	var chars_by_id: Dictionary = {}
 	var npcs_by_id: Dictionary = {}
 	var comps_by_id: Dictionary = {}
 
-	var ch_root := _read_json_dict(_CHAR_PATH)
-	var ch_list: Variant = ch_root.get("characters", [])
+	var ch_list: Variant = _all_characters()
 	if ch_list is Array:
 		for item in ch_list:
 			if item is Dictionary and item.has("id"):

@@ -503,11 +503,13 @@ for ident in sorted(IDENTITIES):
 
 # ── GameState 存档字段对称 ─────────────────────────────
 gs = open(os.path.join(ROOT, "scripts", "GameState.gd"), encoding="utf-8").read()
-to_d = re.search(r"func to_dict\(\).*?\n\treturn \{(.*?)\n\t\}", gs, re.S)
-from_d = re.search(r"func from_dict\(d: Dictionary\).*?(?=\n\nfunc |\Z)", gs, re.S)
+to_d = re.search(r"func to_dict\(\)[^\n]*\n(.*?)(?=^func |\Z)", gs, re.S | re.M)
+from_d = re.search(r"func from_dict\(d: Dictionary\)[^\n]*\n(.*?)(?=^func |\Z)", gs, re.S | re.M)
 if to_d and from_d:
-    saved = set(re.findall(r'"([a-z_]+)":', to_d.group(1)))
-    loaded = set(re.findall(r'(?<![A-Za-z_])d\.get\("([a-z_]+)"', from_d.group(0)))  # 只认 d.get，不把 saved.get 当成 d.get
+    to_body = to_d.group(1)
+    saved = set(re.findall(r'"([a-z_]+)":', to_body))
+    saved |= set(re.findall(r'(?m)^\t\tout\["([a-z_]+)"\]\s*=', to_body))
+    loaded = set(re.findall(r'(?<![A-Za-z_])d\.get\("([a-z_]+)"', from_d.group(1)))  # 只认 d.get，不把 saved.get 当成 d.get
     check(saved == loaded, f"GameState to_dict/from_dict 字段不对称：仅存 {sorted(saved-loaded)} 仅读 {sorted(loaded-saved)}")
 else:
     check(False, "GameState.gd 未找到 to_dict/from_dict")
@@ -820,6 +822,8 @@ L1B_READERS = {  # 路径: (读取类别, 身份, 为什么许它读)
     "scripts/ui/CharacterArt.gd": ({"codex", "api"}, "runtime", "文本层唯一加载器；立绘 / 五维 / 特技 / 称谓取数"),
     "scripts/ui/CharacterCodex.gd": ({"api"}, "runtime", "人物志：列表、关系、小传（小传走 codex_bio）"),
     "scripts/controllers/ShoreController.gd": ({"api"}, "runtime", "岸带人物志钮（all_characters；由 Main.gd 拆至 ShoreController）"),
+    "scripts/controllers/TownSeaBridgeController.gd": ({"api"}, "runtime", "坊市出港 / 人物深谈名签（character_for_npc；第二十二刀自 Main 拆出）"),
+    "scripts/town/TownNpcScheduler.gd": ({"api"}, "runtime", "坊市 NPC 调度：生卒退场与名签（all_characters 取数口，零存盘纯函数）"),
     "scripts/ui/LedgerPage.gd": ({"api"}, "runtime", "船籍簿职事小头像（character_for_crew；Lane mz 自 Main 拆出）"),
     "scripts/ui/TavernPage.gd": ({"api"}, "runtime", "酒馆募人卡：在船 / 候选人物卡（character_for_crew；Lane main4 自 Main 拆出）"),
     "scripts/ui/NpcPage.gd": ({"api"}, "runtime", "见面页立绘 / 人物栏、设施页在侧人物卡（character_for_npc；Lane main5 自 Main 拆出）"),
@@ -831,6 +835,7 @@ L1B_READERS = {  # 路径: (读取类别, 身份, 为什么许它读)
     "scripts/chars/CharsShoreOverlay.gd": ({"api"}, "runtime", "岸上人物叠层"),
     "scripts/core/SaveLoad.gd": ({"api"}, "runtime", "存档迁移 v2→v3 回填人物志已识：职事候选 id → 人物 id（character_for_crew，只取 id；lane fx6）"),
     "tools/check_companions.py": ({"raw"}, "gate", "（lane w64-k1）companions.json 结构守卫：已定字段缺值 / 类型错 / id 重号撞名判红、留空判绿，对照名册 v2（characters 原稿）与 crew / ports / goods 各表；只读不上屏"),
+    "tools/check_town_map.py": ({"raw"}, "gate", "城镇鸟瞰坊市门禁：收集 known_npc_ids 校验地图 / 日程 id，只读不上屏"),
     "tools/gate_json.py": ({"raw"}, "gate", "门禁登记表：条目 judge / when 文案引 characters.json 字段名（工具登记本体，自含 L1B 一条）"),
     "tools/qa_w54_saves_migrate_probe.gd": ({"api"}, "dev", "（lane w54-saves，w54-gates 补登）旧版本档迁到本版逐项对探针：v2→v3 回填的 met_ids 经 GameManager.character_for_crew 取人物 id，只取 id 不上屏（开发工具，不进正式流程）"),
     "tools/qa_companion_preview_probe.gd": ({"api"}, "dev", "（lane w64-k1）同伴预览浮页运行时探针：上屏文案 / 钮面 / 六卡名签对 GameManager.get_character 取数口逐字断言（开发工具，不进正式流程）"),

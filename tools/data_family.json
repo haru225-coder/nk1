@@ -44,7 +44,8 @@
             "cg_title": "str",
             "cg_sub": "str",
             "body": "str",
-            "choices": "list<@choice>"
+            "choices": "list<@choice>",
+            "autoplay_pad?": "num"
           }
         },
         {
@@ -106,7 +107,8 @@
             "require_any?": "list<str>",
             "require_chapter?": "int",
             "require_flag?": "str",
-            "hide_if_flag?": "str"
+            "hide_if_flag?": "str",
+            "autoplay_pad?": "num"
           }
         }
       ],
